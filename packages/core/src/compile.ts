@@ -18,9 +18,11 @@ import type {
 } from "@vestlang/types";
 import {
   addPeriod,
-  advanceCursor,
   allocateEvents,
   expandStatementGrid,
+  MILESTONE_GRID,
+  scheduleOf,
+  statementAnchors,
   type CliffInput,
   type RawEvent,
 } from "@vestlang/primitives";
@@ -41,23 +43,6 @@ export interface CompiledInstallment {
   date: OCTDate;
   amount: number;
 }
-
-// A pure milestone carries no time grid in storage, so it folds on a degenerate
-// one-lump grid — a single installment at `anchor + 0`. `period_type` is inert at
-// `period: 0`, so its value is arbitrary but must be supplied. Both the expansion
-// (the kernel folds the lump on these params) and the cursor advance (1 × 0 steps
-// the cursor by zero, the milestone handoff) share this one constant.
-const MILESTONE_GRID = {
-  occurrences: 1,
-  period: 0,
-  period_type: "DAYS",
-} as const;
-
-// The statement union is structural: only the scheduled arm carries `schedule`, so
-// reading it means narrowing on the key's presence first. A pure milestone has no
-// schedule, so this yields `undefined` for it.
-const scheduleOf = (statement: OCFVestingStatement) =>
-  "schedule" in statement ? statement.schedule : undefined;
 
 /**
  * Lower one statement onto the shared grid kernel. The cliff is a duration from
@@ -130,71 +115,6 @@ const expandAnchored = (
 };
 
 /**
- * Expand one statement into raw events.
- *
- * Every statement is DATE-anchored: events anchor at `dateCursor`, and the cursor
- * advances by the full statement duration (occurrences × period), so statement
- * N+1 chains off where N ended (the 5/15/40/40 graded semantic).
- *
- * Sentinel-skip: when the hoisted start is CONTINGENT_START_SENTINEL the real
- * date isn't known (a persisted contingent start whose event hasn't been
- * re-resolved), so the statement emits NO dated tranches (returns null) and the
- * cursor doesn't advance. This is a pure projection guard reading the sentinel
- * VALUE — it never reaches the date grid, where a real run off year 9999 would
- * overflow `addPeriod`/`advanceCursor`. A resolved contingent start reaches here
- * with a real date instead: rehydrate substitutes the re-derived date into a
- * projection-only runtime, so the sentinel is gone by then.
- */
-const expandStatement = (
-  statement: OCFVestingStatement,
-  runtime: VestingRuntime,
-  dateCursor: OCTDate | undefined,
-  firingFor: (eventId: string) => OCTDate | undefined,
-): { events: RawEvent[]; nextCursor: OCTDate | undefined } | null => {
-  // OCF carries the day-of-month policy per-segment, so prefer the segment's own
-  // value; the grant-level runtime value is the fallback, and the canonical default
-  // backstops both (the primitives stepper applies it when `dom` is undefined). A
-  // pure milestone has no segment, so it takes the runtime value — inert there,
-  // since a milestone folds as a single lump and the policy only bites on a
-  // MONTHS/YEARS grid.
-  const schedule = scheduleOf(statement);
-  const dom = schedule?.vesting_day_of_month ?? runtime.vestingDayOfMonth;
-
-  // An unresolved contingent placeholder: skip it. (Pure projection guard reading
-  // the sentinel value — see CONTINGENT_START_SENTINEL. Distinct from the
-  // rehydrate override decision, which keys on the `evt:start` entry's presence.)
-  if (runtime.startDate === CONTINGENT_START_SENTINEL) {
-    return null;
-  }
-
-  // Validator guarantees dateCursor is defined when any DATE statement exists.
-  const anchor = dateCursor as OCTDate;
-  // Every DATE statement in a template chains from the same starting date, so
-  // that's the origin for the day-of-month — the grant's single vesting day. For
-  // the head, anchor and origin are equal (no effect); for a later segment whose
-  // anchor landed off the start day, the origin pulls the grid back onto it.
-  const origin = runtime.startDate as OCTDate;
-  const events = expandAnchored(statement, anchor, dom, firingFor, origin);
-  // A pure milestone carries no schedule, so it advances the chain cursor by the
-  // same degenerate one-lump params the kernel folds it on (see MILESTONE_GRID).
-  const grid = schedule ?? MILESTONE_GRID;
-  // The handoff to the next statement's anchor is computed with this (the producing)
-  // segment's day-of-month policy. Moot for a vestlang-produced template — every
-  // segment shares one policy — but for an ingested template whose segments carry
-  // differing policies, the next anchor lands on the policy of the segment that
-  // produced it.
-  const nextCursor = advanceCursor(
-    anchor,
-    grid.occurrences,
-    grid.period,
-    grid.period_type,
-    dom,
-    origin,
-  );
-  return { events, nextCursor };
-};
-
-/**
  * Expand a template + runtime to the raw fraction-events the allocator consumes —
  * the front half of `compile`, split out so the evaluator can run its own
  * provenance-carrying allocate over the same expansion (one allocation algorithm
@@ -229,15 +149,26 @@ export const expandTemplateToRawEvents = (
   const firingFor = (eventId: string): OCTDate | undefined =>
     firingByEvent.get(eventId);
 
-  // Expand each statement; every statement chains through dateCursor.
-  const statements = [...template.statements].sort((a, b) => a.order - b.order);
-  let dateCursor: OCTDate | undefined = runtime.startDate;
+  // Sentinel-skip: a contingent start whose event hasn't been re-resolved has no
+  // real date, so nothing is dated. This reads the sentinel VALUE and never lets it
+  // reach the date grid, where a run off year 9999 would overflow the stepper. A
+  // resolved contingent start arrives here with a real date instead (rehydrate
+  // substitutes it into a projection-only runtime).
+  if (runtime.startDate === CONTINGENT_START_SENTINEL) return [];
+
+  // Each statement anchors where the previous one ended, chaining from the start,
+  // and every MONTHS grid lands on the start's day-of-month (its origin). The
+  // validator above guarantees a startDate whenever there is a statement.
   const rawEvents: RawEvent[] = [];
-  for (const statement of statements) {
-    const result = expandStatement(statement, runtime, dateCursor, firingFor);
-    if (!result) continue; // unresolved contingent placeholder — no tranches
-    rawEvents.push(...result.events);
-    dateCursor = result.nextCursor;
+  const origin = runtime.startDate as OCTDate;
+  for (const { statement, anchor, dom } of statementAnchors(
+    template.statements,
+    origin,
+    runtime.vestingDayOfMonth,
+  )) {
+    rawEvents.push(
+      ...expandAnchored(statement, anchor, dom, firingFor, origin),
+    );
   }
   return rawEvents;
 };

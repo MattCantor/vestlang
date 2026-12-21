@@ -12,7 +12,9 @@
 //     real user event (the SoR knows its firing) or a synthetic `evt:<n>` whose
 //     recipe re-resolves to the held date (the later of two events, a gated date).
 //     Rehydration re-derives each condition's firing from the world and puts it on
-//     `runtime.eventFirings`, the channel core.compile reads to fold the cliff.
+//     `runtime.eventFirings`, the channel core.compile reads to fold the cliff. A
+//     recipe measured from `vestingStart` is resolved against the anchor of the
+//     statement it holds, taken from the same anchor walk core.compile grids on.
 //
 // The stored artifact is FROZEN and stays contingent forever (it bakes no date —
 // firing-invariant by construction, so a later backdated correction re-derives
@@ -35,13 +37,19 @@ import type {
   StoredTerms,
   VestingRuntime,
   OCFVestingTermsV2,
+  OCFVestingStatement,
+  Schedule,
 } from "@vestlang/types";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
+import { statementAnchors } from "@vestlang/primitives";
+import { CONTINGENT_START_SENTINEL } from "@vestlang/utils";
+import { eventBaseId, referencesVestingStart } from "@vestlang/walk";
 import { createEvaluationContext } from "../utils.js";
 import { evaluateVestingNodeExpr } from "../interpret/selectors.js";
 import { partitionResolutionBlockers } from "../interpret/blockerTree.js";
 import { isPickedResolved, type PickReturn } from "../interpret/utils.js";
+import type { CliffEvaluationContext } from "../interpret/vestingNode/vestingBase.js";
 import {
   assertReloadKeysReserved,
   classifyStartPartition,
@@ -93,8 +101,16 @@ export class RehydrateDefinitionError extends Error {
   // The original throw (peggy SyntaxError, a shape guard, a semantic-action error).
   readonly cause: unknown;
 
-  constructor(args: { event_id: string; definition: string; cause: unknown }) {
-    super(`Could not reparse the stored recipe for "${args.event_id}".`);
+  constructor(args: {
+    event_id: string;
+    definition: string;
+    cause: unknown;
+    message?: string;
+  }) {
+    super(
+      args.message ??
+        `Could not reparse the stored recipe for "${args.event_id}".`,
+    );
     this.event_id = args.event_id;
     this.definition = args.definition;
     this.cause = args.cause;
@@ -147,52 +163,65 @@ export const isRehydrateUnexpectedStartError = (
 ): e is RehydrateUnexpectedStartError =>
   e instanceof Error && e.name === "RehydrateUnexpectedStartError";
 
-/**
- * Re-parse a stored source-map recipe back into a `VestingNodeExpr`, through the
- * same production pipeline that produced it (`parse` → `normalizeProgram`), so it
- * re-normalizes to the identical canonical shape, the `parse`/`stringify` fixpoint
- * that rehydration relies on.
- *
- * The recipe is a bare anchor expression, so it is wrapped as the `FROM` anchor of
- * a throwaway statement (`OverEveryOpt` has an empty-string fallback, so no
- * `OVER/EVERY` is needed) and its `vesting_start` extracted.
- *
- * Any throw here (a peggy parse error, a grammar semantic-action error, or one of
- * the shape guards below) is intentional — the call site wraps it into a
- * `RehydrateDefinitionError`.
- */
-export const reparseDefinition = (definition: string): VestingNodeExpr => {
-  const program = normalizeProgram(parse(`VEST FROM ${definition}`));
-  // The wrapper is one bare `VEST FROM <anchor>` statement, so a valid recipe
-  // always yields exactly one. A longer program means the recipe smuggled in a
-  // statement connector (`PLUS`, a `THEN` tail), so `program[0]` would silently
-  // drop the rest — refuse it as corruption rather than truncate.
+// A valid wrapped recipe yields exactly one plain, unchained schedule. Anything
+// else means the recipe smuggled in a connector (`PLUS`, a `THEN` tail), and
+// reading `program[0]` would silently drop the rest, so it's refused.
+const reparseSchedule = (source: string): Schedule => {
+  const program = normalizeProgram(parse(source));
   if (program.length !== 1) {
     throw new Error(
-      `reparseDefinition: expected a single statement, got ${program.length}`,
+      `reparse: expected a single statement, got ${program.length}`,
     );
   }
   const stmt = program[0];
-  // The wrapper is a single ordinary `VEST FROM …` statement, so it is never a
-  // chained tail; the guard is what lets us read its start as non-null.
   if (stmt.chained) {
-    throw new Error("reparseDefinition: unexpected chained statement");
+    throw new Error("reparse: unexpected chained statement");
   }
   if (stmt.expr.type !== "SCHEDULE") {
     throw new Error(
-      `reparseDefinition: expected a single schedule, got ${stmt.expr.type}`,
+      `reparse: expected a single schedule, got ${stmt.expr.type}`,
     );
   }
-  return stmt.expr.vesting_start;
+  return stmt.expr;
 };
 
-// Reparse, converting any failure into the tagged error naming the reserved key.
-const reparseRecipe = (
+/**
+ * Re-parse a stored start recipe back into a `VestingNodeExpr`, through the same
+ * production pipeline that produced it (`parse` → `normalizeProgram`), so it
+ * re-normalizes to the identical canonical shape, the `parse`/`stringify` fixpoint
+ * that rehydration relies on.
+ *
+ * The recipe is wrapped as the `FROM` anchor of a throwaway statement
+ * (`OverEveryOpt` has an empty-string fallback, so no `OVER/EVERY` is needed) and
+ * its `vesting_start` extracted. The grammar refuses `vestingStart` in a FROM, so
+ * a start recipe that mentions it is rejected here.
+ *
+ * Any throw here (a peggy parse error, a grammar semantic-action error, or one of
+ * the shape guards) is intentional — the call site wraps it into a
+ * `RehydrateDefinitionError`.
+ */
+export const reparseDefinition = (definition: string): VestingNodeExpr =>
+  reparseSchedule(`VEST FROM ${definition}`).vesting_start;
+
+// An event-condition recipe came from a cliff, so it goes back in as one: wrapped
+// as the `CLIFF` of a throwaway statement. That is the slot where `vestingStart`
+// is legal, and the cliff normalizes to the same node lowering rendered.
+const reparseConditionDefinition = (
+  definition: string,
+): VestingNodeExpr<"VESTING_START"> => {
+  const cliff = reparseSchedule(`VEST CLIFF ${definition}`).periodicity.cliff;
+  if (cliff === undefined) throw new Error("reparse: no cliff in the recipe");
+  return cliff;
+};
+
+// Run a reparse, converting any failure into the tagged error naming the key.
+const reparseAs = <T>(
   eventId: string,
   definition: string,
-): VestingNodeExpr => {
+  reparse: (definition: string) => T,
+): T => {
   try {
-    return reparseDefinition(definition);
+    return reparse(definition);
   } catch (cause) {
     throw new RehydrateDefinitionError({
       event_id: eventId,
@@ -202,11 +231,30 @@ const reparseRecipe = (
   }
 };
 
-// Reparse a bare event-condition label (`EVENT <id>`) for a real user event, the
-// trivial recipe a bare `event_condition` carries no sidecar entry for. Same tagged
-// failure as a recipe — a stored id that isn't a legal bare name is corruption.
-const reparseForEvent = (eventId: string, label: string): VestingNodeExpr =>
-  reparseRecipe(eventId, label);
+// The node an event condition re-resolves through. A synthetic `evt:<n>` reads
+// its sidecar recipe (undefined when the sidecar was dropped: the hold stays
+// opaque). A bare real id goes through the trivial `EVENT <id>`, and must come
+// back as exactly that event: an id like `vestingStart` would otherwise parse as
+// the system anchor and fire on a date the world never produced.
+const conditionNode = (
+  eventId: string,
+  sourceMap: SourceMap,
+): VestingNodeExpr<"VESTING_START"> | undefined => {
+  if (isSyntheticEventId(eventId)) {
+    const recipe = sourceMap[eventId];
+    return recipe === undefined
+      ? undefined
+      : reparseAs(eventId, recipe.definition, reparseConditionDefinition);
+  }
+  const label = `EVENT ${eventId}`;
+  return reparseAs(eventId, label, (definition) => {
+    const node = reparseConditionDefinition(definition);
+    if (eventBaseId(node) !== eventId) {
+      throw new Error(`reparse: "${definition}" is not a bare event`);
+    }
+    return node;
+  });
+};
 
 /** Blockers of a non-resolved pick — mirrors the extraction in resolveStatements. */
 const blockersOf = (res: PickReturn<unknown>): Blocker[] => {
@@ -221,11 +269,12 @@ const blockersOf = (res: PickReturn<unknown>): Blocker[] => {
  * context and emit a projection-only runtime carrying the resolved date — without
  * touching the frozen artifact.
  *
- * @param template  the stored, frozen canonical spec (read-only). DATE-only bases;
- *                  not otherwise consulted here (the start lives on the runtime +
- *                  sidecar).
- * @param sourceMap the externalized start recipe (`evt:start → { definition }`),
- *                  empty for a plain dated schedule or a dropped sidecar.
+ * @param template  the stored, frozen canonical spec (read-only). Its statements
+ *                  name the event conditions to re-derive, and their order and
+ *                  grids give each statement's anchor.
+ * @param sourceMap the externalized recipes (`evt:start` and any `evt:<n>` →
+ *                  `{ definition }`), empty for a plain dated schedule or a dropped
+ *                  sidecar.
  * @param runtime   the stored runtime — `StoredTerms`, firing-free. Its structural
  *                  fields (startDate, grantDate, …) carry through; a contingent
  *                  start's sentinel startDate is replaced with the re-derived date.
@@ -304,7 +353,11 @@ export const rehydrate = (
   let startToApply: { date: OCTDate } | null = null;
   if (hasStartRecipe) {
     const recipe = sourceMap[SYNTHETIC_START_EVENT_ID];
-    const node = reparseRecipe(SYNTHETIC_START_EVENT_ID, recipe.definition);
+    const node = reparseAs(
+      SYNTHETIC_START_EVENT_ID,
+      recipe.definition,
+      reparseDefinition,
+    );
     const res = evaluateVestingNodeExpr(node, ctx);
     if (isPickedResolved(res)) {
       // Resolved: substitute the re-derived date so the caller compiles real
@@ -324,29 +377,60 @@ export const rehydrate = (
   // re-resolves its sidecar recipe (→ the later of two events, a gated date). The
   // resolved firing rides onto `runtime.eventFirings`, the channel core.compile
   // reads to fold the cliff at max(cliff date, firing). One firing per id (two
-  // statements may hold on the same event). Scanned over `event_condition.event_id`,
-  // the only event channel a statement carries, so the cliff hold is actually found.
-  const firings = new Map<string, OCTDate>();
-  const conditionIds = new Set<string>();
+  // statements may hold on the same event).
+  const holders = new Map<string, OCFVestingStatement[]>();
   for (const stmt of template.statements) {
     const id = stmt.event_condition?.event_id;
-    if (id !== undefined) conditionIds.add(id);
+    if (id === undefined) continue;
+    const list = holders.get(id);
+    if (list) list.push(stmt);
+    else holders.set(id, [stmt]);
   }
-  for (const eventId of conditionIds) {
-    if (firings.has(eventId)) continue;
-    let node: VestingNodeExpr;
-    if (isSyntheticEventId(eventId)) {
-      // A synthetic id resolves from its sidecar recipe. A dropped sidecar (no
-      // entry) leaves it opaque — no witness, the hold simply stands.
-      const recipe = sourceMap[eventId];
-      if (recipe === undefined) continue;
-      node = reparseRecipe(eventId, recipe.definition);
-    } else {
-      // A bare real id: the SoR knows its firing. Resolve through the trivial
-      // `EVENT <id>` against the world, like a bare-event start on reload.
-      node = reparseForEvent(eventId, `EVENT ${eventId}`);
+
+  // A recipe that mentions `vestingStart` means the start of the statement it
+  // holds: the head's anchor is the start, a THEN tail's is where the segment
+  // before it ended. The anchors come from core.compile's own walk, so the cliff
+  // is measured from the same date the projection grids the segment on. Walked
+  // lazily, and only off a real start; the sentinel has no anchors.
+  let anchors: Map<OCFVestingStatement, OCTDate> | undefined;
+  const anchorOf = (stmt: OCFVestingStatement): OCTDate | undefined => {
+    if (startDate === undefined || startDate === CONTINGENT_START_SENTINEL)
+      return undefined;
+    anchors ??= new Map(
+      statementAnchors(
+        template.statements,
+        startDate,
+        runtime.vestingDayOfMonth,
+      ).map(({ statement, anchor }) => [statement, anchor]),
+    );
+    return anchors.get(stmt);
+  };
+
+  const firings = new Map<string, OCTDate>();
+  for (const [eventId, stmts] of holders) {
+    const node = conditionNode(eventId, sourceMap);
+    if (node === undefined) continue;
+
+    let evalCtx: CliffEvaluationContext = ctx;
+    if (referencesVestingStart(node)) {
+      // Lowering never shares such an id between statements (each has its own
+      // anchor, so its own date). Seeing one shared means the artifact was edited.
+      if (stmts.length > 1) {
+        throw new RehydrateDefinitionError({
+          event_id: eventId,
+          definition: sourceMap[eventId].definition,
+          cause: undefined,
+          message: `The stored recipe for "${eventId}" is measured from vestingStart but is held by ${stmts.length} statements.`,
+        });
+      }
+      // No start yet, so no anchor: leave the hold standing and add no blockers.
+      // The start's own blockers already say what the grant is waiting on.
+      const vestingStart = anchorOf(stmts[0]);
+      if (vestingStart === undefined) continue;
+      evalCtx = { ...ctx, vestingStart };
     }
-    const res = evaluateVestingNodeExpr(node, ctx);
+
+    const res = evaluateVestingNodeExpr(node, evalCtx);
     if (isPickedResolved(res)) {
       firings.set(eventId, res.meta.date);
     } else {

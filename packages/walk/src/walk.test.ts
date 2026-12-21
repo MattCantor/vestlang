@@ -5,6 +5,7 @@ import type { Duration, VestingNodeExpr } from "@vestlang/types";
 import {
   forEachChild,
   programInstallmentTotal,
+  referencesVestingStart,
   some,
   systemAnchorOffset,
   walk,
@@ -159,6 +160,45 @@ describe("some", () => {
       "400 VEST FROM DATE 2024-01-01 OVER 4 months EVERY 1 month",
     )[0];
     expect(some(stmt, (n) => n.type === "EVENT")).toBe(false);
+  });
+});
+
+describe("referencesVestingStart", () => {
+  const cliffOf = (dsl: string) => {
+    const expr = prog(dsl)[0].expr;
+    if (expr.type !== "SCHEDULE" || !expr.periodicity.cliff)
+      throw new Error("fixture needs a cliff");
+    return expr.periodicity.cliff;
+  };
+
+  it("sees vestingStart as the anchor", () => {
+    expect(
+      referencesVestingStart(
+        cliffOf(
+          "VEST OVER 4 months EVERY 1 month CLIFF vestingStart + 2 months AFTER EVENT ipo",
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  it("sees vestingStart inside a gate", () => {
+    expect(
+      referencesVestingStart(
+        cliffOf(
+          "VEST OVER 4 months EVERY 1 month CLIFF EVENT ipo AFTER vestingStart + 1 month",
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  it("ignores a cliff built only from events", () => {
+    expect(
+      referencesVestingStart(
+        cliffOf(
+          "VEST OVER 4 months EVERY 1 month CLIFF LATER OF (EVENT a, EVENT b)",
+        ),
+      ),
+    ).toBe(false);
   });
 });
 

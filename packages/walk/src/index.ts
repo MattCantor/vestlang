@@ -143,6 +143,13 @@ export function referencesEvent(node: AstNode): boolean {
   return some(node, (n) => n.type === "EVENT");
 }
 
+// True if the vesting-start system anchor appears anywhere in `node`, in an anchor
+// or inside a gate. Only a cliff may say `vestingStart`, and what it means there
+// depends on which statement the cliff sits on.
+export function referencesVestingStart(node: AstNode): boolean {
+  return some(node, (n) => n.type === "VESTING_START");
+}
+
 // The named-event id when `expr` is a bare event-anchored node (`FROM EVENT x`,
 // `CLIFF EVENT x`), else undefined. A leaf-only read of the node's own base — it
 // does not descend, so a combinator or a gate reference doesn't count. It does
