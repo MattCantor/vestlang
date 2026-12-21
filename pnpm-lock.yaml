@@ -215,6 +215,10 @@ importers:
         version: 3.2.4(@types/debug@4.1.12)(@types/node@24.5.2)(jiti@2.7.0)(lightningcss@1.30.2)(terser@5.44.0)(tsx@4.20.5)(yaml@2.9.0)
 
   packages/core:
+    dependencies:
+      '@open-captable/ocf-types':
+        specifier: ^1.2.1
+        version: 1.2.1
     devDependencies:
       '@stryker-mutator/core':
         specifier: ^9.6.1
@@ -552,10 +556,11 @@ importers:
         version: 3.2.4(@types/debug@4.1.12)(@types/node@24.5.2)(jiti@2.7.0)(lightningcss@1.30.2)(terser@5.44.0)(tsx@4.20.5)(yaml@2.9.0)
 
   packages/types:
-    devDependencies:
+    dependencies:
       '@open-captable/ocf-types':
         specifier: ^1.2.1
         version: 1.2.1
+    devDependencies:
       tsdown:
         specifier: ^0.22.8
         version: 0.22.8(oxc-resolver@11.20.0)(tsx@4.20.5)(typescript@5.9.2)
@@ -587,6 +592,9 @@ importers:
 
   packages/vestlang:
     dependencies:
+      '@open-captable/ocf-types':
+        specifier: ^1.2.1
+        version: 1.2.1
       '@vestlang/core':
         specifier: workspace:*
         version: link:../core
