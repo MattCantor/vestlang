@@ -42,11 +42,11 @@ export default defineConfig([
     clean: true,
     deps: { alwaysBundle: [/@vestlang\//, "zod"] },
   },
-  // Declarations only. The d.ts closure reaches three off-npm sources — the
-  // canonical IR types (`@vestlang/types`), the primitives surface (and
-  // `@vestlang/utils` transitively), and the vendored
-  // `@opencaptablecoalition/ocf-types` (a `file:` dep) — all folded into the
-  // bundle by the same deps decisions that govern the JS pass.
+  // Declarations only. The d.ts closure reaches the canonical IR types
+  // (`@vestlang/types`) and the primitives surface (and `@vestlang/utils`
+  // transitively), none of which are on npm, so they're folded in. The OCF
+  // types it also reaches stay an import of `@open-captable/ocf-types`, a
+  // declared dependency, so OCF's own files are never copied into the bundle.
   {
     entry,
     format: [...formats],
@@ -54,7 +54,7 @@ export default defineConfig([
     fixedExtension: false,
     clean: false,
     deps: {
-      alwaysBundle: [/@vestlang\//, "@opencaptablecoalition/ocf-types"],
+      alwaysBundle: [/@vestlang\//],
       // zod would be auto-bundled here too (it's undeclared in core's manifest,
       // and phantom deps bundle when used) — force it external instead.
       neverBundle: [/^zod(\/|$)/],

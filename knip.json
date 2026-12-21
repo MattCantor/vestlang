@@ -4,8 +4,11 @@
   "ignore": ["docs/**"],
   "ignoreDependencies": ["prettier-plugin-pegjs"],
   "workspaces": {
+    "packages/core": {
+      "ignoreDependencies": ["@open-captable/ocf-types"]
+    },
     "packages/vestlang": {
-      "ignoreDependencies": ["zod"]
+      "ignoreDependencies": ["zod", "@open-captable/ocf-types"]
     }
   }
 }

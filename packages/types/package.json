@@ -18,8 +18,10 @@
   "scripts": {
     "build": "tsdown"
   },
+  "dependencies": {
+    "@open-captable/ocf-types": "^1.2.1"
+  },
   "devDependencies": {
-    "@opencaptablecoalition/ocf-types": "file:../../vendor/ocf-types",
     "tsdown": "^0.22.8",
     "typescript": "^5.9.2"
   }

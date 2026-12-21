@@ -86,7 +86,7 @@ describe("the authoring entry reaches no private workspace package", () => {
 describe("the authoring API carries no transport dependency", () => {
   it("leaves the umbrella's runtime dependencies untouched", () => {
     expect(new Set(Object.keys(manifest.dependencies))).toEqual(
-      new Set(["@vestlang/core", "zod"]),
+      new Set(["@open-captable/ocf-types", "@vestlang/core", "zod"]),
     );
   });
 

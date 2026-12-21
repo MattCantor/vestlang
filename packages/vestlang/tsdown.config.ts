@@ -3,8 +3,9 @@ import { defineConfig, type UserConfig } from "tsdown";
 // The published umbrella. The private @vestlang/* packages are inlined into the
 // JS and declaration output so the published package is self-contained — bare
 // `dts: true` would leave re-exports from packages that never reach npm.
-// `@vestlang/core` and `zod` are real runtime dependencies (core ships
-// separately, shared with OCF-Tools) and stay external, which is tsdown's
+// `@vestlang/core`, `zod` and `@open-captable/ocf-types` are real runtime
+// dependencies (core ships separately, shared with OCF-Tools; the OCF types are
+// OCF's own published package) and stay external, which is tsdown's
 // default for declared deps; the negative lookahead keeps core out of the
 // private-package catch-all.
 //
