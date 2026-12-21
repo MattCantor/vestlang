@@ -14,7 +14,7 @@
 //     Rehydration re-derives each condition's firing from the world and puts it on
 //     `runtime.eventFirings`, the channel core.compile reads to fold the cliff. A
 //     recipe measured from `vestingStart` is resolved against the anchor of the
-//     statement it holds, the same anchor lowering used.
+//     statement it holds, taken from the same anchor walk core.compile grids on.
 //
 // The stored artifact is FROZEN and stays contingent forever (it bakes no date —
 // firing-invariant by construction, so a later backdated correction re-derives
@@ -388,9 +388,10 @@ export const rehydrate = (
   }
 
   // A recipe that mentions `vestingStart` means the start of the statement it
-  // holds, as it did when lowering resolved it: the head's anchor is the start,
-  // a THEN tail's is where the segment before it ended. Walked lazily, and only
-  // off a real start; the sentinel has no anchors.
+  // holds: the head's anchor is the start, a THEN tail's is where the segment
+  // before it ended. The anchors come from core.compile's own walk, so the cliff
+  // is measured from the same date the projection grids the segment on. Walked
+  // lazily, and only off a real start; the sentinel has no anchors.
   let anchors: Map<OCFVestingStatement, OCTDate> | undefined;
   const anchorOf = (stmt: OCFVestingStatement): OCTDate | undefined => {
     if (startDate === undefined || startDate === CONTINGENT_START_SENTINEL)
