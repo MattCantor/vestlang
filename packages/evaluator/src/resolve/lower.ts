@@ -40,7 +40,12 @@ import {
   eq,
   laterOf as laterOfDates,
 } from "@vestlang/primitives";
-import { eventBaseId, isGatedNode, referencesEvent } from "@vestlang/walk";
+import {
+  eventBaseId,
+  isGatedNode,
+  referencesEvent,
+  referencesVestingStart,
+} from "@vestlang/walk";
 import { evaluateScheduleExpr } from "../interpret/selectors.js";
 import { amountToFraction } from "../claims.js";
 import { isPickedCommitted, isPickedResolved } from "../interpret/utils.js";
@@ -735,15 +740,19 @@ export const buildTemplate = (
   const eventFirings: NonNullable<VestingRuntime["eventFirings"]> = [];
   // Synthetic event-held cliffs: minted once per distinct rendered recipe, so two
   // statements holding on the byte-identical event side share one id and one
-  // source-map entry.
+  // source-map entry. Not so for a recipe that mentions `vestingStart`: identical
+  // text on two statements names two different dates (each statement's own
+  // anchor), and one shared id would carry only one firing. Those get a fresh id
+  // every time.
   const synthByDef = new Map<string, string>();
   let synthOrdinal = 0;
   const mintSynthetic = (expr: VestingNodeExpr): string => {
     const definition = stringifyVestingNodeExpr(expr);
-    let eventId = synthByDef.get(definition);
+    const shareable = !referencesVestingStart(expr);
+    let eventId = shareable ? synthByDef.get(definition) : undefined;
     if (eventId === undefined) {
       eventId = syntheticEventId(++synthOrdinal);
-      synthByDef.set(definition, eventId);
+      if (shareable) synthByDef.set(definition, eventId);
       sourceMap[eventId] = { definition };
     }
     return eventId;
