@@ -553,9 +553,9 @@ importers:
 
   packages/types:
     devDependencies:
-      '@opencaptablecoalition/ocf-types':
-        specifier: file:../../vendor/ocf-types
-        version: file:vendor/ocf-types
+      '@open-captable/ocf-types':
+        specifier: ^1.2.1
+        version: 1.2.1
       tsdown:
         specifier: ^0.22.8
         version: 0.22.8(oxc-resolver@11.20.0)(tsx@4.20.5)(typescript@5.9.2)
@@ -680,9 +680,9 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vestlang
     devDependencies:
-      '@opencaptablecoalition/ocf-types':
-        specifier: file:../../vendor/ocf-types
-        version: file:vendor/ocf-types
+      '@open-captable/ocf-types':
+        specifier: ^1.2.1
+        version: 1.2.1
       typescript:
         specifier: ^5.9.2
         version: 5.9.2
@@ -2681,8 +2681,8 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@opencaptablecoalition/ocf-types@file:vendor/ocf-types':
-    resolution: {directory: vendor/ocf-types, type: directory}
+  '@open-captable/ocf-types@1.2.1':
+    resolution: {integrity: sha512-NIodYha7OriJtkgNOtB0M1/5l+vNkCrRgGpRgJtybgijwApik8mNNpbF5WADPPVIvhiPtaivlC+tiGNVg1+Gfw==}
 
   '@opentelemetry/api@1.9.0':
     resolution: {integrity: sha512-3giAOQvZiH5F9bMlMiv8+GSPMeqg0dbaeo58/0SlA9sxSqZhnUtxzX9/2FzyhS9sWQf5S0GJE0AKBrFqjpeYcg==}
@@ -11871,7 +11871,7 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.19.1
 
-  '@opencaptablecoalition/ocf-types@file:vendor/ocf-types': {}
+  '@open-captable/ocf-types@1.2.1': {}
 
   '@opentelemetry/api@1.9.0': {}
 

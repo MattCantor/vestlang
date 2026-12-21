@@ -4,7 +4,7 @@
 // and `LAST_DAY_OF_MONTH` pin to the month's edges, and `VESTING_START_DAY_MINUS_ONE`
 // is the day before the start-day anchor. The set is OCF's v2 policy enum, adopted
 // wholesale; `VestingDayOfMonth` is a thin re-export of it.
-import type { OCFVestingDayOfMonthPolicy } from "@opencaptablecoalition/ocf-types";
+import type { OCFVestingDayOfMonthPolicy } from "@open-captable/ocf-types";
 
 export type VestingDayOfMonth = OCFVestingDayOfMonthPolicy;
 
@@ -19,10 +19,10 @@ export const VESTING_DAY_OF_MONTH_VALUES = [
   "VESTING_START_DAY_MINUS_ONE",
 ] as const satisfies readonly OCFVestingDayOfMonthPolicy[];
 
-// The OCF⊆array half: every member of the vendored union must appear in the array.
+// The OCF⊆array half: every member of the OCF union must appear in the array.
 // Together with the `satisfies` above this makes the array an exact match, so drift
 // in either direction — a value dropped from the array, or one added to/renamed in
-// the vendored OCF union — breaks `@vestlang/types` typecheck right here.
+// the OCF union — breaks `@vestlang/types` typecheck right here.
 type ArrayCoversOCF =
   OCFVestingDayOfMonthPolicy extends (typeof VESTING_DAY_OF_MONTH_VALUES)[number]
     ? true

@@ -19,7 +19,7 @@
     "build": "tsdown"
   },
   "devDependencies": {
-    "@opencaptablecoalition/ocf-types": "file:../../vendor/ocf-types",
+    "@open-captable/ocf-types": "^1.2.1",
     "tsdown": "^0.22.8",
     "typescript": "^5.9.2"
   }

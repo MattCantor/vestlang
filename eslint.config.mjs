@@ -12,7 +12,7 @@ import prettier from "eslint-config-prettier";
 // Type-aware rules use the whole-repo `tsconfig.lint.json` program (src + tests).
 export default tseslint.config(
   {
-    // Generated, built, vendored, and non-TS-source trees.
+    // Generated, built, and non-TS-source trees.
     ignores: [
       "**/dist/**",
       "**/build/**",
@@ -24,9 +24,6 @@ export default tseslint.config(
       // isn't in tsconfig.lint.json) and the type-aware rules would throw.
       "**/.claude/**",
       "packages/dsl/src/generated/**",
-      // Generated, vendored OCF types: not in tsconfig.lint.json's program, so
-      // the type-aware parser would throw before any inline disable could apply.
-      "vendor/**",
       "apps/docs/**",
       "docs/**",
       "**/*.peggy",

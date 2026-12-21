@@ -16,7 +16,7 @@
     "@vestlang/vestlang": "workspace:*"
   },
   "devDependencies": {
-    "@opencaptablecoalition/ocf-types": "file:../../vendor/ocf-types",
+    "@open-captable/ocf-types": "^1.2.1",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4"
   }

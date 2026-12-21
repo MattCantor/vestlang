@@ -1,5 +1,5 @@
 // Canonical vesting IR — the Carta-aligned interchange. The interchange half is
-// no longer hand-authored here: it *is* the OCF v2-alpha vesting shape, re-exposed
+// no longer hand-authored here: it *is* the OCF v2 vesting shape, re-exposed
 // under the same names `@vestlang/core` and the rest of the repo already import.
 // OCF/Carta data flows straight in with no adaptation, and the snake_case wire
 // fields (`period_type`, `event_id`) are the OCF declarations themselves rather
@@ -14,11 +14,10 @@ import type { VestingDayOfMonth } from "./oct_types.js";
 import type {
   OCFScheduledVestingStatement,
   OCFMilestoneVestingStatement,
-} from "@opencaptablecoalition/ocf-types";
+} from "@open-captable/ocf-types";
 
-// The interchange types are re-exported straight from the vendored OCF v2
-// declarations, so they *are* the OCF shape rather than a parallel copy that could
-// drift:
+// The interchange types are re-exported straight from the OCF v2 declarations,
+// so they *are* the OCF shape rather than a parallel copy that could drift:
 //   - OCFPeriodType             the DAYS/MONTHS/YEARS unit (includes YEARS, unlike
 //                               the DSL's own PeriodTag, which writes a year as 12
 //                               months);
@@ -33,7 +32,7 @@ export type {
   OCFVestingScheduleSegment,
   OCFVestingScheduleCliff,
   OCFVestingTermsV2,
-} from "@opencaptablecoalition/ocf-types";
+} from "@open-captable/ocf-types";
 
 // OCF inlines the statement union inside OCFVestingTermsV2 and exports no standalone
 // name for it, so vestlang names it locally. A scheduled statement carries a
