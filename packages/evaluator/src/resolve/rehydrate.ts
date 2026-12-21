@@ -163,11 +163,9 @@ export const isRehydrateUnexpectedStartError = (
 ): e is RehydrateUnexpectedStartError =>
   e instanceof Error && e.name === "RehydrateUnexpectedStartError";
 
-// Parse a wrapped recipe and return its one schedule. A recipe is a bare anchor
-// expression, so callers wrap it in a throwaway statement first. A valid recipe
-// always yields exactly one plain, unchained schedule; anything else means the
-// recipe smuggled in a connector (`PLUS`, a `THEN` tail) and reading `program[0]`
-// would silently drop the rest, so it's refused as corruption.
+// A valid wrapped recipe yields exactly one plain, unchained schedule. Anything
+// else means the recipe smuggled in a connector (`PLUS`, a `THEN` tail), and
+// reading `program[0]` would silently drop the rest, so it's refused.
 const reparseSchedule = (source: string): Schedule => {
   const program = normalizeProgram(parse(source));
   if (program.length !== 1) {
@@ -419,7 +417,7 @@ export const rehydrate = (
       if (stmts.length > 1) {
         throw new RehydrateDefinitionError({
           event_id: eventId,
-          definition: sourceMap[eventId]?.definition ?? "",
+          definition: sourceMap[eventId].definition,
           cause: undefined,
           message: `The stored recipe for "${eventId}" is measured from vestingStart but is held by ${stmts.length} statements.`,
         });

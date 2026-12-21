@@ -156,12 +156,14 @@ export const expandTemplateToRawEvents = (
   // substitutes it into a projection-only runtime).
   if (runtime.startDate === CONTINGENT_START_SENTINEL) return [];
 
-  // Each statement anchors where the previous one ended, chaining from the start.
-  // The validator above guarantees a startDate whenever there is a statement.
+  // Each statement anchors where the previous one ended, chaining from the start,
+  // and every MONTHS grid lands on the start's day-of-month (its origin). The
+  // validator above guarantees a startDate whenever there is a statement.
   const rawEvents: RawEvent[] = [];
-  for (const { statement, anchor, origin, dom } of statementAnchors(
+  const origin = runtime.startDate as OCTDate;
+  for (const { statement, anchor, dom } of statementAnchors(
     template.statements,
-    runtime.startDate as OCTDate,
+    origin,
     runtime.vestingDayOfMonth,
   )) {
     rawEvents.push(

@@ -37,8 +37,6 @@ export interface StatementAnchor {
   statement: OCFVestingStatement;
   // The date this statement's grid (and any `vestingStart`-relative cliff) hangs off.
   anchor: OCTDate;
-  // The chain's first date: every MONTHS grid lands on its day-of-month.
-  origin: OCTDate;
   // The day-of-month policy for this segment, or undefined for the canonical default.
   dom: VestingDayOfMonth | undefined;
 }
@@ -67,7 +65,7 @@ export const statementAnchors = (
   for (const statement of ordered) {
     const schedule = scheduleOf(statement);
     const dom = schedule?.vesting_day_of_month ?? runtimeDom;
-    out.push({ statement, anchor, origin: startDate, dom });
+    out.push({ statement, anchor, dom });
     const grid = schedule ?? MILESTONE_GRID;
     anchor = advanceCursor(
       anchor,

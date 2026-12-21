@@ -20,7 +20,6 @@ const anchorsOf = (
   statementAnchors(statements, start, dom).map((a) => ({
     order: a.statement.order,
     anchor: a.anchor,
-    origin: a.origin,
     dom: a.dom,
   }));
 
@@ -28,8 +27,8 @@ describe("statementAnchors", () => {
   it("chains each statement off where the previous grid ended, in order", () => {
     // Given out of order on purpose: the walk follows `order`.
     expect(anchorsOf([monthly(2, 3), monthly(1, 4)], "2025-01-15")).toEqual([
-      { order: 1, anchor: "2025-01-15", origin: "2025-01-15", dom: undefined },
-      { order: 2, anchor: "2025-05-15", origin: "2025-01-15", dom: undefined },
+      { order: 1, anchor: "2025-01-15", dom: undefined },
+      { order: 2, anchor: "2025-05-15", dom: undefined },
     ]);
   });
 
