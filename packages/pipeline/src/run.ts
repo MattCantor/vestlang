@@ -24,7 +24,7 @@ import type {
   BreakdownInstallment,
   Finding,
   Installment,
-  OCTDate,
+  OCFDate,
   Program,
   ResolutionContextInput,
   VestingDayOfMonth,
@@ -37,9 +37,9 @@ import { errorFindings, formatFinding } from "./findings.js";
 // The grant a schedule is evaluated against. `events.grantDate` is injected by
 // the context builder, so callers pass only their own named events.
 export type GrantInput = {
-  grant_date: OCTDate;
+  grant_date: OCFDate;
   grant_quantity: number;
-  events?: Record<string, OCTDate>;
+  events?: Record<string, OCFDate>;
   vesting_day_of_month?: VestingDayOfMonth;
 };
 
@@ -130,7 +130,7 @@ export type ClauseBreakdown = Pick<
 // the union of both segments' pre-fold positions (#441).
 function groupInstallments(
   members: StatementContribution[],
-  grantDate: OCTDate,
+  grantDate: OCFDate,
 ): BreakdownInstallment[] {
   const dated: CoalesceRow[] = [];
   const symbolic: Installment[] = [];
@@ -175,7 +175,7 @@ function clauseBreakdown(
   program: Program,
   ctx: ResolutionContextInput,
   contributions: StatementContribution[],
-  grantDate: OCTDate,
+  grantDate: OCFDate,
 ): ClauseBreakdown[] {
   const groupIndex = chainGroupIndices(program);
   const groups: StatementContribution[][] = [];
@@ -269,8 +269,8 @@ export function runEvaluate(
 export function runAsOf(
   dsl: string,
   g: GrantInput,
-  asOf?: OCTDate,
-): Result<{ asOf: OCTDate } & AsOfView> {
+  asOf?: OCFDate,
+): Result<{ asOf: OCFDate } & AsOfView> {
   const parsed = parseToProgram(dsl);
   if (!parsed.ok) return parsed;
   const ctx = buildAsOfContext({ ...g, as_of: asOf });
@@ -310,9 +310,9 @@ export function runAsOf(
 export function runVestedBetween(
   dsl: string,
   g: GrantInput,
-  from: OCTDate,
-  to: OCTDate,
-): Result<{ from: OCTDate; to: OCTDate } & WindowView> {
+  from: OCFDate,
+  to: OCFDate,
+): Result<{ from: OCFDate; to: OCFDate } & WindowView> {
   if (from > to) {
     return {
       ok: false,

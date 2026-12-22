@@ -5,7 +5,7 @@
 
 import type {
   Installment,
-  OCTDate,
+  OCFDate,
   ResolvedInstallment,
   ScheduledFold,
 } from "@vestlang/types";
@@ -17,9 +17,9 @@ import { eq, gt, lt } from "./dates.js";
 // provenance row's date by this same rule, so the two never drift on which side
 // of the anchor a date falls.
 export const relocateToCliffDate = (
-  date: OCTDate,
-  cliffDate: OCTDate,
-): OCTDate => (lt(date, cliffDate) ? cliffDate : date);
+  date: OCFDate,
+  cliffDate: OCFDate,
+): OCFDate => (lt(date, cliffDate) ? cliffDate : date);
 
 /**
  * Fold a parallel (dates, amounts) series against an anchor `cliffDate`:
@@ -32,11 +32,11 @@ export const relocateToCliffDate = (
  * the cliff (e.g. installments from two statements) emits only its own amount.
  */
 export function foldByCliffDate(
-  dates: OCTDate[],
+  dates: OCFDate[],
   amounts: number[],
-  cliffDate: OCTDate,
-): { date: OCTDate; amount: number }[] {
-  const out: { date: OCTDate; amount: number }[] = [];
+  cliffDate: OCFDate,
+): { date: OCFDate; amount: number }[] {
+  const out: { date: OCFDate; amount: number }[] = [];
   let aggregate = 0;
   let cliffResolved = false;
 
@@ -86,10 +86,10 @@ export function foldByCliffDate(
  * and return the rewritten parallel series. (Relocated `evaluateGrantDate`.)
  */
 export function foldToGrantDate(
-  dates: OCTDate[],
+  dates: OCFDate[],
   amounts: number[],
-  grantDate: OCTDate,
-): { dates: OCTDate[]; amounts: number[] } {
+  grantDate: OCFDate,
+): { dates: OCFDate[]; amounts: number[] } {
   const folded = foldByCliffDate(dates, amounts, grantDate);
 
   return {
@@ -105,7 +105,7 @@ export function foldToGrantDate(
 // row carries INTO the merge (#441) — a per-statement folded line forwards its
 // whole list, a singleton elsewhere; absent on a row with nothing to preserve.
 export interface CoalesceRow {
-  date: OCTDate;
+  date: OCFDate;
   amount: number;
   statementOrder?: number;
   occurrence?: number;
@@ -118,8 +118,8 @@ export interface CoalesceRow {
 // default to 0 for callers (the rollup) that no longer carry them; a `RawEvent`
 // always carries both, so the defaults never bite there.
 export const byDateOrderOccurrence = (
-  a: { date: OCTDate; statementOrder?: number; occurrence?: number },
-  b: { date: OCTDate; statementOrder?: number; occurrence?: number },
+  a: { date: OCFDate; statementOrder?: number; occurrence?: number },
+  b: { date: OCFDate; statementOrder?: number; occurrence?: number },
 ): number => {
   if (a.date !== b.date) return a.date < b.date ? -1 : 1;
   const order = (a.statementOrder ?? 0) - (b.statementOrder ?? 0);
@@ -150,8 +150,8 @@ export const byDateOrderOccurrence = (
  */
 export function coalesceAtGrantDate(
   rows: CoalesceRow[],
-  grantDate: OCTDate | undefined,
-): { date: OCTDate; amount: number; scheduled?: ScheduledFold[] }[] {
+  grantDate: OCFDate | undefined,
+): { date: OCFDate; amount: number; scheduled?: ScheduledFold[] }[] {
   const sorted = [...rows].sort(byDateOrderOccurrence);
   if (grantDate === undefined)
     return sorted.map((r) => ({ date: r.date, amount: r.amount }));
@@ -161,7 +161,7 @@ export function coalesceAtGrantDate(
   let grantSum = 0;
   let sawGrant = false;
   const grantFolds: ScheduledFold[] = [];
-  const out: { date: OCTDate; amount: number; scheduled?: ScheduledFold[] }[] =
+  const out: { date: OCFDate; amount: number; scheduled?: ScheduledFold[] }[] =
     [];
   for (const r of sorted) {
     if (eq(r.date, grantDate)) {
@@ -219,7 +219,7 @@ export function foldSameDateInstallments(
   installments: Installment[],
 ): Installment[] {
   const out: Installment[] = [];
-  const firstByDate = new Map<OCTDate, ResolvedInstallment>();
+  const firstByDate = new Map<OCFDate, ResolvedInstallment>();
   for (const inst of installments) {
     if (inst.state !== "RESOLVED") {
       out.push(inst);

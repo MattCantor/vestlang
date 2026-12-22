@@ -45,7 +45,7 @@
 //                       review these first.
 
 import { describe, it, expect } from "vitest";
-import type { EvaluatedSchedule, OCTDate } from "@vestlang/types";
+import type { EvaluatedSchedule, OCFDate } from "@vestlang/types";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
 import { evaluateProgram } from "../src/evaluate";
@@ -77,8 +77,8 @@ function verdictOf(s: EvaluatedSchedule): Verdict {
 
 function observe(
   dsl: string,
-  asOf: OCTDate,
-  events: Record<string, OCTDate> = {},
+  asOf: OCFDate,
+  events: Record<string, OCFDate> = {},
 ): Verdict {
   const program = normalizeProgram(parse(dsl));
   const schedule = evaluateProgram(program, {
@@ -92,9 +92,9 @@ function observe(
 interface Cell {
   /** Full DSL statement, written out so the table reads literally. */
   dsl: string;
-  asOf: OCTDate;
+  asOf: OCFDate;
   /** Fired events (event_id → firing date). Omit ⇒ event is unfired. */
-  events?: Record<string, OCTDate>;
+  events?: Record<string, OCFDate>;
   correct: Verdict;
   basis: "direct" | "clock-invariance" | "open-world";
   why: string;

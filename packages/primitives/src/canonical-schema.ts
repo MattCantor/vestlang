@@ -22,6 +22,7 @@ import * as z from "zod/mini";
 
 import {
   NUMERIC_PATTERN_SOURCE,
+  PERIOD_TYPE_VALUES,
   VESTING_DAY_OF_MONTH_VALUES,
 } from "@vestlang/types";
 import { isValidCalendarDate, tryNumericToFraction } from "@vestlang/utils";
@@ -29,9 +30,9 @@ import { isValidCalendarDate, tryNumericToFraction } from "@vestlang/utils";
 import { installmentCapMessage, MAX_INSTALLMENTS } from "./limits.js";
 
 /* ------------------------------------------------------------------ *
- * The ValidationError shape core hands back. Declared here (not imported
- * from core) because core consumes this module, not the other way round —
- * and it keeps zod out of core's public types entirely.
+ * The ValidationError shape core hands back. Declared here, since core consumes
+ * this module and not the other way round, and core re-exports it. It is a plain
+ * shape, so zod stays out of core's public types.
  * ------------------------------------------------------------------ */
 
 export interface ValidationError {
@@ -65,8 +66,8 @@ export const NUMERIC = z
   .string()
   .check(z.regex(new RegExp(NUMERIC_PATTERN_SOURCE)));
 
-export const PERIOD_TYPE = z.enum(["DAYS", "MONTHS", "YEARS"], {
-  error: "must be one of DAYS, MONTHS, YEARS",
+export const PERIOD_TYPE = z.enum([...PERIOD_TYPE_VALUES], {
+  error: `must be one of ${PERIOD_TYPE_VALUES.join(", ")}`,
 });
 
 // A real calendar date in `YYYY-MM-DD` form — regex shape plus the leap-aware

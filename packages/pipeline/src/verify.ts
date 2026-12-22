@@ -17,7 +17,7 @@
 import { daysBetween } from "@vestlang/primitives";
 import type {
   AbsenceAssumption,
-  OCTDate,
+  OCFDate,
   ResolvedInstallment,
   VestingDayOfMonth,
 } from "@vestlang/types";
@@ -51,15 +51,15 @@ export type VerifyTolerance =
 //     firings.)
 //   - `tranche` is a discrete release: `amount` shares vested on exactly `date`.
 export type Observation =
-  | { kind: "balance"; date: OCTDate; vested?: number; unvested?: number }
-  | { kind: "tranche"; date: OCTDate; amount: number };
+  | { kind: "balance"; date: OCFDate; vested?: number; unvested?: number }
+  | { kind: "tranche"; date: OCFDate; amount: number };
 
 export interface VerifyInput {
   dsl: string;
-  grant_date: OCTDate;
+  grant_date: OCFDate;
   // The percent-of-grant denominator, so it must be a positive share count.
   grant_quantity: number;
-  events?: Record<string, OCTDate>;
+  events?: Record<string, OCFDate>;
   vesting_day_of_month?: VestingDayOfMonth;
   observations: Observation[];
   tolerance?: VerifyTolerance;
@@ -86,7 +86,7 @@ export interface FigureCheck {
 // schedule expects — while `checks` covers only the figures actually given.
 export interface BalanceRow {
   kind: "balance";
-  date: OCTDate;
+  date: OCFDate;
   predictedVested: number;
   predictedUnvested: number;
   checks: FigureCheck[];
@@ -97,7 +97,7 @@ export interface BalanceRow {
 // its own — enough to tell "off by a day" from "no such release." Omitted when
 // the schedule has no dated installments to point at.
 export interface NearestInstallment {
-  date: OCTDate;
+  date: OCFDate;
   amount: number;
 }
 
@@ -106,7 +106,7 @@ export interface NearestInstallment {
 // carries `nearest`.
 export interface TrancheRow {
   kind: "tranche";
-  date: OCTDate;
+  date: OCFDate;
   check: FigureCheck;
   nearest?: NearestInstallment;
   passes: boolean;
@@ -183,7 +183,7 @@ function figureCheck(
 // The predicted installment closest to `date`, with an equidistant tie broken
 // toward the earlier one. Returns undefined when there are no dated installments.
 function nearestInstallment(
-  date: OCTDate,
+  date: OCFDate,
   dated: ResolvedInstallment[],
 ): NearestInstallment | undefined {
   let best: ResolvedInstallment | undefined;
@@ -210,8 +210,8 @@ function nearestInstallment(
 // check. Returns distinct dates in first-seen order.
 function sumTranchesByDate(
   observations: Observation[],
-): { date: OCTDate; amount: number }[] {
-  const totals = new Map<OCTDate, number>();
+): { date: OCFDate; amount: number }[] {
+  const totals = new Map<OCFDate, number>();
   for (const o of observations) {
     if (o.kind === "tranche") {
       totals.set(o.date, (totals.get(o.date) ?? 0) + o.amount);

@@ -10,7 +10,7 @@ import type {
   OCFVestingScheduleCliff,
   Finding,
   Fraction,
-  OCTDate,
+  OCFDate,
   Program,
   UnresolvedInstallment,
   OCFVestingTermsV2,
@@ -280,7 +280,7 @@ const cliffPrecisionFindings = (
 // COMMITTED) — the same gate the realizer applies; a pending/void sibling
 // contributes no dated event and can't precede the lump.
 const leads = (
-  cliffDate: OCTDate | undefined,
+  cliffDate: OCFDate | undefined,
   i: number,
   resolutions: StmtResolution[],
 ): boolean => {

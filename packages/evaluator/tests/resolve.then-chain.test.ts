@@ -13,7 +13,7 @@ import type {
   Amount,
   AsOfContextInput,
   Installment,
-  OCTDate,
+  OCFDate,
   Program,
   Statement,
   VestingNodeExpr,
@@ -53,7 +53,7 @@ const portion = (numerator: number, denominator: number): Amount => ({
 // A chain head (or any ordinary statement): it carries its own FROM date.
 const head = (
   amount: Amount,
-  from: OCTDate,
+  from: OCFDate,
   periodicity: VestingPeriod,
 ): Statement => ({
   type: "STATEMENT",
@@ -96,7 +96,7 @@ const then = (amount: Amount, periodicity: VestingPeriod): Statement => ({
 
 // Accepts both compile's dated events and resolved installments; a symbolic
 // installment (no date) maps to undefined.
-const dates = (events: { date?: OCTDate }[]) => events.map((e) => e.date);
+const dates = (events: { date?: OCFDate }[]) => events.map((e) => e.date);
 const installmentDates = (installments: Installment[]) =>
   installments.map((i) => (i.state === "RESOLVED" ? i.date : undefined));
 // The resolved tranches only — symbolic/pending installments dropped, not mapped to
@@ -469,7 +469,7 @@ describe("resolveToCore — split-invariance across origins and periods", () => 
   // mid-grid — so the tail has to re-derive its day from the (possibly clamped)
   // boundary. 100000 / 4 = 25000 divides cleanly, so no tranche rounds to zero and
   // gets dropped, which would desync the two date sequences.
-  const origins: OCTDate[] = [
+  const origins: OCFDate[] = [
     "2025-01-31",
     "2025-01-30",
     "2025-01-29",
@@ -971,7 +971,7 @@ describe("resolveToCore — THEN tail behind a held-cliff head (#412)", () => {
     }),
     then(portion(1, 2), fourMonths),
   ];
-  const ctx = (events: Record<string, OCTDate> = {}) =>
+  const ctx = (events: Record<string, OCFDate> = {}) =>
     ctxInput({ grantDate: "2024-01-01", grantQuantity: 800, events });
 
   it("UNFIRED head → the tail is pending, not dated", () => {
@@ -1260,7 +1260,7 @@ describe("resolveToCore — THEN tail behind a SYNTHETIC held-cliff head (#412)"
     head(portion(1, 2), "2024-01-01", { ...fourMonths, cliff: syntheticCliff }),
     then(portion(1, 2), fourMonths),
   ];
-  const ctx = (events: Record<string, OCTDate> = {}) =>
+  const ctx = (events: Record<string, OCFDate> = {}) =>
     ctxInput({ grantDate: "2024-01-01", grantQuantity: 800, events });
 
   it("UNFIRED a/b → the pending tail surfaces the REAL events, no synthetic id", () => {

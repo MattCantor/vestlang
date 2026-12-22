@@ -4,7 +4,7 @@ import { normalizeProgram } from "@vestlang/normalizer";
 import { evaluateStatement } from "@vestlang/evaluator";
 import type {
   ResolutionContextInput,
-  OCTDate,
+  OCFDate,
   Installment,
 } from "@vestlang/types";
 
@@ -40,7 +40,7 @@ const ctx_input: ResolutionContextInput = {
   grantQuantity: 100,
 };
 
-const evaluate = (stmt: string, events: Record<string, OCTDate>) => {
+const evaluate = (stmt: string, events: Record<string, OCFDate>) => {
   const statement = `${base} ${stmt}`;
   const ctx = {
     ...ctx_input,

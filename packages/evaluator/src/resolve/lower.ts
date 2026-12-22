@@ -19,7 +19,7 @@ import type {
   SourceMap,
   Statement,
   VestingNodeExpr,
-  OCTDate,
+  OCFDate,
 } from "@vestlang/types";
 import { stringifyVestingNodeExpr } from "@vestlang/render";
 import { CONTINGENT_START_SENTINEL, apportionStored } from "@vestlang/utils";
@@ -92,7 +92,7 @@ export interface StmtResolution {
   start:
     | {
         state: "RESOLVED";
-        date: OCTDate;
+        date: OCFDate;
         base: { type: "DATE" } | { type: "EVENT"; eventId: string };
         // Set when an EVENT base carries offsets (`FROM EVENT ipo + 1 month`,
         // fired): the full anchor expression. A bare EVENT statement can't hold
@@ -111,7 +111,7 @@ export interface StmtResolution {
     // RESOLVED so the disclosures can't be silently dropped.
     | {
         state: "COMMITTED";
-        date: OCTDate;
+        date: OCFDate;
         base: { type: "DATE" } | { type: "EVENT"; eventId: string };
         offsetExpr?: VestingNodeExpr;
         disclosures: Blocker[];
@@ -170,7 +170,7 @@ export interface StmtResolution {
   // chain to date from, and a pending-tail never produced one.
   chain:
     | { role: "head" }
-    | { role: "tail"; origin: OCTDate }
+    | { role: "tail"; origin: OCFDate }
     | { role: "pending-tail" };
 }
 
@@ -354,7 +354,7 @@ const resolveNonChained = (
 // packages/core/src/dates.ts for the matching stepper parameter.
 type ChainAnchor =
   // A live date chain: the tail starts on `cursor` as a plain DATE.
-  | { kind: "DATE"; cursor: OCTDate; origin: OCTDate }
+  | { kind: "DATE"; cursor: OCFDate; origin: OCFDate }
   // A chain whose head is an event that has already fired. The tail still steps
   // forward by calendar math (off `cursor`), but it stays anchored to the same
   // event so the firing guard in buildTemplate recognizes the whole run as one
@@ -366,8 +366,8 @@ type ChainAnchor =
       kind: "EVENT";
       eventId: string;
       offsetExpr?: VestingNodeExpr;
-      cursor: OCTDate;
-      origin: OCTDate;
+      cursor: OCFDate;
+      origin: OCFDate;
     }
   // A chain whose head is an event with no date yet (unfired atomic event, or a
   // selector still waiting on one). There's nothing to hand the tail, so the
@@ -385,7 +385,7 @@ type ChainAnchor =
 // convention — when floor === firing, the firing-side date is returned. (The cliff
 // fold inside the shared grid helper applies the same max, but there the tie is
 // value-immaterial, so it can call the symmetric primitive directly.)
-const laterOf = (firing: OCTDate, floor: OCTDate | undefined): OCTDate =>
+const laterOf = (firing: OCFDate, floor: OCFDate | undefined): OCFDate =>
   floor !== undefined && floor > firing ? laterOfDates(floor, firing) : firing;
 
 // Where a chain segment hands off to the next tail, given the segment's concrete
@@ -407,12 +407,12 @@ const laterOf = (firing: OCTDate, floor: OCTDate | undefined): OCTDate =>
 //     head's fold. No extra step past the max: `bareGridEnd` is already the advanced
 //     cursor, and the fold point is an absolute date the next tail grids off directly.
 const handoffAnchor = (
-  start: OCTDate,
+  start: OCFDate,
   base: { type: "DATE" } | { type: "EVENT"; eventId: string },
   offsetExpr: VestingNodeExpr | undefined,
   cliff: LoweredCliff,
   periodicity: StmtResolution["periodicity"],
-  origin: OCTDate,
+  origin: OCFDate,
   dom: ResolutionContext["vesting_day_of_month"],
 ): ChainAnchor => {
   // An unfired event hold ends nothing, so there's no date to hand off (and no need
@@ -760,11 +760,11 @@ export const buildTemplate = (
   // Record one condition firing per event_id (multiple statements may hold on the
   // same event). A later collision on the same id at a different date can't arise
   // from lowering — the same event resolves once — so the first wins.
-  const recordFiring = (eventId: string, date: OCTDate): void => {
+  const recordFiring = (eventId: string, date: OCFDate): void => {
     if (!eventFirings.some((f) => f.event_id === eventId))
       eventFirings.push({ event_id: eventId, date });
   };
-  // Core dates are plain ISO strings (OCTDate); advanceCursor returns the same. On
+  // Core dates are plain ISO strings (OCFDate); advanceCursor returns the same. On
   // the contingent path startDate is the sentinel; on the dated path it's the
   // hoisted real date the cursor chains off.
   let startDate: string | undefined;

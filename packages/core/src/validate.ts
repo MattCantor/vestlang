@@ -20,14 +20,17 @@ import {
   isContingentStartSentinel,
   isValidCalendarDate,
 } from "@vestlang/utils";
-import { TEMPLATE, zodIssuesToValidationErrors } from "@vestlang/primitives";
+import {
+  TEMPLATE,
+  zodIssuesToValidationErrors,
+  type ValidationError,
+} from "@vestlang/primitives";
 
 import { templateAllocationFindings } from "./findings";
 
-export interface ValidationError {
-  path: string;
-  message: string;
-}
+// One structural error: where in the template, and what is wrong. Declared next
+// to the zod schema that produces it; re-exported as part of core's API.
+export type { ValidationError };
 
 /**
  * The structural-only verdict from `validateVestingScheduleTemplate`. There is

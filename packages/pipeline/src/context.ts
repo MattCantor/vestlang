@@ -11,19 +11,19 @@ import { todayISO } from "@vestlang/utils";
 import type {
   ResolutionContextInput,
   AsOfContextInput,
-  OCTDate,
+  OCFDate,
   VestingDayOfMonth,
 } from "@vestlang/types";
 
 export type BuildContextInput = {
-  grant_date: OCTDate;
+  grant_date: OCFDate;
   grant_quantity: number;
-  events?: Record<string, OCTDate>;
+  events?: Record<string, OCFDate>;
   vesting_day_of_month?: VestingDayOfMonth;
 };
 
 export type BuildAsOfContextInput = BuildContextInput & {
-  as_of?: OCTDate;
+  as_of?: OCFDate;
 };
 
 export function buildContext(input: BuildContextInput): ResolutionContextInput {

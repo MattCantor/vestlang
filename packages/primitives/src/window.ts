@@ -13,12 +13,12 @@
 // (which reports the empty window as an error) and the evaluator (which classifies
 // the gated node impossible).
 
-import type { Condition, OCTDate, VestingNode } from "@vestlang/types";
+import type { Condition, OCFDate, VestingNode } from "@vestlang/types";
 import { assertNever } from "@vestlang/utils";
 import { addDays, lt, satisfiesRelation } from "./dates.js";
 
 interface Bound {
-  date: OCTDate;
+  date: OCFDate;
   strict: boolean;
 }
 
@@ -41,7 +41,7 @@ type IntervalSet = Window[];
 // (month offsets resolve through a runtime day-of-month policy, so they aren't
 // datable without committing to a policy this analysis doesn't own) and no
 // condition of its own (a gated anchor isn't a fixed point either).
-const staticDate = (n: VestingNode): OCTDate | undefined =>
+const staticDate = (n: VestingNode): OCFDate | undefined =>
   n.base.type === "DATE" && n.offsets.length === 0 && n.condition === undefined
     ? n.base.value
     : undefined;

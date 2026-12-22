@@ -35,7 +35,7 @@ import {
 import type {
   DeadBlocker,
   Finding,
-  OCTDate,
+  OCFDate,
   UnresolvedBlocker,
   VestingRuntime,
 } from "@vestlang/types";
@@ -54,9 +54,9 @@ type EventFiring = NonNullable<VestingRuntime["eventFirings"]>[number];
 
 export interface PersistInput {
   dsl: string;
-  grant_date: OCTDate;
+  grant_date: OCFDate;
   grant_quantity: number;
-  events?: Record<string, OCTDate>;
+  events?: Record<string, OCFDate>;
   vesting_day_of_month?: VestingRuntime["vestingDayOfMonth"];
 }
 
@@ -203,14 +203,14 @@ export function runPersist(input: PersistInput): PersistResult {
 // WHY the synthetic event resolved to this date.
 export interface FiringToApply {
   event_id: string;
-  date: OCTDate;
+  date: OCFDate;
   definition: string | null;
 }
 
 export interface RehydrateInput {
   artifact: PersistedArtifact;
   grant_quantity: number;
-  events?: Record<string, OCTDate>;
+  events?: Record<string, OCFDate>;
 }
 
 // The contingent start re-derived on this reload: the real date a stored
@@ -220,7 +220,7 @@ export interface RehydrateInput {
 // 8 — so it's idempotent), and null when the start is unresolved (event not fired)
 // or there's no contingent start.
 interface StartToApply {
-  date: OCTDate;
+  date: OCFDate;
 }
 
 // The success payload; the server returns the Result whole, `ok` and all. The

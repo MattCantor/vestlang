@@ -13,7 +13,7 @@
 // evaluation context — so emission needs no policy.
 
 import type {
-  OCTDate,
+  OCFDate,
   PeriodTag,
   Program,
   Statement,
@@ -38,7 +38,7 @@ export interface Candidate {
   dom: VestingDayOfMonth;
   /** The candidate's vesting start, for the grant-alignment tiebreak. Null for a
    *  bare dated lump that carries no train anchor. */
-  start: OCTDate | null;
+  start: OCFDate | null;
   /** The hypothesis family that produced this candidate — threaded through to the
    *  tagged decomposition, since it is NOT reconstructable from the DSL (a
    *  pre-grant fold emits plain- or cliff-shaped text). */
@@ -49,7 +49,7 @@ export interface Candidate {
  *  `anchor`, totalling `total`. */
 export function plainUniformStmt(
   total: number,
-  anchor: OCTDate,
+  anchor: OCFDate,
   cadence: Cadence,
   occurrences: number,
 ): Statement {
@@ -69,7 +69,7 @@ export function plainUniformStmt(
  *  (= occurrences) — so it's carried as a nominal 1 + (N-1). */
 export function cliffStmt(
   total: number,
-  anchor: OCTDate,
+  anchor: OCFDate,
   cadence: Cadence,
   occurrences: number,
   cliffLength: number,
@@ -90,7 +90,7 @@ export function cliffStmt(
 }
 
 /** A bare dated lump: `amount VEST FROM DATE date`, no cadence. */
-export function bareLumpStmt(amount: number, date: OCTDate): Statement {
+export function bareLumpStmt(amount: number, date: OCFDate): Statement {
   return buildStatement({ kind: "SINGLE_TRANCHE", date, amount });
 }
 
@@ -99,7 +99,7 @@ export function bareLumpStmt(amount: number, date: OCTDate): Statement {
  *  origin's vesting day. Each `[total, cadence, occurrences]` is one segment. */
 export function thenChainProgram(
   segments: { total: number; cadence: Cadence; occurrences: number }[],
-  headAnchor: OCTDate,
+  headAnchor: OCFDate,
 ): Program {
   return segments.map((seg, i) => {
     const stmt = plainUniformStmt(

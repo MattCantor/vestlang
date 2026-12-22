@@ -15,7 +15,7 @@
 // its own copy. One definition of what a Numeric is and how its digits map to a
 // value.
 
-import type { Fraction, Numeric } from "@vestlang/types";
+import type { Fraction, OCFNumeric } from "@vestlang/types";
 import { NUMERIC_PATTERN } from "@vestlang/types";
 
 /** A Numeric decomposed into its exact value, scaledValue / 10^places. */
@@ -39,11 +39,11 @@ const bigGcd = (a: bigint, b: bigint): bigint => {
 // Shape check against the single shared grammar. The persist zod schema and
 // validate.ts use this same regex (via NUMERIC_PATTERN_SOURCE), so all three
 // agree on exactly which strings are Numeric.
-export const isNumeric = (value: unknown): value is Numeric =>
+export const isNumeric = (value: unknown): value is OCFNumeric =>
   typeof value === "string" && NUMERIC_PATTERN.test(value);
 
 /** Throw on anything that isn't an OCF Numeric; otherwise return it unchanged. */
-export const validateNumeric = (value: unknown): Numeric => {
+export const validateNumeric = (value: unknown): OCFNumeric => {
   if (!isNumeric(value)) {
     throw new Error(
       `expected an OCF Numeric string (got ${JSON.stringify(value)})`,
@@ -98,7 +98,7 @@ const GRID = 10n ** BigInt(MAX_PLACES);
  * fractions.ts's `toFraction` — a component that survives reduction but can't be
  * held exactly is refused loudly rather than silently rounded.
  */
-export const numericToFraction = (n: Numeric): Fraction => {
+export const numericToFraction = (n: OCFNumeric): Fraction => {
   const { scaledValue, scale } = parseDecimal(n);
   const g = bigGcd(scaledValue, scale);
   const num = scaledValue / g;
@@ -118,7 +118,7 @@ export const numericToFraction = (n: Numeric): Fraction => {
 // MAX_SAFE) — for boundary code that must refuse gracefully, not crash. A
 // well-formed but oversized Numeric (e.g. "99999999999999999999") passes the
 // grammar but can't round-trip through a number, so it lands here as null.
-export const tryNumericToFraction = (n: Numeric): Fraction | null => {
+export const tryNumericToFraction = (n: OCFNumeric): Fraction | null => {
   if (!isNumeric(n)) return null;
   const { scaledValue, scale } = parseDecimal(n);
   const g = bigGcd(scaledValue, scale);
@@ -149,7 +149,7 @@ export const tryNumericToFraction = (n: Numeric): Fraction | null => {
  * The domain is non-negative — the producers only ever hold a non-negative share
  * — so a negative input is a bug and throws.
  */
-export const fractionToNumeric = (f: Fraction): Numeric => {
+export const fractionToNumeric = (f: Fraction): OCFNumeric => {
   const { num, den } = checkedParts(f, "fractionToNumeric");
   return renderGridUnits(ceilGridUnits(num, den));
 };
@@ -169,7 +169,7 @@ const ceilGridUnits = (num: bigint, den: bigint): bigint => {
 // trim has to run after the rounding, not before it: 0.12345678995 rounds to
 // 1234567900 units, which is "0.12345679". The decimal point stops the trim from
 // eating an integer's own zeros ("20.0000000000" → "20").
-const renderGridUnits = (units: bigint): Numeric =>
+const renderGridUnits = (units: bigint): OCFNumeric =>
   renderFixed(units, MAX_PLACES).replace(/0+$/, "").replace(/\.$/, "");
 
 // The producers only ever hold a non-negative share, so anything else is a bug.
@@ -225,7 +225,7 @@ const checkedParts = (
  * A total at or above 100% gets no cap: an over-allocation is stored faithfully
  * and refused by the allocation gate downstream rather than quietly reshaped here.
  */
-export const apportionStored = (fractions: Fraction[]): Numeric[] => {
+export const apportionStored = (fractions: Fraction[]): OCFNumeric[] => {
   if (fractions.length === 0) return [];
 
   // The exact running total as a reduced BigInt rational (reduced each step, or a

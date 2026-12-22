@@ -4,7 +4,7 @@
 
 import type {
   Installment,
-  OCTDate,
+  OCFDate,
   ResolvedInstallment,
 } from "@vestlang/types";
 import type { VestedResult } from "@vestlang/evaluator";
@@ -14,16 +14,16 @@ export interface Summary {
   total_unvested: number;
   total_impossible: number;
   percent_vested: number;
-  next_vest_date: OCTDate | null;
+  next_vest_date: OCFDate | null;
   next_vest_amount: number | null;
-  fully_vested_date: OCTDate | null;
+  fully_vested_date: OCFDate | null;
 }
 
 // Total the shares across a list of installments.
 const sumAmounts = (xs: Installment[]) => xs.reduce((a, x) => a + x.amount, 0);
 
 // Ascending ISO-date order for anything date-carrying. Shared with verify.ts.
-export const byDate = (a: { date: OCTDate }, b: { date: OCTDate }) =>
+export const byDate = (a: { date: OCFDate }, b: { date: OCFDate }) =>
   a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
 
 export function computeSummary(
@@ -65,7 +65,7 @@ export function computeSummary(
   // The completion date is the one field that asserts "the grant finished
   // vesting" — a false claim for a schedule that allocates more than the grant.
   // So it's the only field suppressed when invalid; the numbers above stay raw.
-  let fully_vested_date: OCTDate | null = null;
+  let fully_vested_date: OCFDate | null = null;
   if (valid && scheduleFullyResolved) {
     const all = [...result.vested, ...resolvedUnvested].filter(isResolved);
     if (all.length > 0) {
@@ -86,8 +86,8 @@ export function computeSummary(
 
 export function filterByWindow(
   vested: Installment[],
-  from: OCTDate,
-  to: OCTDate,
+  from: OCFDate,
+  to: OCFDate,
 ): { installments: Installment[]; total: number } {
   const inWindow = vested.filter(
     (i) => i.state === "RESOLVED" && i.date >= from && i.date <= to,

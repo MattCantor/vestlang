@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { addMonthsRule } from "../src/interpret/time.js";
-import { ResolutionContext, OCTDate, VestingDayOfMonth } from "@vestlang/types";
+import { ResolutionContext, OCFDate, VestingDayOfMonth } from "@vestlang/types";
 
 const ctx = (v: VestingDayOfMonth): ResolutionContext => ({
   grantDate: "2025-01-01",
@@ -11,10 +11,10 @@ const ctx = (v: VestingDayOfMonth): ResolutionContext => ({
 });
 
 const applyTest = (x: {
-  src: OCTDate;
+  src: OCFDate;
   months: number;
   rule: VestingDayOfMonth;
-  expected: OCTDate;
+  expected: OCFDate;
 }) => {
   const got = addMonthsRule(x.src, x.months, ctx(x.rule));
   expect(got).toBe(x.expected);

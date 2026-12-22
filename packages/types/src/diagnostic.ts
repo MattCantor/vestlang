@@ -7,7 +7,7 @@
 // import cycle. It sits here, at the dependency floor, so both can speak it.
 
 import type { Fraction } from "./canonical.js";
-import type { Numeric } from "./helpers.js";
+import type { OCFNumeric } from "./helpers.js";
 
 // How a diagnostic addresses the node it's about: a field name ("expr",
 // "cliff") or an array index (a selector / AND / OR arm). Mirrors a walk path.
@@ -83,14 +83,14 @@ export type Finding =
       // × grant, reproducing the realizer's lump); the reported `shareCount` stays
       // the statement's share of the grant — floor(stmtFraction × grant) — so the
       // message ("too imprecise for N shares") names the basis the reader thinks in.
-      percentage: Numeric;
+      percentage: OCFNumeric;
       shareCount: number;
       // The exact share the percentage stands for, e.g. 1/3.
       inferred: Fraction;
       // A shorter decimal that allocates to the intended count, where one can be
       // named. Undefined when no ≤10-place decimal lands it, and deliberately
       // omitted on a `conservative` finding (see below).
-      recommended?: Numeric;
+      recommended?: OCFNumeric;
       // True when the cliff lump is NOT first in line at its merged position — a
       // sibling vests before it, so the realized lump is path-dependent and no
       // stored decimal is provably exact. The guard then warns conservatively

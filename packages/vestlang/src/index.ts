@@ -75,5 +75,5 @@ export type {
   UnresolvedInstallment,
   ImpossibleInstallment,
   Blocker,
-  OCTDate,
+  OCFDate,
 } from "@vestlang/types";

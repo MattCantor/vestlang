@@ -7,7 +7,7 @@
 // date?" gets one answer instead of three. Dependency-free, like the rest of
 // this package.
 
-import type { OCTDate } from "@vestlang/types";
+import type { OCFDate } from "@vestlang/types";
 
 // The storage-only placeholder a contingent vesting start carries in
 // `runtime.startDate`: a blatantly-fake far-future date. A start whose calendar
@@ -28,7 +28,7 @@ import type { OCTDate } from "@vestlang/types";
 // REFUSE a user-supplied copy of it (the value is a real calendar date, so the
 // calendar check alone waves it through) can reserve it from the same source the
 // storage layer mints it from.
-export const CONTINGENT_START_SENTINEL: OCTDate = "9999-12-31";
+export const CONTINGENT_START_SENTINEL: OCFDate = "9999-12-31";
 
 /**
  * True when `d` is the reserved contingent-start placeholder. The user-input
@@ -73,7 +73,7 @@ export function isValidCalendarDate(s: string): boolean {
  * naming a date, "today" should mean the user's today, not UTC's — near
  * midnight those can differ by a day.
  */
-export function todayISO(): OCTDate {
+export function todayISO(): OCFDate {
   const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, "0");

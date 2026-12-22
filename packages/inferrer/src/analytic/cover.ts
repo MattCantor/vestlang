@@ -48,7 +48,7 @@
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
 import { stringify } from "@vestlang/render";
-import type { OCTDate, Program, VestingDayOfMonth } from "@vestlang/types";
+import type { OCFDate, Program, VestingDayOfMonth } from "@vestlang/types";
 import { projectionResidual } from "../projection.js";
 import type { HypothesisFamily } from "../types.js";
 import { plainUniformStmt } from "./emit.js";
@@ -105,7 +105,7 @@ function draw(budget: WorkBudget): boolean {
  *  `events-only` (overlapping dated grids). */
 function resolvedTotals(
   program: Program,
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   total: number,
   dom: VestingDayOfMonth,
   budget: WorkBudget,
@@ -124,7 +124,7 @@ interface Seed {
 
 function seedsOf(
   rows: Row[],
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   hint?: VestingDayOfMonth,
 ): Seed[] {
   // Group by literal day-of-month, insertion-ordered by first occurrence. Rows
@@ -196,7 +196,7 @@ function subtract(target: Row[], proj: Row[]): Row[] {
  *  every layer of a cover shares one policy. */
 function* residualReadings(
   rows: Row[],
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   dom: VestingDayOfMonth,
   maxStatements: number,
   budget: WorkBudget,
@@ -243,7 +243,7 @@ interface Stack {
  *  finds underneath another seed. */
 function* stacks(
   rows: Row[],
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   dom: VestingDayOfMonth,
   peelsLeft: number,
   maxStatements: number,
@@ -267,7 +267,7 @@ function* stacks(
  *  exhausted every whole-stream reading, so re-trying it would only burn budget. */
 function* peeled(
   rows: Row[],
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   hint: VestingDayOfMonth | undefined,
   peelsLeft: number,
   maxStatements: number,
@@ -317,7 +317,7 @@ function* peeled(
  */
 export function findPlusCover(
   rows: Row[],
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   policyHint: VestingDayOfMonth | undefined,
   maxEvals: number,
 ): CoverOutcome {

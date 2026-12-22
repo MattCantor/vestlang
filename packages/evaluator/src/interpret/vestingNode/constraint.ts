@@ -6,7 +6,7 @@ import type {
   ImpossibleBlocker,
   ImpossibleNode,
   NodeMeta,
-  OCTDate,
+  OCFDate,
   ResolvedNode,
   UnresolvedNode,
   VestingNode,
@@ -41,7 +41,7 @@ export const createGateImpossibleBlocker = (
 // the relation it guards against. Absent when there's nothing to compare the unfired
 // event to (both sides unfired), so the blockers stay bare.
 interface Boundary {
-  through: OCTDate;
+  through: OCFDate;
   descriptor: AbsenceDescriptor;
 }
 
@@ -72,8 +72,8 @@ const mergedUnresolved = (
 // Inclusivity is the complement of the gate's own `strict` either way: a non-strict
 // gate admits the boundary day (benign), a strict one excludes it (dangerous).
 const gateBoundary = (
-  subjectDate: OCTDate | undefined,
-  baseDate: OCTDate | undefined,
+  subjectDate: OCFDate | undefined,
+  baseDate: OCFDate | undefined,
   constraint: Constraint,
 ): Boundary | undefined => {
   const inclusive = constraint.strict;

@@ -8,7 +8,7 @@ import {
   validateNumeric,
   renderFixed,
 } from "../src/numeric";
-import type { Fraction, Numeric } from "@vestlang/types";
+import type { Fraction, OCFNumeric } from "@vestlang/types";
 import { analyzePrecision } from "../src/precision";
 
 // The OCF Numeric boundary: parse a stored decimal to its exact rational on the
@@ -130,7 +130,7 @@ describe("isNumeric / validateNumeric — the boundary guard", () => {
 
 describe("the MAX_SAFE_INTEGER ceiling", () => {
   // Grammar-valid but too big to hold exactly as a number-based Fraction.
-  const oversized = "99999999999999999999" as Numeric;
+  const oversized = "99999999999999999999" as OCFNumeric;
 
   it("numericToFraction throws rather than rounding past MAX_SAFE", () => {
     expect(() => numericToFraction(oversized)).toThrow(/MAX_SAFE/);
@@ -141,7 +141,7 @@ describe("the MAX_SAFE_INTEGER ceiling", () => {
   });
 
   it("allows a value reducing to exactly MAX_SAFE — the ceiling is inclusive", () => {
-    const atCeiling: Numeric = String(Number.MAX_SAFE_INTEGER); // 2^53 − 1
+    const atCeiling: OCFNumeric = String(Number.MAX_SAFE_INTEGER); // 2^53 − 1
     const exact = { numerator: Number.MAX_SAFE_INTEGER, denominator: 1 };
     expect(numericToFraction(atCeiling)).toEqual(exact);
     expect(tryNumericToFraction(atCeiling)).toEqual(exact);
@@ -188,7 +188,7 @@ describe("apportionStored — schedule-whole share lowering", () => {
   });
 
   // The total parsed back from the stored set, as an exact rational over 10^10.
-  const sumStored = (stored: Numeric[]): Fraction =>
+  const sumStored = (stored: OCFNumeric[]): Fraction =>
     stored.reduce<Fraction>(
       (acc, n) => {
         const fr = numericToFraction(n);

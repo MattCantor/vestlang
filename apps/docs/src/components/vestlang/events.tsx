@@ -1,14 +1,14 @@
-import { OCTDate } from "@vestlang/types";
+import { OCFDate } from "@vestlang/types";
 import { Dispatch, SetStateAction } from "react";
 
 export default function Events({
   events,
   setEvents,
 }: {
-  events: Record<string, OCTDate | undefined>;
-  setEvents: Dispatch<SetStateAction<Record<string, OCTDate | undefined>>>;
+  events: Record<string, OCFDate | undefined>;
+  setEvents: Dispatch<SetStateAction<Record<string, OCFDate | undefined>>>;
 }) {
-  const onChangeEvent = (name: string, date: OCTDate) => {
+  const onChangeEvent = (name: string, date: OCFDate) => {
     setEvents((prev) => ({
       ...prev,
       [name]: date,
@@ -61,7 +61,7 @@ export default function Events({
                         type="date"
                         value={date ?? ""}
                         onChange={(e) =>
-                          onChangeEvent(name, e.target.value as OCTDate)
+                          onChangeEvent(name, e.target.value as OCFDate)
                         }
                         style={{
                           width: "100%",

@@ -9,7 +9,7 @@ import {
   type RecoveredView,
   type ClauseBreakdown,
 } from "@vestlang/pipeline";
-import type { Program, OCTDate } from "@vestlang/types";
+import type { Program, OCFDate } from "@vestlang/types";
 import PlaygroundResults from "./playgroundResults";
 import { getVestingEvents, toISODate } from "./helpers";
 import { GrantConfiguration } from "./grant-configuration";
@@ -27,7 +27,7 @@ type ProgramResult = {
 export default function Playground(): ReactNode {
   const [quantity, setQuantity] = useState<number>(100);
   const [grantDate, setGrantDate] = useState<Date>(new Date());
-  const [events, setEvents] = useState<Record<string, OCTDate | undefined>>({});
+  const [events, setEvents] = useState<Record<string, OCFDate | undefined>>({});
   const [dsl, setDsl] = useState<string>(
     "VEST OVER 4 years EVERY 3 months CLIFF 12 months",
   );
@@ -50,7 +50,7 @@ export default function Playground(): ReactNode {
     // Sync the event-date inputs to whatever events the statement names: keep a
     // box for each one (carrying over any date already entered), drop the rest.
     // grantDate / vestingStart are anchors, not user-supplied events.
-    const namedEvents: Record<string, OCTDate | undefined> = {};
+    const namedEvents: Record<string, OCFDate | undefined> = {};
     for (const k of new Set(getVestingEvents(normalized))) {
       if (k === "grantDate" || k === "vestingStart") continue;
       namedEvents[k] = events[k] ?? undefined;
@@ -66,7 +66,7 @@ export default function Playground(): ReactNode {
       grant_quantity: quantity,
       events: Object.fromEntries(
         Object.entries(namedEvents).filter(([, v]) => v !== undefined),
-      ) as Record<string, OCTDate>,
+      ) as Record<string, OCFDate>,
     };
 
     const evaluated = runEvaluate(dsl, grant);

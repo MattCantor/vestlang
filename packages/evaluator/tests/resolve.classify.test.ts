@@ -6,7 +6,7 @@ import type {
   Blocker,
   ResolutionContextInput,
   Finding,
-  OCTDate,
+  OCFDate,
   Program,
   ResolvedInstallment,
   Statement,
@@ -38,7 +38,7 @@ import {
 // deadline (no witness assignment can satisfy it).
 const eventBeforeDate = (
   event: string,
-  deadline: OCTDate,
+  deadline: OCFDate,
 ): VestingNode<"GRANT_DATE"> => ({
   type: "NODE",
   base: makeVestingBaseEvent(event),
@@ -56,8 +56,8 @@ const eventBeforeDate = (
 // `DATE x AFTER DATE y` with x earlier than y — statically void: both dates are
 // fixed, so no witness assignment can ever satisfy it.
 const dateAfterDate = (
-  date: OCTDate,
-  after: OCTDate,
+  date: OCFDate,
+  after: OCFDate,
 ): VestingNode<"GRANT_DATE"> => ({
   type: "NODE",
   base: makeVestingBaseDate(date),
@@ -99,7 +99,7 @@ const isResolved = (i: { state: string }): i is ResolvedInstallment =>
   i.state === "RESOLVED";
 
 const ctxInput = (
-  events: Record<string, OCTDate> = {},
+  events: Record<string, OCFDate> = {},
   grantQuantity = 100000,
 ): ResolutionContextInput => {
   // Callers override the grant date by passing `grantDate` in this map.
@@ -553,7 +553,7 @@ describe("resolveToCore — pending event-anchored start + duration cliff (#21)"
     cliff: cliff1yr,
   };
   const ctx21 = (
-    events: Record<string, OCTDate> = {},
+    events: Record<string, OCFDate> = {},
   ): ResolutionContextInput => ({
     grantDate: "2024-01-01",
     events: { ...events },

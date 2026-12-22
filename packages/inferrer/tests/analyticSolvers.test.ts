@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OCTDate } from "@vestlang/types";
+import type { OCFDate } from "@vestlang/types";
 import {
   domCandidates,
   segmentThen,
@@ -114,7 +114,7 @@ describe("segmentThen — rate/cadence-change segmentation", () => {
 
 describe("domCandidates — pattern-derived day-of-month order", () => {
   it("reads an all-day-1 pattern (start-day, first, then minus-one)", () => {
-    const doms = domCandidates(["2024-02-01", "2024-03-01"] as OCTDate[]);
+    const doms = domCandidates(["2024-02-01", "2024-03-01"] as OCFDate[]);
     expect(doms.map((d) => d.dom)).toEqual([
       "VESTING_START_DAY",
       "FIRST_DAY_OF_MONTH",
@@ -129,7 +129,7 @@ describe("domCandidates — pattern-derived day-of-month order", () => {
       "2024-02-29",
       "2024-03-31",
       "2024-04-30",
-    ] as OCTDate[]);
+    ] as OCFDate[]);
     expect(doms.map((d) => d.dom)).toEqual([
       "LAST_DAY_OF_MONTH",
       "VESTING_START_DAY",
@@ -143,7 +143,7 @@ describe("domCandidates — pattern-derived day-of-month order", () => {
   });
 
   it("reads a mid-month pattern off the max observed day", () => {
-    const doms = domCandidates(["2024-02-15", "2024-03-15"] as OCTDate[]);
+    const doms = domCandidates(["2024-02-15", "2024-03-15"] as OCFDate[]);
     expect(doms.map((d) => d.dom)).toEqual([
       "VESTING_START_DAY",
       "VESTING_START_DAY_MINUS_ONE",
@@ -154,14 +154,14 @@ describe("domCandidates — pattern-derived day-of-month order", () => {
   it("drops the underflow MINUS_ONE when max day + 1 overflows the month", () => {
     // max observed day is 31, so a +1 origin can't exist — only the plain
     // start-day reading survives.
-    const doms = domCandidates(["2024-01-31", "2024-05-31"] as OCTDate[]);
+    const doms = domCandidates(["2024-01-31", "2024-05-31"] as OCFDate[]);
     // (Jan-31 and May-31 are both month-ends, so this is the month-end branch.)
     expect(doms[0].dom).toBe("LAST_DAY_OF_MONTH");
   });
 
   it("collapses to a single trusted policy under a hint", () => {
     const doms = domCandidates(
-      ["2024-02-01"] as OCTDate[],
+      ["2024-02-01"] as OCFDate[],
       "LAST_DAY_OF_MONTH",
     );
     expect(doms.map((d) => d.dom)).toEqual(["LAST_DAY_OF_MONTH"]);

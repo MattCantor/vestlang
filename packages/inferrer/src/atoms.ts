@@ -1,5 +1,5 @@
 import type {
-  OCTDate,
+  OCFDate,
   Statement,
   SystemAnchorTag,
   VestingNodeExpr,
@@ -15,7 +15,7 @@ import type {
 // A bare DATE anchor is positionally neutral — it fits a start or a cliff slot —
 // so the result is generic over the permitted anchor and infers it from context.
 function bareDate<A extends SystemAnchorTag = SystemAnchorTag>(
-  date: OCTDate,
+  date: OCFDate,
 ): VestingNodeExpr<A> {
   return {
     type: "NODE",

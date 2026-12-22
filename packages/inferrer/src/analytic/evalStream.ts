@@ -8,7 +8,7 @@
 import { evaluateProgram } from "@vestlang/evaluator";
 import type {
   Installment,
-  OCTDate,
+  OCFDate,
   Program,
   ResolutionContextInput,
   ResolvedInstallment,
@@ -20,7 +20,7 @@ import type { Row } from "./solvers.js";
  *  or when anything fails to resolve. */
 export function evalResolvedStream(
   program: Program,
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   total: number,
   dom: VestingDayOfMonth,
 ): { status: string; stream: Row[] } | null {

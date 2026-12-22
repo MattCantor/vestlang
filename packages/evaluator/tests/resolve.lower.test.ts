@@ -5,7 +5,7 @@ import type {
   Amount,
   Blocker,
   ResolutionContextInput,
-  OCTDate,
+  OCFDate,
   Program,
   VestingDayOfMonth,
   VestingNodeExpr,
@@ -29,7 +29,7 @@ import {
 } from "./helpers";
 
 const ctxInput = (
-  events: Record<string, OCTDate> = {},
+  events: Record<string, OCFDate> = {},
   grantQuantity = 100000,
 ): ResolutionContextInput => {
   // Callers override the grant date by passing `grantDate` in this map.
@@ -100,7 +100,7 @@ describe("resolveToCore — single-statement monthly-48 with a 12-month cliff", 
 });
 
 describe("resolveToCore — graded 5/15/40/40 chained over 4 years", () => {
-  const yearStmt = (num: number, from: OCTDate) =>
+  const yearStmt = (num: number, from: OCFDate) =>
     stmt(portion(num, 20), makeSingletonNode(makeVestingBaseDate(from)), {
       type: "MONTHS",
       length: 12,

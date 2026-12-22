@@ -5,8 +5,8 @@ import type {
 } from "./canonical.js";
 import { VestingNode } from "./ast.js";
 import { PeriodTag } from "./enums.js";
-import { OCTDate, SelectorTag } from "./helpers.js";
-import { VestingDayOfMonth } from "./oct_types.js";
+import { OCFDate, SelectorTag } from "./helpers.js";
+import { VestingDayOfMonth } from "./day-of-month.js";
 import type { Finding } from "./diagnostic.js";
 
 // Which engine configuration a resolution is running under. Three legitimate
@@ -34,7 +34,7 @@ export type EvaluationMode = "resolution" | "storable" | "rehydrate";
 interface ResolutionContextBase {
   /** The grant-date system anchor. A runtime input, not a fired milestone, so it
    *  is its own field (mirroring VestingRuntime) rather than an `events` entry. */
-  grantDate: OCTDate;
+  grantDate: OCFDate;
   grantQuantity: number;
   vesting_day_of_month: VestingDayOfMonth;
 }
@@ -56,7 +56,7 @@ export type ResolutionContext =
   | (ResolutionContextBase & {
       mode: "resolution" | "rehydrate";
       /** Genuine fired named events only (`ipo`, `milestone`) — no system anchors. */
-      events: Record<string, OCTDate | undefined>;
+      events: Record<string, OCFDate | undefined>;
     });
 
 // A point-in-time query adds the observation date on top of the structure
@@ -69,7 +69,7 @@ export type AsOfContext = Extract<
   ResolutionContext,
   { mode: "resolution" | "rehydrate" }
 > & {
-  asOf: OCTDate;
+  asOf: OCFDate;
 };
 
 // Callers supply everything but the day-of-month rule (the evaluator defaults it)
@@ -79,14 +79,14 @@ export type AsOfContext = Extract<
 // always carries `events` regardless of which mode will later be stamped — so it
 // can't be the `mode`-less projection of a union whose arms disagree on `events`.
 export interface ResolutionContextInput {
-  grantDate: OCTDate;
-  events: Record<string, OCTDate | undefined>;
+  grantDate: OCFDate;
+  events: Record<string, OCFDate | undefined>;
   grantQuantity: number;
   vesting_day_of_month?: VestingDayOfMonth;
 }
 
 export type AsOfContextInput = ResolutionContextInput & {
-  asOf: OCTDate;
+  asOf: OCFDate;
 };
 
 export type SymbolicDate =
@@ -100,7 +100,7 @@ export type SymbolicDate =
   // `LATER OF` cliff (nothing releases before that lower bound). Absent when the
   // cliff is a bare `CLIFF EVENT e` with no time arm — there's no known floor to
   // disclose, so the key is omitted rather than defaulted.
-  | { type: "UNRESOLVED_CLIFF"; date: OCTDate; floor?: OCTDate };
+  | { type: "UNRESOLVED_CLIFF"; date: OCFDate; floor?: OCFDate };
 
 /* ------------------------
  * Blockers
@@ -140,7 +140,7 @@ export type UnresolvedBlocker =
       // boundary, or the date a LATER OF settled on — together with the relation that
       // date guards against (the AbsenceDescriptor). Present together or not at all:
       // a bare wait (FROM EVENT x, the vesting-start placeholder) carries no boundary.
-      boundary?: { through: OCTDate } & AbsenceDescriptor;
+      boundary?: { through: OCFDate } & AbsenceDescriptor;
     }
   | {
       type: "UNRESOLVED_SELECTOR";
@@ -194,7 +194,7 @@ export type StaticImpossibleBlocker = ImpossibleBlocker & {
 
 export type ResolvedNode = {
   type: "RESOLVED";
-  date: OCTDate;
+  date: OCFDate;
 };
 
 export type UnresolvedNode = {
@@ -217,7 +217,7 @@ export type ImpossibleNode = {
 // over-vests, whereas LATER_OF's is an *upper* bound and must stay open.
 export type CommittedNode = {
   type: "COMMITTED";
-  date: OCTDate;
+  date: OCFDate;
   // Required: the committed pick exists precisely to carry these. Each is a
   // still-pending sibling's blocker, already stamped `through` the committed date,
   // so it flows to `absenceAssumptions` and `resolvesTo.pending`.
@@ -241,7 +241,7 @@ export type NodeMeta =
 export interface ResolvedInstallment {
   state: "RESOLVED";
   amount: number;
-  date: OCTDate;
+  date: OCFDate;
 }
 
 export interface UnresolvedInstallment {
@@ -273,7 +273,7 @@ export type SymbolicInstallment = UnresolvedInstallment | ImpossibleInstallment;
 // fold and the breakdown row type surfaces them; it lives here (not in the
 // evaluator) because `@vestlang/primitives` references it on its `CoalesceRow`.
 export interface ScheduledFold {
-  scheduledDate: OCTDate;
+  scheduledDate: OCFDate;
   amount: number;
 }
 
@@ -541,7 +541,7 @@ export type StorableVerdict =
  */
 export interface AbsenceAssumption extends AbsenceDescriptor {
   eventId: string;
-  through: OCTDate;
+  through: OCFDate;
 }
 
 /**

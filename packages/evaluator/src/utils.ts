@@ -1,7 +1,7 @@
 import {
   DEFAULT_VESTING_DAY_OF_MONTH,
   EvaluationMode,
-  OCTDate,
+  OCFDate,
   ResolutionContext,
   ResolutionContextInput,
   AsOfContext,
@@ -64,7 +64,7 @@ export function createEvaluationContext(
   // Catch it here with the same calendar check every other input boundary
   // (grammar, MCP, CLI) uses, so "is this a real date?" gets one answer.
   // The `typeof` belt-and-suspenders matters because a programmatic JS caller
-  // can hand us a non-string and slip past the OCTDate type. Every bad field
+  // can hand us a non-string and slip past the OCFDate type. Every bad field
   // is collected first and reported together — `events` can hold several — so
   // a caller fixes them in one pass instead of one error at a time.
   const dateErrors: string[] = [];
@@ -138,7 +138,7 @@ export function createEvaluationContext(
   // atom would treat it as fired with a function for a "date" and throw. Copying
   // own entries onto a prototype-less object makes a missing key read `undefined`.
   const events = Object.assign(
-    Object.create(null) as Record<string, OCTDate | undefined>,
+    Object.create(null) as Record<string, OCFDate | undefined>,
     input.events,
   );
 

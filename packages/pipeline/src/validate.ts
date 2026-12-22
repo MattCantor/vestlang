@@ -5,7 +5,7 @@
 // own boundary — same rules, different mechanism.)
 
 import { isValidCalendarDate } from "@vestlang/utils";
-import type { OCTDate } from "@vestlang/types";
+import type { OCFDate } from "@vestlang/types";
 import type { Result } from "./parse.js";
 
 // A bad flag value isn't a DSL syntax error and isn't an engine throw, so it
@@ -24,7 +24,7 @@ export function parseQuantity(raw: string): Result<{ quantity: number }> {
   return { ok: true, quantity };
 }
 
-export function validateDate(raw: string): Result<{ date: OCTDate }> {
+export function validateDate(raw: string): Result<{ date: OCFDate }> {
   if (!isValidCalendarDate(raw)) {
     return {
       ok: false,

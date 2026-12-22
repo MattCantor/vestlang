@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OCTDate, VestingDayOfMonth } from "@vestlang/types";
+import type { OCFDate, VestingDayOfMonth } from "@vestlang/types";
 import { inferSchedule } from "../src/index.js";
 import { aggregateByDate, evalUnder, resolvedStream } from "./helpers.js";
 
@@ -22,7 +22,7 @@ import { aggregateByDate, evalUnder, resolvedStream } from "./helpers.js";
 interface Case {
   name: string;
   dsl: string;
-  grantDate: OCTDate;
+  grantDate: OCFDate;
   total: number;
   dom: VestingDayOfMonth;
 }

@@ -31,7 +31,7 @@
 // A family that can't read the stream yields nothing and the next one is tried.
 
 import { addMonthsRule, addDays, daysBetween } from "@vestlang/primitives";
-import type { OCTDate, VestingDayOfMonth } from "@vestlang/types";
+import type { OCFDate, VestingDayOfMonth } from "@vestlang/types";
 import type { Candidate } from "./emit.js";
 import {
   bareLumpStmt,
@@ -58,7 +58,7 @@ import {
 
 /** Stable: candidates whose derived start IS the grant date first — the DSL's
  *  default anchor is the grant, so that reading is the natural one. */
-function byGrantAlignment(cands: Candidate[], grantDate: OCTDate): Candidate[] {
+function byGrantAlignment(cands: Candidate[], grantDate: OCFDate): Candidate[] {
   return [...cands].sort(
     (a, b) => Number(a.start !== grantDate) - Number(b.start !== grantDate),
   );
@@ -69,7 +69,7 @@ function byGrantAlignment(cands: Candidate[], grantDate: OCTDate): Candidate[] {
 function* plainMonthFamily(
   rows: Row[],
   T: number,
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   hint?: VestingDayOfMonth,
 ): Generator<Candidate> {
   const mis = rows.map((r) => monthIdx(r.date));
@@ -148,7 +148,7 @@ function* plainDaysFamily(
 function* cliffFamily(
   rows: Row[],
   T: number,
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   hint?: VestingDayOfMonth,
 ): Generator<Candidate> {
   if (rows.length < 2) return;
@@ -225,13 +225,13 @@ interface FoldHyp {
   N: number;
   j: number; // occurrences folded into (or absorbed at) the grant date
   dc: DomCand;
-  start: OCTDate;
+  start: OCFDate;
 }
 
 function* foldFamily(
   rows: Row[],
   T: number,
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   hint?: VestingDayOfMonth,
 ): Generator<Candidate> {
   if (rows.length < 2) return;
@@ -367,7 +367,7 @@ function* foldFamily(
 function* singleFamily(
   row: Row,
   T: number,
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   hint?: VestingDayOfMonth,
 ): Generator<Candidate> {
   const d = row.date;
@@ -417,11 +417,11 @@ function* singleFamily(
  *  day-of-month from the chain origin. Returns the installment dates, or null on
  *  a date-range overflow. */
 function simulateChain(
-  start: OCTDate,
+  start: OCFDate,
   segs: { rows: Row[]; period: number }[],
   dom: VestingDayOfMonth,
-): OCTDate[] | null {
-  const out: OCTDate[] = [];
+): OCFDate[] | null {
+  const out: OCFDate[] = [];
   let cursor = start;
   try {
     for (const seg of segs) {
@@ -438,7 +438,7 @@ function simulateChain(
 
 function* thenFamily(
   rows: Row[],
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   hint?: VestingDayOfMonth,
 ): Generator<Candidate> {
   const segs = segmentThen(rows);
@@ -478,7 +478,7 @@ function* thenFamily(
 export function* candidates(
   rows: Row[],
   T: number,
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   hint?: VestingDayOfMonth,
 ): Generator<Candidate> {
   // A single row is a degenerate stream: the multi-row families can't read it, so

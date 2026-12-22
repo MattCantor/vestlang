@@ -8,12 +8,12 @@
 // grid is validated against exactly the dates the evaluator would place.
 
 import { addMonthsRule } from "@vestlang/primitives";
-import type { OCTDate, VestingDayOfMonth } from "@vestlang/types";
+import type { OCFDate, VestingDayOfMonth } from "@vestlang/types";
 
 export const DEFAULT_DOM: VestingDayOfMonth = "VESTING_START_DAY";
 
 export interface Row {
-  date: OCTDate;
+  date: OCFDate;
   amount: number;
 }
 
@@ -21,13 +21,13 @@ export interface Row {
 
 /** Calendar-month index (year*12 + month-1) — the convention-invariant lattice
  *  the whole decomposition reasons on. */
-export function monthIdx(iso: OCTDate): number {
+export function monthIdx(iso: OCFDate): number {
   const y = Number(iso.slice(0, 4));
   const m = Number(iso.slice(5, 7));
   return y * 12 + (m - 1);
 }
 
-function dayOf(iso: OCTDate): number {
+function dayOf(iso: OCFDate): number {
   return Number(iso.slice(8, 10));
 }
 
@@ -39,7 +39,7 @@ function lastDayOfMonthIdx(mi: number): number {
 
 /** Compose an ISO date from a month index and a day, or null if the day doesn't
  *  exist in that month (day-32, or Feb 30). */
-function isoAt(mi: number, day: number): OCTDate | null {
+function isoAt(mi: number, day: number): OCFDate | null {
   const last = lastDayOfMonthIdx(mi);
   if (day < 1 || day > last) return null;
   const y = Math.floor(mi / 12);
@@ -87,7 +87,7 @@ export interface DomCand {
  *  coincide on the observed dates. A supplied policy hint collapses the list to
  *  that single policy (trusted). */
 export function domCandidates(
-  dates: OCTDate[],
+  dates: OCFDate[],
   hint?: VestingDayOfMonth,
 ): DomCand[] {
   const days = dates.map(dayOf);
@@ -141,8 +141,8 @@ export function domCandidates(
 export function startISO(
   dc: DomCand,
   startMi: number,
-  grantDate: OCTDate,
-): OCTDate | null {
+  grantDate: OCFDate,
+): OCFDate | null {
   if (dc.dom === "FIRST_DAY_OF_MONTH" || dc.dom === "LAST_DAY_OF_MONTH") {
     if (monthIdx(grantDate) === startMi) return grantDate;
     return isoAt(
@@ -158,11 +158,11 @@ export function startISO(
 /** Engine grid date: a statement anchored FROM `start`, its i-th occurrence. The
  *  origin is the start (the runtime startDate), exactly what the kernel does. */
 export function gridDate(
-  start: OCTDate,
+  start: OCFDate,
   p: number,
   i: number,
   dom: VestingDayOfMonth,
-): OCTDate {
+): OCFDate {
   return addMonthsRule(start, i * p, dom, start);
 }
 
@@ -170,14 +170,14 @@ export function gridDate(
  *  and the last grid point IS the last observed date (the final installment
  *  always survives allocation). Zero-amount holes are allowed. */
 export function datesOnGrid(
-  start: OCTDate,
+  start: OCFDate,
   p: number,
   N: number,
   dom: VestingDayOfMonth,
-  observed: OCTDate[],
+  observed: OCFDate[],
 ): boolean {
-  const grid = new Set<OCTDate>();
-  let last: OCTDate = start;
+  const grid = new Set<OCFDate>();
+  let last: OCFDate = start;
   for (let i = 1; i <= N; i++) {
     last = gridDate(start, p, i, dom);
     grid.add(last);
@@ -191,9 +191,9 @@ export function datesOnGrid(
  *  months (the target month pins it), validated against the engine's own
  *  origin-blind cliff stepping. Never assumed on-cadence. */
 export function cliffLengthFor(
-  start: OCTDate,
+  start: OCFDate,
   dc: DomCand,
-  lumpDate: OCTDate,
+  lumpDate: OCFDate,
 ): number | null {
   const L = monthIdx(lumpDate) - monthIdx(start) + (dc.underflow ? 1 : 0);
   if (L < 1) return null;
@@ -295,7 +295,7 @@ export function segmentThen(
 
 // ---- projection ----------------------------------------------------------------
 
-export type Projection = { date: OCTDate; total: number }[];
+export type Projection = { date: OCFDate; total: number }[];
 
 const byCodeUnit = (a: string, b: string): number =>
   a < b ? -1 : a > b ? 1 : 0;
@@ -305,7 +305,7 @@ const byCodeUnit = (a: string, b: string): number =>
  *  `occupied()`); the projection path keeps them, since the evaluator never emits
  *  a zero installment anyway. This is the one bucket-by-date core both share. */
 export function bucketByDate(stream: Row[], dropZero: boolean): Row[] {
-  const byDate = new Map<OCTDate, number>();
+  const byDate = new Map<OCFDate, number>();
   for (const { date, amount } of stream)
     byDate.set(date, (byDate.get(date) ?? 0) + amount);
   const rows = [...byDate.entries()].map(([date, amount]) => ({

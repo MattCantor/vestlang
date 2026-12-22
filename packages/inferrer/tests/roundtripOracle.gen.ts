@@ -19,7 +19,7 @@
 // the try/catch stays non-vacuous). Widening the search = adding values to a
 // slice here, nothing else.
 
-import type { OCTDate, VestingDayOfMonth } from "@vestlang/types";
+import type { OCFDate, VestingDayOfMonth } from "@vestlang/types";
 
 /** Where the grant date sits relative to the schedule's vesting start.
  *  `offGridBackdated` puts the grant strictly BETWEEN two installment dates. */
@@ -29,7 +29,7 @@ export type OffsetMode = "fromGrant" | "backdated" | "offGridBackdated";
  *  vesting start (an earlier flat grid pinned it to day-1 2024-01-01). */
 export interface GridParams {
   offset: OffsetMode;
-  startDate: OCTDate;
+  startDate: OCFDate;
   duration: number;
   cadence: number;
   cliff: number | null; // months; null = no cliff
@@ -51,7 +51,7 @@ export interface OracleCase {
   dsl: string;
   /** The grant date the template is evaluated under — handed to `inferSchedule`
    *  so a cliff is recoverable as a cliff. */
-  grantDate: OCTDate;
+  grantDate: OCFDate;
   /** Grant quantity for the evaluation; also the `<total>` in the DSL. */
   total: number;
   /** The original eval's day-of-month axis value. The recovered eval re-derives
@@ -66,7 +66,7 @@ export interface OracleCase {
 // Defaults every probe slice pins unless it is the axis under sweep.
 const DEFAULTS = {
   offset: "fromGrant" as OffsetMode,
-  startDate: "2024-01-01" as OCTDate,
+  startDate: "2024-01-01" as OCFDate,
   dom: "VESTING_START_DAY" as VestingDayOfMonth,
   total: 100,
 };
@@ -84,7 +84,7 @@ function pad(n: number, width: number): string {
   return String(n).padStart(width, "0");
 }
 
-function addMonthsClamped(iso: OCTDate, months: number): OCTDate {
+function addMonthsClamped(iso: OCFDate, months: number): OCFDate {
   const [y, m, d] = iso.split("-").map(Number);
   const idx = m - 1 + months;
   const ty = y + Math.floor(idx / 12);
@@ -93,7 +93,7 @@ function addMonthsClamped(iso: OCTDate, months: number): OCTDate {
   return `${ty}-${pad(tm + 1, 2)}-${pad(Math.min(d, daysInTarget), 2)}`;
 }
 
-function addDays(iso: OCTDate, days: number): OCTDate {
+function addDays(iso: OCFDate, days: number): OCFDate {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
@@ -101,7 +101,7 @@ function addDays(iso: OCTDate, days: number): OCTDate {
 /** Grant date per offset mode. `backdated` places the grant start + 6 months (so
  *  early installments fold onto the grant date). `offGridBackdated` pushes 14
  *  further days so the grant falls STRICTLY BETWEEN two installment dates. */
-function grantDateFor(offset: OffsetMode, start: OCTDate): OCTDate {
+function grantDateFor(offset: OffsetMode, start: OCFDate): OCFDate {
   if (offset === "fromGrant") return start;
   const backdated = addMonthsClamped(start, 6);
   return offset === "backdated" ? backdated : addDays(backdated, 14);
@@ -155,7 +155,7 @@ function cross(
   tag: string,
   axes: {
     offset: OffsetMode[];
-    startDate: OCTDate[];
+    startDate: OCFDate[];
     pairs: [number, number][]; // [duration, cadence], duration % cadence === 0
     cliff: (number | null)[];
     total: number[];
@@ -327,7 +327,7 @@ export const V2_SLICE_TAGS: string[] = SLICES.map((s) => s.tag);
  *  a mismatch (a declared value the grid never emits) is itself a test failure. */
 export const V2_AXIS_VALUES = {
   offset: ["fromGrant", "backdated", "offGridBackdated"] satisfies OffsetMode[],
-  startDate: ["2024-01-01", "2024-01-15", "2024-01-31"] as OCTDate[],
+  startDate: ["2024-01-01", "2024-01-15", "2024-01-31"] as OCFDate[],
   duration: [11, 12, 13, 24, 30, 36, 48],
   cadence: [1, 2, 3, 4, 5, 6, 9, 12],
   cliff: [null, 1, 5, 6, 7, 12, 13, 24, 25] as (number | null)[],

@@ -1070,7 +1070,7 @@ describe("compile — byte-identical output and no over-allocation clamp (#431)"
   const runtime: VestingRuntime = { startDate: "2024-01-01" };
   const totalShares = 4800;
 
-  it("100% template — pinned CompiledEvent[] (string amounts)", () => {
+  it("100% template — pinned OCFVesting[] (string amounts)", () => {
     expect(compile(template("0.75", "0.25"), totalShares, runtime)).toEqual([
       { date: "2025-01-01", amount: "3600" },
       { date: "2026-01-01", amount: "1200" },

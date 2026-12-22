@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { Fraction, OCTDate } from "@vestlang/types";
+import type { Fraction, OCFDate } from "@vestlang/types";
 import type { BigRational } from "@vestlang/utils";
 import {
   expandStatementGrid,
@@ -81,7 +81,7 @@ describe("expandStatementGrid", () => {
   });
 
   it("fixed → a duration lump at baselineDate with the authored percentage", () => {
-    const baselineDate: OCTDate = "2025-03-17";
+    const baselineDate: OCFDate = "2025-03-17";
     const input: CliffInput = {
       kind: "fixed",
       baselineDate,

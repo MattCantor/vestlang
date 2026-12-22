@@ -1,7 +1,7 @@
 import type {
   CommittedNode,
   ImpossibleNode,
-  OCTDate,
+  OCFDate,
   ResolvedNode,
   UnresolvedNode,
 } from "@vestlang/types";
@@ -57,7 +57,7 @@ export function isPickedCommitted<T>(
 // date reads through here is what makes a forgotten COMMITTED case a build break
 // (the read silently undefined) rather than a silent fall-through to "not
 // resolved".
-export function pickedDate<T>(x: PickReturn<T>): OCTDate | undefined {
+export function pickedDate<T>(x: PickReturn<T>): OCFDate | undefined {
   if (x.type !== "PICKED") return undefined;
   if (x.meta.type === "RESOLVED" || x.meta.type === "COMMITTED")
     return x.meta.date;

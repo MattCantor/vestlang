@@ -6,7 +6,7 @@ import {
   PeriodTag,
 } from "./enums.js";
 import type { SourceLocation } from "./diagnostic.js";
-import { OCTDate, Selector, TwoOrMore } from "./helpers.js";
+import { OCFDate, Selector, TwoOrMore } from "./helpers.js";
 
 // The DSL AST exists in two phases, tracked by this parameter:
 //   "raw"        — straight off the parser: a vesting start may be null and a
@@ -82,7 +82,7 @@ export interface DurationOffsets {
 // base type to annotate against (that would discard the discriminant).
 export interface VestingBaseDate {
   type: "DATE";
-  value: OCTDate;
+  value: OCFDate;
 }
 
 export interface VestingBaseGrantDate {

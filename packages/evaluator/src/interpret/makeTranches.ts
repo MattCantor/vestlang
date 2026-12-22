@@ -2,7 +2,7 @@ import type {
   Blocker,
   ImpossibleBlocker,
   Installment,
-  OCTDate,
+  OCFDate,
   PeriodTag,
   ResolvedInstallment,
   UnresolvedBlocker,
@@ -33,7 +33,7 @@ function makeSchedule(
  * ------------------------ */
 
 export function makeResolvedInstallment(
-  date: OCTDate,
+  date: OCFDate,
   amount: number,
 ): ResolvedInstallment {
   return {
@@ -106,9 +106,9 @@ export function makeUnresolvedVestingStartSchedule(
 // the symbolic date, with the key omitted when absent so a bare `CLIFF EVENT e`
 // (no time arm, no known floor) carries no `floor`.
 export function makeUnresolvedCliffInstallment(
-  date: OCTDate,
+  date: OCFDate,
   amount: number,
-  floor?: OCTDate,
+  floor?: OCFDate,
 ): UnresolvedInstallment {
   return {
     state: "UNRESOLVED",
@@ -122,10 +122,10 @@ export function makeUnresolvedCliffInstallment(
 }
 
 export function makeUnresolvedCliffSchedule(
-  dates: OCTDate[],
+  dates: OCFDate[],
   amounts: number[],
   blockers: (UnresolvedBlocker | ImpossibleBlocker)[],
-  floor?: OCTDate,
+  floor?: OCFDate,
 ): InstallmentSet {
   return makeSchedule(amounts, blockers, (i, amount) =>
     makeUnresolvedCliffInstallment(dates[i], amount, floor),

@@ -148,7 +148,7 @@ The package exports commonly used types:
 - `ResolvedInstallment` / `UnresolvedInstallment` / `ImpossibleInstallment` - The installment states
 - `VestedResult` - Vested/unvested quantities produced by evaluation
 - `Blocker` - A blocking condition preventing vesting
-- `OCTDate` - An ISO `YYYY-MM-DD` date string
+- `OCFDate` - An ISO `YYYY-MM-DD` date string
 
 **Linting**
 

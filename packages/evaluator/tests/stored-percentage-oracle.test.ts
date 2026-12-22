@@ -3,7 +3,7 @@ import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
 import { compile } from "@vestlang/core";
 import { addPeriod } from "@vestlang/primitives";
-import type { OCTDate } from "@vestlang/types";
+import type { OCFDate } from "@vestlang/types";
 import { resolveToCore } from "../src/resolve/index";
 
 // Does storing a schedule as ten-place decimals still project what the exact
@@ -62,10 +62,10 @@ interface Fixture {
   whole: boolean;
 }
 
-const START: OCTDate = "2020-01-01";
+const START: OCFDate = "2020-01-01";
 // The grant date is the start, so no tranche ever lands before the grant and the
 // engine's pre-grant fold is the identity here.
-const GRANT_DATE: OCTDate = START;
+const GRANT_DATE: OCFDate = START;
 
 const dsl = (f: Fixture): string =>
   f.stmts
@@ -82,7 +82,7 @@ const dsl = (f: Fixture): string =>
     .join(" THEN ");
 
 interface Tranche {
-  date: OCTDate;
+  date: OCFDate;
   amount: bigint;
 }
 
@@ -93,7 +93,7 @@ const exactProjection = (
   grant: bigint,
 ): { tranches: Tranche[]; maxCumulativeDenominator: bigint } => {
   type Ev = {
-    date: OCTDate;
+    date: OCFDate;
     fraction: Frac;
     order: number;
     occurrence: number;
@@ -104,7 +104,7 @@ const exactProjection = (
   f.stmts.forEach((s, index) => {
     const order = index + 1;
     const occurrences = s.months / s.every;
-    const at = (i: number): OCTDate => addPeriod(anchor, i * s.every, "MONTHS");
+    const at = (i: number): OCFDate => addPeriod(anchor, i * s.every, "MONTHS");
     const grid = Array.from({ length: occurrences }, (_, i) => i + 1);
 
     if (s.cliff === undefined) {

@@ -20,7 +20,7 @@ import {
   summarizeVerification,
   type GrantInput,
 } from "@vestlang/pipeline";
-import type { OCTDate, Program, Statement } from "@vestlang/types";
+import type { OCFDate, Program, Statement } from "@vestlang/types";
 import {
   DEFAULT_VESTING_DAY_OF_MONTH,
   VESTING_DAY_OF_MONTH_VALUES,
@@ -173,7 +173,7 @@ const EVAL_CONTEXT_FIELDS = {
     `Named events referenced by the DSL, e.g. {"ipo": "2027-06-01"}. grantDate is set automatically. At most ${MAX_EVENTS} entries.`,
   ),
   vesting_day_of_month: VESTING_DAY_OF_MONTH.optional().describe(
-    `OCT VestingDayOfMonth. Defaults to ${DEFAULT_VESTING_DAY_OF_MONTH}.`,
+    `OCF vesting day-of-month policy. Defaults to ${DEFAULT_VESTING_DAY_OF_MONTH}.`,
   ),
 };
 
@@ -831,7 +831,7 @@ export function createServer(): McpServer {
       },
     },
     async ({ expr, grant_date, events, vesting_day_of_month: rule }) => {
-      const events_oct: Record<string, OCTDate> = {};
+      const events_oct: Record<string, OCFDate> = {};
       for (const [k, v] of Object.entries(events ?? {})) {
         events_oct[k] = v;
       }

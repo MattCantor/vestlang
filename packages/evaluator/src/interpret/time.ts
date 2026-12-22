@@ -1,4 +1,4 @@
-import type { Offsets, ResolutionContext, OCTDate } from "@vestlang/types";
+import type { Offsets, ResolutionContext, OCFDate } from "@vestlang/types";
 import {
   addDays,
   addMonthsRule as addMonthsRulePrimitive,
@@ -19,10 +19,10 @@ import {
  * offsets must NOT use this — see `addMonthsExact`.
  */
 export const addMonthsRule = (
-  iso: OCTDate,
+  iso: OCFDate,
   months: number,
   ctx: ResolutionContext,
-): OCTDate => addMonthsRulePrimitive(iso, months, ctx.vesting_day_of_month);
+): OCFDate => addMonthsRulePrimitive(iso, months, ctx.vesting_day_of_month);
 
 /**
  * Step `months` calendar months as an exact duration: keep the day you started
@@ -32,7 +32,7 @@ export const addMonthsRule = (
  * consults the policy. It's core's `addMonthsRule` left on its default keep-day
  * rule (`origin` defaults to the stepped date), so no day-of-month is threaded.
  */
-export const addMonthsExact = (iso: OCTDate, months: number): OCTDate =>
+export const addMonthsExact = (iso: OCFDate, months: number): OCFDate =>
   addMonthsRulePrimitive(iso, months);
 
 /**
@@ -47,11 +47,11 @@ export const addMonthsExact = (iso: OCTDate, months: number): OCTDate =>
  * here once rather than in two near-identical loops.
  */
 export const stepByOffsets = (
-  base: OCTDate,
+  base: OCFDate,
   offsets: Offsets,
-  monthStep: (d: OCTDate, n: number) => OCTDate,
+  monthStep: (d: OCFDate, n: number) => OCFDate,
   negate = false,
-): OCTDate => {
+): OCFDate => {
   let d = base;
   for (const o of offsets) {
     const magnitude = o.sign === "PLUS" ? o.value : -o.value;

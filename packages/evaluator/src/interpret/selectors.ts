@@ -1,7 +1,7 @@
 import type {
   AbsenceDescriptor,
   EvaluationMode,
-  OCTDate,
+  OCFDate,
   ResolutionContext,
   Blocker,
   VestingNodeExpr,
@@ -111,8 +111,8 @@ const winnerIsStrictMax = <T>(
 // Pick the better of two dates for the selector: the earlier for EARLIER_OF, the
 // later for LATER_OF.
 const dateIsBetter = (
-  candidate: OCTDate,
-  incumbent: OCTDate,
+  candidate: OCFDate,
+  incumbent: OCFDate,
   selector: SelectorTag,
 ): boolean =>
   selector === "EARLIER_OF"
@@ -129,7 +129,7 @@ const dateIsBetter = (
 function reduceBest<T>(
   settled: SettledPick<T>[],
   selector: SelectorTag,
-): { picked: T; date: OCTDate; winner: SettledPick<T> } {
+): { picked: T; date: OCFDate; winner: SettledPick<T> } {
   // settled is non-empty by construction when we call this; every member carries
   // a date (RESOLVED or COMMITTED), so `meta.date` is always present.
   let bestDate = settled[0].meta.date;

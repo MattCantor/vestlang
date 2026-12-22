@@ -27,7 +27,7 @@
 import type {
   Blocker,
   DeadBlocker,
-  OCTDate,
+  OCFDate,
   ResolutionContextInput,
   SourceMap,
   UnresolvedBlocker,
@@ -70,7 +70,7 @@ export interface RehydrateResult {
   // this reload; null when it's unresolved or there is no contingent start.
   // Re-emitted on every reload where the start resolves (the artifact stays
   // contingent — Decision 8 — so this is idempotent).
-  startToApply: { date: OCTDate } | null;
+  startToApply: { date: OCFDate } | null;
   // The contingent start's blockers when its recipe didn't resolve, split by the
   // closed-world reading: `pending` is still-waiting (the event hasn't fired),
   // `dead` can never resolve (it fired outside its window). Both always present,
@@ -349,8 +349,8 @@ export const rehydrate = (
   // resolved state into the artifact and break firing-invariance). No recipe → the
   // stored start carries through unchanged (a plain dated schedule, or a dropped
   // sidecar's opaque start).
-  let startDate: OCTDate | undefined = runtime.startDate;
-  let startToApply: { date: OCTDate } | null = null;
+  let startDate: OCFDate | undefined = runtime.startDate;
+  let startToApply: { date: OCFDate } | null = null;
   if (hasStartRecipe) {
     const recipe = sourceMap[SYNTHETIC_START_EVENT_ID];
     const node = reparseAs(
@@ -392,8 +392,8 @@ export const rehydrate = (
   // before it ended. The anchors come from core.compile's own walk, so the cliff
   // is measured from the same date the projection grids the segment on. Walked
   // lazily, and only off a real start; the sentinel has no anchors.
-  let anchors: Map<OCFVestingStatement, OCTDate> | undefined;
-  const anchorOf = (stmt: OCFVestingStatement): OCTDate | undefined => {
+  let anchors: Map<OCFVestingStatement, OCFDate> | undefined;
+  const anchorOf = (stmt: OCFVestingStatement): OCFDate | undefined => {
     if (startDate === undefined || startDate === CONTINGENT_START_SENTINEL)
       return undefined;
     anchors ??= new Map(
@@ -406,7 +406,7 @@ export const rehydrate = (
     return anchors.get(stmt);
   };
 
-  const firings = new Map<string, OCTDate>();
+  const firings = new Map<string, OCFDate>();
   for (const [eventId, stmts] of holders) {
     const node = conditionNode(eventId, sourceMap);
     if (node === undefined) continue;
