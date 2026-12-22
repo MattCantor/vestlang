@@ -3,7 +3,7 @@ import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
 import type {
   Finding,
-  OCTDate,
+  OCFDate,
   Program,
   ResolvedInstallment,
   VestingNode,
@@ -287,7 +287,7 @@ describe("#384 — unresolved-arm resolved-sibling cliff precision (AC9)", () =>
   // `EVENT a BEFORE DATE deadline` — void once a fires after the deadline.
   const eventBeforeDate = (
     event: string,
-    deadline: OCTDate,
+    deadline: OCFDate,
   ): VestingNode<"GRANT_DATE"> => ({
     type: "NODE",
     base: makeVestingBaseEvent(event),
@@ -314,7 +314,7 @@ describe("#384 — unresolved-arm resolved-sibling cliff precision (AC9)", () =>
 
   // A 1/3 cliff on a 3-month/1-month grid: the cliff date is one month past the
   // start, folding one of three occurrences.
-  const oneThirdCliff = (cliffDate: OCTDate): VestingPeriod => ({
+  const oneThirdCliff = (cliffDate: OCFDate): VestingPeriod => ({
     type: "MONTHS",
     length: 1,
     occurrences: 3,

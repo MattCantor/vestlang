@@ -20,9 +20,6 @@ export type NodeExprTag = "NODE" | "NODE_EARLIER_OF" | "NODE_LATER_OF";
 
 export type ExprTag = ScheduleExprTag | NodeExprTag;
 
-// enums/OCFPeriodType.schema.json
-// existing OCT schema
-//
 // The DSL's period unit. Deliberately only DAYS and MONTHS: vestlang source has
 // no YEARS unit, since a "1 year cliff" is written as 12 months. This is distinct
 // from `OCFPeriodType` in ./canonical.ts, the OCF/Carta interchange unit, which

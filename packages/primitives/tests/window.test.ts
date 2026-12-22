@@ -3,7 +3,7 @@ import type {
   AtomCondition,
   Condition,
   ConstraintTag,
-  OCTDate,
+  OCFDate,
   Offsets,
   VestingBase,
 } from "@vestlang/types";
@@ -14,13 +14,13 @@ import { isEmptySatisfiableSet, satisfiableSet } from "../src/window";
 // statically-datable anchors (plain fixed DATEs); anything else (an event base, an
 // offset) contributes the full line, so it can only ever under-report.
 
-const dateBase = (value: OCTDate): VestingBase => ({ type: "DATE", value });
+const dateBase = (value: OCFDate): VestingBase => ({ type: "DATE", value });
 const eventBase = (value: string): VestingBase => ({ type: "EVENT", value });
 
 // A bare BEFORE/AFTER atom over a fixed date (or, with `base`, any anchor).
 const atom = (
   type: ConstraintTag,
-  date: OCTDate,
+  date: OCFDate,
   strict = false,
   base: VestingBase = dateBase(date),
 ): AtomCondition => ({
@@ -41,7 +41,7 @@ const or = (...items: Condition[]): Condition =>
 // shapes `staticDate` must treat as non-datable (so the analysis falls back to the
 // full line rather than reading a bound off them).
 const datedAtom = (
-  date: OCTDate,
+  date: OCFDate,
   offsets: Offsets,
   condition?: Condition,
 ): AtomCondition => ({
@@ -56,8 +56,8 @@ const datedAtom = (
 // A both-bounded range: AFTER lo AND BEFORE hi. Its satisfiable set is a single
 // window — the building block for the disjoint-union / list-intersection cases.
 const range = (
-  lo: OCTDate,
-  hi: OCTDate,
+  lo: OCFDate,
+  hi: OCFDate,
   loStrict = false,
   hiStrict = false,
 ): Condition => and(atom("AFTER", lo, loStrict), atom("BEFORE", hi, hiStrict));
@@ -65,10 +65,10 @@ const range = (
 // Expected-shape constructors. `satisfiableSet` returns Window[] whose edges are
 // { date, strict }; a missing edge is just an absent key, and `toEqual` ignores
 // the undefined ones, so passing `undefined` for an unbounded side matches.
-const bnd = (date: OCTDate, strict = false) => ({ date, strict });
+const bnd = (date: OCFDate, strict = false) => ({ date, strict });
 const win = (
-  lower: { date: OCTDate; strict: boolean } | undefined,
-  upper: { date: OCTDate; strict: boolean } | undefined,
+  lower: { date: OCFDate; strict: boolean } | undefined,
+  upper: { date: OCFDate; strict: boolean } | undefined,
 ) => ({ lower, upper });
 
 describe("satisfiableSet — emptiness", () => {

@@ -10,7 +10,7 @@
 
 import type {
   Fraction,
-  OCTDate,
+  OCFDate,
   OCFPeriodType,
   VestingDayOfMonth,
 } from "@vestlang/types";
@@ -42,7 +42,7 @@ import {
  * cliff lump uses 0 so it sorts ahead of any same-day grid point.
  */
 export interface RawEvent {
-  date: OCTDate;
+  date: OCFDate;
   fractionOfGrant: BigRational;
   statementOrder: number;
   occurrence: number;
@@ -57,16 +57,16 @@ export interface RawEvent {
  */
 export type GridCliff =
   | { kind: "none" }
-  | { kind: "fixed"; date: OCTDate; percentage: Fraction }
-  | { kind: "proportional"; date: OCTDate };
+  | { kind: "fixed"; date: OCFDate; percentage: Fraction }
+  | { kind: "proportional"; date: OCFDate };
 
 export interface ExpandGridArgs {
-  anchor: OCTDate;
+  anchor: OCFDate;
   // The chain's first date, and the day-of-month every MONTHS segment grids on:
   // one vesting day per grant. A segment whose anchor landed mid-month or clamped
   // onto a short month still vests on the origin's day where the calendar allows.
   // Equal to `anchor` for a self-anchored statement.
-  origin: OCTDate;
+  origin: OCFDate;
   period: number;
   periodType: OCFPeriodType;
   occurrences: number;
@@ -89,7 +89,7 @@ export const gridDate =
       "anchor" | "origin" | "period" | "periodType" | "dom"
     >,
   ) =>
-  (i: number): OCTDate =>
+  (i: number): OCFDate =>
     addPeriod(p.anchor, i * p.period, p.periodType, p.dom, p.origin);
 
 /**
@@ -129,7 +129,7 @@ export const expandGrid = (args: ExpandGridArgs): RawEvent[] => {
 
   const at = gridDate({ anchor, origin, period, periodType, dom });
   const event = (
-    date: OCTDate,
+    date: OCFDate,
     fraction: BigRational,
     occurrence: number,
   ): RawEvent => ({
@@ -196,9 +196,9 @@ export const expandGrid = (args: ExpandGridArgs): RawEvent[] => {
 
 /** The occurrences strictly after `cliffDate`, and how many fell at or before it. */
 const splitAround = (
-  at: (i: number) => OCTDate,
+  at: (i: number) => OCFDate,
   N: number,
-  cliffDate: OCTDate,
+  cliffDate: OCFDate,
 ): { pre: number; post: number[] } => {
   const post: number[] = [];
   let pre = 0;
@@ -215,10 +215,10 @@ const splitAround = (
  * No post-cliff occurrence means the lump is the whole statement.
  */
 const cliffLump = (
-  event: (date: OCTDate, fraction: BigRational, occurrence: number) => RawEvent,
-  at: (i: number) => OCTDate,
+  event: (date: OCFDate, fraction: BigRational, occurrence: number) => RawEvent,
+  at: (i: number) => OCFDate,
   stmtFraction: BigRational,
-  cliffDate: OCTDate,
+  cliffDate: OCFDate,
   pct: BigRational,
   post: number[],
 ): RawEvent[] => {
@@ -250,8 +250,8 @@ const cliffLump = (
  * function above.
  */
 export interface AllocationContribution {
-  date: OCTDate;
-  scheduledDate: OCTDate; // the pre-fold grid position (= RawEvent.date)
+  date: OCFDate;
+  scheduledDate: OCFDate; // the pre-fold grid position (= RawEvent.date)
   statementOrder: number; // 1-based program order (RawEvent.statementOrder)
   occurrence: number; // RawEvent.occurrence (0 = cliff lump)
   amount: number; // integer shares
@@ -263,7 +263,7 @@ export interface AllocationContribution {
  * un-merged, each tagged with its source statement.
  */
 export interface ProvenancedAllocation {
-  installments: { date: OCTDate; amount: number }[];
+  installments: { date: OCFDate; amount: number }[];
   contributions: AllocationContribution[];
 }
 
@@ -282,13 +282,13 @@ export interface ProvenancedAllocation {
 export const allocateWithProvenance = (
   events: RawEvent[],
   totalShares: number,
-  grantDate?: OCTDate,
+  grantDate?: OCFDate,
 ): ProvenancedAllocation => {
   const sorted = [...events].sort(byDateOrderOccurrence);
 
   let cumulative: BigRational = BIG_ZERO;
   let vestedSoFar = 0;
-  const dates: OCTDate[] = [];
+  const dates: OCFDate[] = [];
   const amounts: number[] = [];
   const contributions: AllocationContribution[] = [];
   for (const e of sorted) {
@@ -333,6 +333,6 @@ export const allocateWithProvenance = (
 export const allocateEvents = (
   events: RawEvent[],
   totalShares: number,
-  grantDate?: OCTDate,
-): { date: OCTDate; amount: number }[] =>
+  grantDate?: OCFDate,
+): { date: OCFDate; amount: number }[] =>
   allocateWithProvenance(events, totalShares, grantDate).installments;

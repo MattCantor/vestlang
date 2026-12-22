@@ -5,7 +5,7 @@ import { normalizeProgram } from "@vestlang/normalizer";
 import type {
   ResolutionContextInput,
   NonTemplateReason,
-  OCTDate,
+  OCFDate,
 } from "@vestlang/types";
 import { inferSchedule } from "../src/index.js";
 import type { HypothesisFamily, TrancheInput } from "../src/types.js";
@@ -78,7 +78,7 @@ interface CorpusCase {
    * without one. Omitted otherwise, in which case infer defaults it to the first
    * tranche.
    */
-  grantDate?: OCTDate;
+  grantDate?: OCFDate;
 }
 
 interface CaseSnapshot {

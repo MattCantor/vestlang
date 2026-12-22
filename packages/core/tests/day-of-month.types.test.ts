@@ -11,7 +11,7 @@
 // checks every CI run — adding a member to the OCF union without a matching `case`
 // there breaks the build. This file pins the same shape independently of that call
 // site. The authoritative array↔OCF drift guard lives in `@vestlang/types`'
-// `oct_types.ts`; here we re-pin the resulting four literals without pulling the
+// `day-of-month.ts`; here we re-pin the resulting four literals without pulling the
 // OCF package into `core`.
 
 import { describe, it, expect, expectTypeOf } from "vitest";

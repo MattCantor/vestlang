@@ -3,7 +3,7 @@ import { compile } from "@vestlang/core";
 import type {
   Amount,
   ResolutionContextInput,
-  OCTDate,
+  OCFDate,
   Program,
   ResolvedInstallment,
   VestingNodeExpr,
@@ -47,7 +47,7 @@ const stmt = (
 });
 
 const ctxInput = (
-  events: Record<string, OCTDate> = {},
+  events: Record<string, OCFDate> = {},
   grantQuantity = 96000,
 ): ResolutionContextInput => {
   // Callers override the grant date by passing `grantDate` in this map.
@@ -262,7 +262,7 @@ describe("kernel oracle — the cliff lowering and the grid agree on the count",
   // before the cliff date; the compiler then partitions the very same grid. They
   // walk the same clamped month-ends, so they must reach the same count. Start on
   // a 31st, two-month cliff: Feb 29 and Mar 31 fall on or before it → 2 of 4.
-  const anchor = "2024-01-31" as OCTDate;
+  const anchor = "2024-01-31" as OCFDate;
   const cliffCtx = baseCtx({
     grantDate: "2024-01-01",
     events: {},

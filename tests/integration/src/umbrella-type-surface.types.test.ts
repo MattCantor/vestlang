@@ -39,7 +39,7 @@ import type {
   UnresolvedInstallment,
   ImpossibleInstallment,
   Blocker,
-  OCTDate,
+  OCFDate,
 } from "@vestlang/vestlang";
 
 it("re-exports every type in the umbrella's curated surface", () => {
@@ -80,5 +80,5 @@ it("re-exports every type in the umbrella's curated surface", () => {
   expectTypeOf<UnresolvedInstallment>().not.toBeAny();
   expectTypeOf<ImpossibleInstallment>().not.toBeAny();
   expectTypeOf<Blocker>().not.toBeAny();
-  expectTypeOf<OCTDate>().not.toBeAny();
+  expectTypeOf<OCFDate>().not.toBeAny();
 });

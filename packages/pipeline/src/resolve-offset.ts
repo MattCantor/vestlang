@@ -8,7 +8,7 @@
 import { resolveVestingStart } from "@vestlang/evaluator";
 import type {
   AbsenceAssumption,
-  OCTDate,
+  OCFDate,
   VestingDayOfMonth,
 } from "@vestlang/types";
 import { parseToProgram, type Result } from "./parse.js";
@@ -17,8 +17,8 @@ import { formatAbsenceAssumption } from "./absence.js";
 
 export interface ResolveOffsetInput {
   expr: string;
-  grant_date: OCTDate;
-  events?: Record<string, OCTDate>;
+  grant_date: OCFDate;
+  events?: Record<string, OCFDate>;
   vesting_day_of_month?: VestingDayOfMonth;
 }
 
@@ -33,7 +33,7 @@ type RenderedAbsenceAssumption = AbsenceAssumption & { message: string };
 // intentional divergence from `evaluate`, which always emits the array — justified
 // by `resolve_offset`'s single-date contract.
 export type ResolveOffsetResult = Result<{
-  date: OCTDate;
+  date: OCFDate;
   absenceAssumptions?: RenderedAbsenceAssumption[];
 }>;
 

@@ -16,32 +16,23 @@ export interface Selector<T, K extends string = string> {
   items: TwoOrMore<T>;
 }
 
-// types/Date.schema.json
-// existing OCT schema
+// OCF's date and decimal scalars, used as-is. Both are plain `string` aliases
+// with no brand, so they document intent in signatures but are validated only at
+// the read/write boundaries (`isValidCalendarDate`, `isNumeric` /
+// `validateNumeric` in @vestlang/utils).
 //
-// A plain string alias (ISO 8601 YYYY-MM-DD). The name documents intent in
-// signatures; it carries no nominal brand today. Reconsidering a real brand +
-// a validating mint is tracked as a vestlang issue.
-export type OCTDate = string;
+// `OCFNumeric` is how the interchange stores a vesting percentage: a fixed-point
+// decimal with up to ten places (OCF's `Numeric`, not Carta's `{ value }`). A
+// repeating share like a 1/3 cliff can't be written exactly, so it's stored at
+// the nearest ten-place grid point at or above its true value, the direction
+// that survives the share math's rounding down.
+export type { OCFDate, OCFNumeric } from "@open-captable/ocf-types";
 
-// types/Numeric.schema.json
-// existing OCT schema
-//
-// A fixed-point decimal string — optional sign, integer part, up to ten
-// fractional digits, no scientific notation. This is OCF's `Numeric`, NOT
-// Carta's `{ value }` object. The interchange stores a vesting percentage in
-// this shape rather than as an exact rational, so a repeating share (a 1/3
-// cliff) can never be written exactly; it is written to the nearest ten-place
-// grid point at or above its true value, which is the direction that survives
-// the share math's rounding down. Like OCTDate this is a plain
-// `string` alias with no brand — validated at the read/write boundaries via
-// `isNumeric` / `validateNumeric` (in @vestlang/utils).
-export type Numeric = string;
-
-// The one source of truth for the OCF `Numeric` grammar. Everything that has to
-// agree on the shape — the boundary validator, the persist zod schema, the
-// parse/render helpers, the precision analyzer — references this single regex
-// (as a string so a zod `.regex()` and a fresh `RegExp` can both consume it).
+// The OCF `Numeric` grammar as a value. OCF ships only types, so the pattern its
+// schema declares is restated here and shared by everything that has to agree on
+// it: the boundary validator, the template zod schema, the parse/render helpers,
+// the precision analyzer. A string so a zod `.regex()` and a fresh `RegExp` can
+// both consume it.
 export const NUMERIC_PATTERN_SOURCE = "^[+-]?[0-9]+(\\.[0-9]{1,10})?$";
 
 // The same grammar as a ready-to-use RegExp.

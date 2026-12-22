@@ -17,7 +17,7 @@ import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
 import { stringify } from "@vestlang/render";
 import type {
-  OCTDate,
+  OCFDate,
   Program,
   Statement,
   VestingDayOfMonth,
@@ -84,7 +84,7 @@ function projectionsEqual(a: Projection, b: Projection): boolean {
 function verify(
   dsl: string,
   dom: VestingDayOfMonth,
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   total: number,
   target: Projection,
 ): boolean {
@@ -148,7 +148,7 @@ function componentsOf(
 /** Literal per-date decomposition — projection-lossless by construction. Each row
  *  becomes its own dated lump (a PLUS list); an empty stream becomes a single
  *  zero-quantity statement anchored at the grant. Every component is `literal`. */
-function fallback(rows: Row[], grantDate: OCTDate): AnalysisResult {
+function fallback(rows: Row[], grantDate: OCFDate): AnalysisResult {
   const program: Program =
     rows.length === 0
       ? [bareLumpStmt(0, grantDate)]
@@ -174,7 +174,7 @@ function aggregateRows(tranches: TrancheInput[]): Row[] {
  *  analytic result. `inferSchedule` assembles its `InferResult` from this. */
 export function analyze(
   tranches: TrancheInput[],
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   policyHint?: VestingDayOfMonth,
 ): AnalysisResult {
   try {

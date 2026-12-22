@@ -16,7 +16,7 @@ import type {
   Amount,
   Blocker,
   ResolutionContextInput,
-  OCTDate,
+  OCFDate,
   Program,
   Statement,
   VestingNode,
@@ -45,7 +45,7 @@ const ctxInput = (
 const prog = (dsl: string) => normalizeProgram(parse(dsl));
 
 // Evaluate a single-statement DSL program and read its disclosures.
-const disclose = (dsl: string, grantDate: OCTDate = "2024-01-01") =>
+const disclose = (dsl: string, grantDate: OCFDate = "2024-01-01") =>
   evaluateProgram(prog(dsl), ctxInput({ grantDate, grantQuantity: 1200 }))
     .absenceAssumptions;
 
@@ -71,7 +71,7 @@ const stmt = (
 // the test can't be settled, so the start stays pending and leans on the event
 // not having occurred by that date.
 const dateBeforeEvent = (
-  date: OCTDate,
+  date: OCFDate,
   event: string,
 ): VestingNode<"GRANT_DATE"> => ({
   type: "NODE",
@@ -94,7 +94,7 @@ const findUnfired = (
   event: string,
 ):
   | {
-      through?: OCTDate;
+      through?: OCFDate;
       direction?: "before" | "after";
       inclusive?: boolean;
       consequence?: "grid-shift" | "flips-to-impossible";
@@ -425,7 +425,7 @@ describe("#446 — nested gate keeps its own boundary under a selector", () => {
   // date the fix must leave untouched (it comes from the selector's `meta.date`, never
   // from the disclosed `through`). Pass `ipo` to fire it where the gate stays valid; a
   // gate-free selector needs no firing.
-  const settledStart = (dsl: string, ipo?: OCTDate): OCTDate | undefined => {
+  const settledStart = (dsl: string, ipo?: OCFDate): OCFDate | undefined => {
     const out = evaluateProgram(
       prog(dsl),
       ctxInput({

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { evaluateProgram } from "@vestlang/evaluator";
 import { stringify } from "@vestlang/render";
 import type {
-  OCTDate,
+  OCFDate,
   Program,
   ResolutionContextInput,
   VestingDayOfMonth,
@@ -34,7 +34,7 @@ const DOM: VestingDayOfMonth = "VESTING_START_DAY";
 interface Case {
   name: string;
   program: Program;
-  grantDate: OCTDate;
+  grantDate: OCFDate;
   /** Grant quantity for the collapse — also the program's own total. */
   total: number;
 }

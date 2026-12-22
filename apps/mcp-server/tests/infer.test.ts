@@ -6,7 +6,7 @@ import { parseToProgram } from "@vestlang/pipeline";
 import { MAX_INSTALLMENTS } from "@vestlang/primitives";
 import type {
   Installment,
-  OCTDate,
+  OCFDate,
   ResolvedInstallment,
 } from "@vestlang/types";
 import { createServer } from "../src/server.js";
@@ -54,7 +54,7 @@ function callInfer(
 /** Build {date, amount} tranches by evaluating a known DSL statement. */
 function tranchesFromDsl(
   dsl: string,
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   grantQuantity: number,
 ): { date: string; amount: number }[] {
   const parsed = parseToProgram(dsl);

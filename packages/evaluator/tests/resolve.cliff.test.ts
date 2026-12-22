@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
-import type { OCTDate, VestingNodeExpr } from "@vestlang/types";
+import type { OCFDate, VestingNodeExpr } from "@vestlang/types";
 import { lowerCliff, lowerDeferredCliff } from "../src/resolve/cliff";
 import { resolveStatements } from "../src/resolve/lower";
 import { createEvaluationContext } from "../src/utils";
@@ -21,7 +21,7 @@ const ctx = baseCtx({
   events: { ipo: "2026-04-01" },
   vesting_day_of_month: "VESTING_START_DAY",
 });
-const anchor = "2025-01-01" as OCTDate;
+const anchor = "2025-01-01" as OCFDate;
 
 describe("lowerCliff", () => {
   it("no cliff → NONE", () => {
@@ -554,10 +554,10 @@ describe("lowerDeferredCliff (no concrete anchor)", () => {
 describe("resolveStatements — a held head's cliff folds the chain handoff (#412)", () => {
   const D =
     "0.5 VEST OVER 4 months EVERY 1 month CLIFF EVENT ipo THEN 0.5 VEST OVER 4 months EVERY 1 month";
-  const resolve = (events: Record<string, OCTDate>) => {
+  const resolve = (events: Record<string, OCFDate>) => {
     const program = normalizeProgram(parse(D));
     const ctxInput = {
-      grantDate: "2024-01-01" as OCTDate,
+      grantDate: "2024-01-01" as OCFDate,
       grantQuantity: 800,
       events,
     };

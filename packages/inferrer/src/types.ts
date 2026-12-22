@@ -1,5 +1,5 @@
 import type {
-  OCTDate,
+  OCFDate,
   PeriodTag,
   Program,
   ResolutionContextInput,
@@ -7,13 +7,13 @@ import type {
 } from "@vestlang/types";
 
 export interface TrancheInput {
-  date: OCTDate;
+  date: OCFDate;
   amount: number;
 }
 
 export interface InferInput {
   tranches: TrancheInput[];
-  grantDate?: OCTDate;
+  grantDate?: OCFDate;
   /** Optional provenance hint. When provided, the day-of-month convention is
    * fixed instead of searched: the analytic core collapses its per-pattern
    * day-of-month candidate set to this one policy, trusted as ground truth.
@@ -69,7 +69,7 @@ export interface DecompositionComponent {
   tag: HypothesisFamily;
   /** The statement's vesting start (its FROM anchor). Null for a chained THEN tail,
    * which continues from the previous segment's end and carries no start of its own. */
-  start: OCTDate | null;
+  start: OCFDate | null;
   occurrences: number;
   period: { unit: PeriodTag; length: number };
   /** The statement's total shares — carried exactly, since cumulative round-down
@@ -87,7 +87,7 @@ export interface DecompositionComponent {
 
 export interface SingleTrancheComponent {
   kind: "SINGLE_TRANCHE";
-  date: OCTDate;
+  date: OCFDate;
   amount: number;
 }
 
@@ -95,7 +95,7 @@ export interface CliffUniformComponent {
   kind: "CLIFF_UNIFORM";
   /** The vesting-start anchor placed directly as the emitted `FROM DATE` — an
    * erased-cliff fold rides its pre-grant anchor here too. */
-  grantDate: OCTDate;
+  grantDate: OCFDate;
   cadence: { unit: PeriodTag; length: number };
   cliffSteps: number;
   tailOccurrences: number;
@@ -112,7 +112,7 @@ export interface CliffUniformComponent {
 export interface PlainUniformComponent {
   kind: "PLAIN_UNIFORM";
   /** The vesting-start anchor placed directly as the emitted `FROM DATE`. */
-  anchor: OCTDate;
+  anchor: OCFDate;
   cadence: { unit: PeriodTag; length: number };
   occurrences: number;
   /** Exact total shares — carried directly rather than re-derived from a rate,

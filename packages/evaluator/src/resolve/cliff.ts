@@ -29,7 +29,7 @@ import type {
   Fraction,
   ResolutionContext,
   ImpossibleBlocker,
-  OCTDate,
+  OCFDate,
   VestingNode,
   VestingNodeExpr,
 } from "@vestlang/types";
@@ -94,7 +94,7 @@ export type LoweredCliff =
       state: "RESOLVED";
       cliff: OCFVestingScheduleCliff;
       cliffFraction: Fraction;
-      cliffDate?: OCTDate;
+      cliffDate?: OCFDate;
       blockers?: Blocker[];
     }
   // An event-held cliff. The grid is held until the event fires; the storable
@@ -110,11 +110,11 @@ export type LoweredCliff =
       cliff?: OCFVestingScheduleCliff;
       // The resolved date of the time baseline (the floor in the max). Present
       // whenever `cliff` is — they come from the same arm.
-      cliffDate?: OCTDate;
+      cliffDate?: OCFDate;
       event: EventSide;
       // The resolved condition firing (resolution mode, event fired). Undefined
       // when firing-blind or still pending.
-      firing?: OCTDate;
+      firing?: OCFDate;
       // The disclosures buildTemplate surfaces off the hold. Either the unfired
       // event side's own pending blockers (so the held grid names the REAL
       // underlying events `a`/`b`, never the minted synthetic id — an `evt:<n>`
@@ -202,9 +202,9 @@ const committedCliffDisclosures = (
 // numerator: a cliff folds whatever the grid has accrued by its date into one
 // lump, so zero pre-cliff occurrences means an empty lump, i.e. no cliff at all.
 const preCliffCount = (
-  cliffDate: OCTDate,
-  anchor: OCTDate,
-  origin: OCTDate,
+  cliffDate: OCFDate,
+  anchor: OCFDate,
+  origin: OCFDate,
   period: number,
   periodType: OCFPeriodType,
   dom: VestingDayOfMonth,
@@ -225,8 +225,8 @@ const preCliffCount = (
  * exact number of those units, else fall back to exact DAYS.
  */
 const measureDuration = (
-  anchor: OCTDate,
-  cliffDate: OCTDate,
+  anchor: OCFDate,
+  cliffDate: OCFDate,
   periodType: OCFPeriodType,
   dom: VestingDayOfMonth,
 ): { length: number; period_type: OCFPeriodType } => {
@@ -244,9 +244,9 @@ const measureDuration = (
 // first installment). Shared by the bare time cliff and the time arm of a held
 // `LATER OF` — both want the identical baseline.
 const timeCliffAt = (
-  cliffDate: OCTDate,
-  anchor: OCTDate,
-  origin: OCTDate,
+  cliffDate: OCFDate,
+  anchor: OCFDate,
+  origin: OCFDate,
   periodType: OCFPeriodType,
   period: number,
   occurrences: number,
@@ -356,12 +356,12 @@ const classifyEventSide = (
 // grid anchors to.
 export const lowerCliff = (
   cliffExpr: VestingNodeExpr<"VESTING_START"> | undefined,
-  anchor: OCTDate,
+  anchor: OCFDate,
   periodType: OCFPeriodType,
   period: number,
   occurrences: number,
   ctx: ResolutionContext,
-  origin: OCTDate = anchor,
+  origin: OCFDate = anchor,
 ): LoweredCliff => {
   if (!cliffExpr) return { state: "NONE" };
 
@@ -443,8 +443,8 @@ export const lowerCliff = (
 // dated and the event side resolved against the world.
 const lowerEventCliff = (
   cliffExpr: VestingNodeExpr<"VESTING_START">,
-  anchor: OCTDate,
-  origin: OCTDate,
+  anchor: OCFDate,
+  origin: OCFDate,
   periodType: OCFPeriodType,
   period: number,
   occurrences: number,
@@ -463,7 +463,7 @@ const lowerEventCliff = (
   // The time baseline: lower the time arms as their own cliff (max of them). Its
   // resolved date is the floor in the eventual max(cliffDate, firing).
   let cliff: OCFVestingScheduleCliff | undefined;
-  let cliffDate: OCTDate | undefined;
+  let cliffDate: OCFDate | undefined;
   if (timeArms.length > 0) {
     const timeRes = evaluateVestingNodeExpr(joinLaterOf(timeArms), overlayCtx);
     const d = pickedDate(timeRes);

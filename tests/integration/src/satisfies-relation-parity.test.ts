@@ -26,7 +26,7 @@ import { describe, it, expect } from "vitest";
 import type {
   ConstraintTag,
   EvaluatedSchedule,
-  OCTDate,
+  OCFDate,
 } from "@vestlang/types";
 import { satisfiesRelation } from "@vestlang/primitives";
 import { parse } from "@vestlang/dsl";
@@ -34,11 +34,11 @@ import { normalizeProgram } from "@vestlang/normalizer";
 import { evaluateProgram } from "@vestlang/evaluator";
 import { lintText } from "@vestlang/linter";
 
-const GRANT: OCTDate = "2024-01-01";
+const GRANT: OCFDate = "2024-01-01";
 
 interface Cell {
-  anchor: OCTDate;
-  base: OCTDate;
+  anchor: OCFDate;
+  base: OCFDate;
   relation: ConstraintTag;
   strict: boolean;
   // Ground truth: the anchor CANNOT satisfy its proviso against the base, so the
@@ -47,9 +47,9 @@ interface Cell {
   dead: boolean;
 }
 
-const BASE: OCTDate = "2025-06-01";
-const EARLIER: OCTDate = "2025-01-01";
-const LATER: OCTDate = "2025-12-31";
+const BASE: OCFDate = "2025-06-01";
+const EARLIER: OCFDate = "2025-01-01";
+const LATER: OCFDate = "2025-12-31";
 
 // Near the representable-range edges. The very ceiling, 9999-12-31, is the
 // reserved contingent-start sentinel and the grammar refuses it as a DATE literal
@@ -57,8 +57,8 @@ const LATER: OCTDate = "2025-12-31";
 // these cells can express. The witness-overflow regression (a STRICTLY AFTER gate
 // whose lower edge sits at the true last representable day) is exercised directly,
 // off the DSL, in packages/primitives/tests/window.test.ts.
-const NEAR_MAX: OCTDate = "9999-12-30";
-const MIN: OCTDate = "0001-01-01";
+const NEAR_MAX: OCFDate = "9999-12-30";
+const MIN: OCFDate = "0001-01-01";
 
 const CELLS: Cell[] = [
   // BEFORE, bare: anchor <= base.

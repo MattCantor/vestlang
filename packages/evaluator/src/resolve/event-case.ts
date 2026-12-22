@@ -9,7 +9,7 @@
 // unchanged, the grant still pends; we only add the warning.
 
 import { walk } from "@vestlang/walk";
-import type { Finding, OCTDate, Program } from "@vestlang/types";
+import type { Finding, OCFDate, Program } from "@vestlang/types";
 
 // Every event id written in the program, deduped. We walk each statement —
 // `Program` is a bare `Statement[]`, not a walkable node — and let `@vestlang/walk`
@@ -44,7 +44,7 @@ const caseTwin = (refId: string, firingKeys: string[]): string | undefined => {
 // deduped per id, with no single canonical node to point at.
 export const eventCaseFindings = (
   program: Program,
-  firings: Record<string, OCTDate | undefined>,
+  firings: Record<string, OCFDate | undefined>,
 ): Finding[] => {
   const firingKeys = Object.keys(firings);
   const findings: Finding[] = [];

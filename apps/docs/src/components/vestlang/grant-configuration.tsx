@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
 import { toISODate } from "./helpers";
-import { OCTDate } from "@vestlang/types";
+import { OCFDate } from "@vestlang/types";
 import Events from "./events";
 
 export function GrantConfiguration({
@@ -15,8 +15,8 @@ export function GrantConfiguration({
   setQuantity: Dispatch<SetStateAction<number>>;
   grantDate: Date;
   setGrantDate: Dispatch<SetStateAction<Date>>;
-  events: Record<string, OCTDate | undefined>;
-  setEvents: Dispatch<SetStateAction<Record<string, OCTDate | undefined>>>;
+  events: Record<string, OCFDate | undefined>;
+  setEvents: Dispatch<SetStateAction<Record<string, OCFDate | undefined>>>;
 }) {
   return (
     <div className="card">

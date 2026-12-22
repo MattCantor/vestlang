@@ -9,11 +9,12 @@
 // the firing-bearing per-grant state the engine substitutes into a template, which
 // the interchange deliberately doesn't carry.
 
-import type { OCTDate } from "./helpers.js";
-import type { VestingDayOfMonth } from "./oct_types.js";
+import type { OCFDate } from "./helpers.js";
+import type { VestingDayOfMonth } from "./day-of-month.js";
 import type {
   OCFScheduledVestingStatement,
   OCFMilestoneVestingStatement,
+  OCFPeriodType,
 } from "@open-captable/ocf-types";
 
 // The interchange types are re-exported straight from the OCF v2 declarations,
@@ -26,13 +27,29 @@ import type {
 //                               vesting_day_of_month policy);
 //   - OCFVestingScheduleCliff   a duration cliff carved out of that grid;
 //   - OCFVestingTermsV2         the template: an id, the `VESTING_TERMS` object_type
-//                               tag, and an ordered statement list.
+//                               tag, and an ordered statement list;
+//   - OCFVesting                one projected tranche, a date and a decimal-string
+//                               amount: what `compile` emits.
 export type {
   OCFPeriodType,
+  OCFVesting,
   OCFVestingScheduleSegment,
   OCFVestingScheduleCliff,
   OCFVestingTermsV2,
 } from "@open-captable/ocf-types";
+
+// The period units as a runtime list, for the template zod schema, which needs
+// values rather than a type. Pinned to OCF both ways: `satisfies` rejects a value
+// OCF doesn't have, and the check below fails if OCF adds one this list lacks.
+export const PERIOD_TYPE_VALUES = [
+  "DAYS",
+  "MONTHS",
+  "YEARS",
+] as const satisfies readonly OCFPeriodType[];
+
+type PeriodValuesCoverOCF =
+  OCFPeriodType extends (typeof PERIOD_TYPE_VALUES)[number] ? true : false;
+const _periodValuesCoverOCF: PeriodValuesCoverOCF = true;
 
 // OCF inlines the statement union inside OCFVestingTermsV2 and exports no standalone
 // name for it, so vestlang names it locally. A scheduled statement carries a
@@ -77,8 +94,8 @@ export interface RuntimeBase {
   // entry. The sentinel is storage-only — the compiler recognizes it and emits no
   // dated tranches rather than gridding off it (a real run past year 9999
   // overflows the date math).
-  startDate?: OCTDate;
-  grantDate?: OCTDate;
+  startDate?: OCFDate;
+  grantDate?: OCFDate;
   vestingDayOfMonth?: VestingDayOfMonth;
 }
 
@@ -109,7 +126,7 @@ export const RUNTIME_BASE_KEYS = {
 // never baked in.
 interface EventFiring {
   event_id: string;
-  date: OCTDate;
+  date: OCFDate;
 }
 
 // What a *stored* artifact's runtime holds. A persisted artifact is firing-

@@ -8,7 +8,7 @@ import type {
   Blocker,
   ResolutionContext,
   InstallmentSet,
-  OCTDate,
+  OCFDate,
 } from "@vestlang/types";
 import {
   allocateVector,
@@ -178,7 +178,7 @@ export const unresolvedInstallments = (
     periodType: type,
     dom: ctx.vesting_day_of_month,
   });
-  let dates: OCTDate[] = Array.from({ length: occurrences }, (_, i) =>
+  let dates: OCFDate[] = Array.from({ length: occurrences }, (_, i) =>
     at(i + 1),
   );
   if (ctx.grantDate) {

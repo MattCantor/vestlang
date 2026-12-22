@@ -9,7 +9,7 @@
 import type {
   OCFVestingScheduleSegment,
   OCFVestingStatement,
-  OCTDate,
+  OCFDate,
   VestingDayOfMonth,
 } from "@vestlang/types";
 import { advanceCursor } from "./dates.js";
@@ -36,7 +36,7 @@ export const scheduleOf = (
 export interface StatementAnchor {
   statement: OCFVestingStatement;
   // The date this statement's grid (and any `vestingStart`-relative cliff) hangs off.
-  anchor: OCTDate;
+  anchor: OCFDate;
   // The day-of-month policy for this segment, or undefined for the canonical default.
   dom: VestingDayOfMonth | undefined;
 }
@@ -56,7 +56,7 @@ export interface StatementAnchor {
  */
 export const statementAnchors = (
   statements: readonly OCFVestingStatement[],
-  startDate: OCTDate,
+  startDate: OCFDate,
   runtimeDom: VestingDayOfMonth | undefined,
 ): StatementAnchor[] => {
   const ordered = [...statements].sort((a, b) => a.order - b.order);

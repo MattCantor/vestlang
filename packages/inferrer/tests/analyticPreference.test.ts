@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OCTDate, Program } from "@vestlang/types";
+import type { OCFDate, Program } from "@vestlang/types";
 import { candidates } from "../src/analytic/families.js";
 import { domCandidates, type Row } from "../src/analytic/solvers.js";
 
@@ -42,10 +42,10 @@ function isPlainTrain(p: Program): boolean {
 }
 
 describe("per-pattern day-of-month order", () => {
-  const cases: { name: string; dates: OCTDate[]; order: string[] }[] = [
+  const cases: { name: string; dates: OCFDate[]; order: string[] }[] = [
     {
       name: "all day-1",
-      dates: ["2024-02-01", "2024-03-01"] as OCTDate[],
+      dates: ["2024-02-01", "2024-03-01"] as OCFDate[],
       order: [
         "VESTING_START_DAY",
         "FIRST_DAY_OF_MONTH",
@@ -54,7 +54,7 @@ describe("per-pattern day-of-month order", () => {
     },
     {
       name: "month-end",
-      dates: ["2024-02-29", "2024-03-31"] as OCTDate[],
+      dates: ["2024-02-29", "2024-03-31"] as OCFDate[],
       order: [
         "LAST_DAY_OF_MONTH",
         "VESTING_START_DAY",
@@ -63,7 +63,7 @@ describe("per-pattern day-of-month order", () => {
     },
     {
       name: "mid-month",
-      dates: ["2024-02-10", "2024-03-10"] as OCTDate[],
+      dates: ["2024-02-10", "2024-03-10"] as OCFDate[],
       order: ["VESTING_START_DAY", "VESTING_START_DAY_MINUS_ONE"],
     },
   ];

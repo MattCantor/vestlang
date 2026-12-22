@@ -11,10 +11,11 @@
 //   compileToInstallments(…) -> { date, amount: number }[]  (consumed by extended)
 
 import type {
-  OCTDate,
+  OCFDate,
   VestingRuntime,
   OCFVestingTermsV2,
   OCFVestingStatement,
+  OCFVesting,
 } from "@vestlang/types";
 import {
   addPeriod,
@@ -32,15 +33,9 @@ import {
   assertValidVestingScheduleTemplate,
 } from "./validate";
 
-/** OCF-native vesting event — amount as a decimal string. */
-export interface CompiledEvent {
-  date: OCTDate;
-  amount: string;
-}
-
 /** Numeric installment — for extended's downstream rendering. */
 export interface CompiledInstallment {
-  date: OCTDate;
+  date: OCFDate;
   amount: number;
 }
 
@@ -59,10 +54,10 @@ export interface CompiledInstallment {
  */
 const expandAnchored = (
   statement: OCFVestingStatement,
-  anchor: OCTDate,
+  anchor: OCFDate,
   dom: VestingRuntime["vestingDayOfMonth"],
-  firingFor: (eventId: string) => OCTDate | undefined,
-  origin: OCTDate = anchor,
+  firingFor: (eventId: string) => OCFDate | undefined,
+  origin: OCFDate = anchor,
 ): RawEvent[] => {
   // Narrow once on `schedule` presence. A pure milestone carries no time grid in
   // storage, so it folds on the degenerate one-lump grid (see MILESTONE_GRID). A
@@ -143,10 +138,10 @@ export const expandTemplateToRawEvents = (
   // only once the matching firing is present in the runtime. Built once and shared.
   // Empty in the firing-blind storable world (StoredTerms carries no firings),
   // so every event-held statement reads as unfired there and projects nothing.
-  const firingByEvent = new Map<string, OCTDate>(
+  const firingByEvent = new Map<string, OCFDate>(
     (runtime.eventFirings ?? []).map((f) => [f.event_id, f.date]),
   );
-  const firingFor = (eventId: string): OCTDate | undefined =>
+  const firingFor = (eventId: string): OCFDate | undefined =>
     firingByEvent.get(eventId);
 
   // Sentinel-skip: a contingent start whose event hasn't been re-resolved has no
@@ -160,7 +155,7 @@ export const expandTemplateToRawEvents = (
   // and every MONTHS grid lands on the start's day-of-month (its origin). The
   // validator above guarantees a startDate whenever there is a statement.
   const rawEvents: RawEvent[] = [];
-  const origin = runtime.startDate as OCTDate;
+  const origin = runtime.startDate as OCFDate;
   for (const { statement, anchor, dom } of statementAnchors(
     template.statements,
     origin,
@@ -208,8 +203,8 @@ export const compileToInstallments = (
 ): CompiledInstallment[] => compileRaw(template, totalShares, runtime);
 
 /**
- * Compile to OCF-native vesting events ({ date, amount: string }), the
- * shape OCF-Tools consumes directly.
+ * Compile to OCF vesting events (`OCFVesting`: a date and a decimal-string
+ * amount), the shape OCF-Tools consumes directly.
  *
  * `compile` does not certify allocatability — pair it with
  * `validateTemplateAllocatable`. Same caveat as `compileToInstallments`: this
@@ -222,7 +217,7 @@ export const compile = (
   template: OCFVestingTermsV2,
   totalShares: number,
   runtime: VestingRuntime,
-): CompiledEvent[] =>
+): OCFVesting[] =>
   compileRaw(template, totalShares, runtime).map((e) => ({
     date: e.date,
     amount: String(e.amount),

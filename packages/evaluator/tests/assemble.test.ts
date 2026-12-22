@@ -10,7 +10,7 @@ import type {
   Blocker,
   ResolutionContextInput,
   Installment,
-  OCTDate,
+  OCFDate,
   Program,
   Schedule,
   Statement,
@@ -70,7 +70,7 @@ const stmt = (
 const sum = (xs: { amount: number }[]) => xs.reduce((a, x) => a + x.amount, 0);
 
 // Dates of the RESOLVED installments, in order — the dated part of an arm.
-const resolvedDates = (xs: Installment[]): OCTDate[] =>
+const resolvedDates = (xs: Installment[]): OCFDate[] =>
   xs.flatMap((i) => (i.state === "RESOLVED" ? [i.date] : []));
 
 describe("assemble — template status", () => {
@@ -102,7 +102,7 @@ describe("assemble — template status", () => {
   });
 
   it("a graded multi-statement program collapses to ONE schedule", () => {
-    const yearStmt = (num: number, from: OCTDate) =>
+    const yearStmt = (num: number, from: OCFDate) =>
       stmt(portion(num, 20), makeSingletonNode(makeVestingBaseDate(from)), {
         type: "MONTHS",
         length: 12,

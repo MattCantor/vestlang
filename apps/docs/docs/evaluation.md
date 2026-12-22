@@ -67,7 +67,7 @@ The resolves-to reading treats "no firing on record" as "hasn't happened." So th
 ```ts
 interface AbsenceAssumption {
   eventId: string;
-  through: OCTDate; // the boundary the event is assumed to have stayed absent against
+  through: OCFDate; // the boundary the event is assumed to have stayed absent against
   direction: "before" | "after"; // which side of `through` a dangerous firing falls
   inclusive: boolean; // whether the boundary day itself is in the dangerous window
   consequence: "grid-shift" | "flips-to-impossible"; // what that firing would do
@@ -112,10 +112,10 @@ Because each tranche floors the running cumulative, an installment that the sche
 
 ```ts
 {
-  grantDate: OCTDate,                          // the grant-date anchor (its own field)
-  events: Record<string, OCTDate | undefined>, // genuine named events (e.g. ipo)
+  grantDate: OCFDate,                          // the grant-date anchor (its own field)
+  events: Record<string, OCFDate | undefined>, // genuine named events (e.g. ipo)
   grantQuantity: number,
-  asOf: OCTDate,
+  asOf: OCFDate,
   vesting_day_of_month?: VestingDayOfMonth,     // default VESTING_START_DAY
 }
 ```
@@ -126,7 +126,7 @@ Because each tranche floors the running cumulative, an installment that the sche
 - **`asOf`** — the clock a scenario is read against; the CLI and MCP front-ends default it to today. It's used to partition installments into vested / not-yet-vested ([`vestlang_evaluate_as_of`](./common_queries.md)); it does **not** decide whether a date is _known_ — a guaranteed-future literal date resolves like any other.
 - **`vesting_day_of_month`** — an optional OCF convention field, one of the four `OCFVestingDayOfMonthPolicy` values (`VESTING_START_DAY` [default], `FIRST_DAY_OF_MONTH`, `LAST_DAY_OF_MONTH`, `VESTING_START_DAY_MINUS_ONE`); there are no numeric day-of-month values. Allocation is always cumulative round-down — the interchange has no allocation field.
 
-All dates are `OCTDate` — an ISO `YYYY-MM-DD` string.
+All dates are `OCFDate` — an ISO `YYYY-MM-DD` string.
 
 ## Worked verdicts
 
@@ -198,7 +198,7 @@ Each installment carries its own `state`, separate from the schedule-level verdi
 ### Resolved
 
 ```ts
-{ amount: number, date: OCTDate, meta: { state: "RESOLVED" } }
+{ amount: number, date: OCFDate, meta: { state: "RESOLVED" } }
 ```
 
 ### Unresolved
@@ -214,7 +214,7 @@ A **symbolic date** takes one of three forms:
 ```ts
 { type: "UNRESOLVED_VESTING_START" }                           // the start itself is unknown
 { type: "START_PLUS", unit: "DAYS" | "MONTHS", steps: number } // a known offset from an unknown start
-{ type: "UNRESOLVED_CLIFF", date: OCTDate, floor?: OCTDate }   // grid date known, cliff gate unfired
+{ type: "UNRESOLVED_CLIFF", date: OCFDate, floor?: OCFDate }   // grid date known, cliff gate unfired
 ```
 
 On `UNRESOLVED_CLIFF`, `date` is the cadence (grid) position — the tranche's spot in the accrual breakdown, not a claim it can vest then. `floor` (optional) is the earliest it could actually land: the resolved time-arm date of a `LATER OF` cliff, below which nothing can release. It's present only when a `LATER OF` time arm has resolved; a bare `CLIFF EVENT e` has no time arm, so it carries no floor and the key is omitted (see [Partial knowledge](#partial-knowledge-for-later-of)).
@@ -227,7 +227,7 @@ type UnresolvedBlocker =
       type: "EVENT_NOT_YET_OCCURRED";
       event: string;
       boundary?: {
-        through: OCTDate;
+        through: OCFDate;
         direction: "before" | "after";
         inclusive: boolean;
         consequence: "grid-shift" | "flips-to-impossible";

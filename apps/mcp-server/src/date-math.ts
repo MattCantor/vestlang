@@ -5,7 +5,7 @@ import {
   daysBetween,
   monthsBetween,
 } from "@vestlang/primitives";
-import type { OCTDate, VestingDayOfMonth } from "@vestlang/types";
+import type { OCFDate, VestingDayOfMonth } from "@vestlang/types";
 
 export type PeriodUnit = "days" | "weeks" | "months" | "years";
 
@@ -13,11 +13,11 @@ export type PeriodUnit = "days" | "weeks" | "months" | "years";
 // to its day count and hand everything else straight to core's stepper. core
 // takes the day-of-month policy directly, so there's no dummy context to build.
 export function addPeriod(
-  date: OCTDate,
+  date: OCFDate,
   length: number,
   unit: PeriodUnit,
   rule: VestingDayOfMonth,
-): OCTDate {
+): OCFDate {
   switch (unit) {
     case "days":
       return addDays(date, length);
@@ -31,8 +31,8 @@ export function addPeriod(
 }
 
 export function dateDiff(
-  from: OCTDate,
-  to: OCTDate,
+  from: OCFDate,
+  to: OCFDate,
   unit: "days" | "months",
 ): { diff: number; remainder_days?: number } {
   if (unit === "days") {
@@ -56,8 +56,8 @@ export function dateDiff(
  * Dec 31).
  */
 export function resolveVestingDay(
-  date: OCTDate,
+  date: OCFDate,
   rule: VestingDayOfMonth,
-): OCTDate {
+): OCFDate {
   return addMonthsRule(date, 0, rule);
 }

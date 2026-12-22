@@ -14,7 +14,7 @@
 
 import type {
   ConstraintTag,
-  OCTDate,
+  OCFDate,
   OCFPeriodType,
   VestingDayOfMonth,
 } from "@vestlang/types";
@@ -39,12 +39,12 @@ const utcMidnight = (year: number, monthIdx: number, day: number): Date => {
   return d;
 };
 
-export const toDate = (iso: OCTDate): Date => {
+export const toDate = (iso: OCFDate): Date => {
   const [y, m, d] = iso.split("-").map(Number);
   return utcMidnight(y, m - 1, d);
 };
 
-export const toISO = (d: Date): OCTDate => {
+export const toISO = (d: Date): OCFDate => {
   const y = d.getUTCFullYear();
   // A large day/week step can push the Date past the ±8.64e15 ms limit, at which
   // point every UTC getter returns NaN. Comparisons against NaN are always false,
@@ -81,11 +81,11 @@ export const toISO = (d: Date): OCTDate => {
  * target a fixed day regardless.
  */
 export function addMonthsRule(
-  iso: OCTDate,
+  iso: OCFDate,
   months: number,
   dayOfMonth: VestingDayOfMonth = DEFAULT_VESTING_DAY_OF_MONTH,
-  origin: OCTDate = iso,
-): OCTDate {
+  origin: OCFDate = iso,
+): OCFDate {
   const d = toDate(iso);
 
   // Target (year, month) in UTC.
@@ -147,8 +147,8 @@ export function addMonthsRule(
  * across a clamp.
  */
 export function monthsBetween(
-  from: OCTDate,
-  to: OCTDate,
+  from: OCFDate,
+  to: OCFDate,
 ): { diff: number; remainderDays: number } {
   const f = toDate(from);
   const t = toDate(to);
@@ -189,7 +189,7 @@ export function monthsBetween(
 
 // Step `n` calendar days in UTC. `setUTCDate` rolls months/years correctly and
 // is timezone-independent; a local-time stepper would drift a day across DST.
-export const addDays = (iso: OCTDate, n: number): OCTDate => {
+export const addDays = (iso: OCFDate, n: number): OCFDate => {
   const d = toDate(iso);
   d.setUTCDate(d.getUTCDate() + n);
   return toISO(d);
@@ -205,12 +205,12 @@ export const addDays = (iso: OCTDate, n: number): OCTDate => {
  * DAYS ignore it.
  */
 export const addPeriod = (
-  start: OCTDate,
+  start: OCFDate,
   units: number,
   periodType: OCFPeriodType,
   dayOfMonth: VestingDayOfMonth = DEFAULT_VESTING_DAY_OF_MONTH,
-  origin: OCTDate = start,
-): OCTDate => {
+  origin: OCFDate = start,
+): OCFDate => {
   switch (periodType) {
     case "DAYS":
       return addDays(start, units);
@@ -232,24 +232,24 @@ export const addPeriod = (
 // clamped onto a short month doesn't carry that day forward. It defaults to the
 // anchor for callers that don't chain.
 export const advanceCursor = (
-  anchor: OCTDate,
+  anchor: OCFDate,
   occurrences: number,
   period: number,
   periodType: OCFPeriodType,
   dayOfMonth: VestingDayOfMonth = DEFAULT_VESTING_DAY_OF_MONTH,
-  origin: OCTDate = anchor,
-): OCTDate =>
+  origin: OCFDate = anchor,
+): OCFDate =>
   addPeriod(anchor, occurrences * period, periodType, dayOfMonth, origin);
 
 // Comparisons on ISO YYYY-MM-DD strings (lexicographic == calendar order).
-export const lt = (a: OCTDate, b: OCTDate): boolean => a < b;
-export const gt = (a: OCTDate, b: OCTDate): boolean => a > b;
-export const eq = (a: OCTDate, b: OCTDate): boolean => a === b;
+export const lt = (a: OCFDate, b: OCFDate): boolean => a < b;
+export const gt = (a: OCFDate, b: OCFDate): boolean => a > b;
+export const eq = (a: OCFDate, b: OCFDate): boolean => a === b;
 
 // The later of two dates — the calendar max. Symmetric, so argument order is
 // immaterial. (Callers that need a firing-wins-on-tie convention over an optional
 // floor wrap this in their own asymmetric form.)
-export const laterOf = (a: OCTDate, b: OCTDate): OCTDate => (a > b ? a : b);
+export const laterOf = (a: OCFDate, b: OCFDate): OCFDate => (a > b ? a : b);
 
 // Does `subject` satisfy a single BEFORE/AFTER bound anchored at `base`? This is
 // the one per-edge rule both the evaluator (deciding a fired/literal proviso) and
@@ -263,8 +263,8 @@ export const laterOf = (a: OCTDate, b: OCTDate): OCTDate => (a > b ? a : b);
 export const satisfiesRelation = (
   relation: ConstraintTag,
   strict: boolean,
-  subject: OCTDate,
-  base: OCTDate,
+  subject: OCFDate,
+  base: OCFDate,
 ): boolean => {
   switch (relation) {
     case "BEFORE":
@@ -284,5 +284,5 @@ export const satisfiesRelation = (
 // Whole calendar days from `a` to `b` (negative when `b` precedes `a`). Both
 // dates are UTC midnights via `toDate`, so the millisecond span is an exact
 // multiple of a day and the division is clean — no DST partial-day to round off.
-export const daysBetween = (a: OCTDate, b: OCTDate): number =>
+export const daysBetween = (a: OCFDate, b: OCFDate): number =>
   Math.round((toDate(b).getTime() - toDate(a).getTime()) / 86_400_000);

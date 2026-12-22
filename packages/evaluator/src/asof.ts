@@ -1,6 +1,6 @@
 import {
   AsOfContextInput,
-  OCTDate,
+  OCFDate,
   Program,
   Installment,
   Finding,
@@ -29,7 +29,7 @@ export interface VestedResult {
  */
 function partitionAsOf(
   installments: Installment[],
-  asOf: OCTDate,
+  asOf: OCFDate,
   fallbackQuantity: number,
   findings: Finding[],
 ): VestedResult {

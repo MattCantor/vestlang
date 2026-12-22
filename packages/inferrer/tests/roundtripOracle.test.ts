@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type {
   EvaluatedSchedule,
   Installment,
-  OCTDate,
+  OCFDate,
   VestingDayOfMonth,
   OCFVestingTermsV2,
 } from "@vestlang/types";
@@ -64,7 +64,7 @@ import {
  * `vitest -u`; that diff is characterization signal, not a mislocated break here.
  */
 
-type Projection = { date: OCTDate; total: number }[];
+type Projection = { date: OCFDate; total: number }[];
 type Bucket = "clean" | "structural-failure" | "ambiguous-recovery";
 
 // A finer split of ambiguous-recovery. `dom-convention-only` means the recovered
@@ -94,7 +94,7 @@ const PARTITION_PATH = fileURLToPath(
 // ---- comparators ------------------------------------------------------------
 
 const aggregateProjection = (
-  stream: { date: OCTDate; amount: number }[],
+  stream: { date: OCFDate; amount: number }[],
 ): Projection => aggregateByDate(stream);
 
 // Locale-independent string order, so the committed golden file's entry ordering
@@ -140,12 +140,12 @@ function templatesEqualModuloDom(
 // installment is RESOLVED. Anything else is pruned (returns null), never asserted.
 function attemptTemplate(
   dsl: string,
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   total: number,
   dom: VestingDayOfMonth,
 ): {
   template: OCFVestingTermsV2;
-  stream: { date: OCTDate; amount: number }[];
+  stream: { date: OCFDate; amount: number }[];
 } | null {
   let sched: EvaluatedSchedule;
   try {
@@ -187,7 +187,7 @@ function hasRippleTail(stream: { amount: number }[]): boolean {
 interface OracleEntry {
   id: string;
   params: CaseParams;
-  grantDate: OCTDate;
+  grantDate: OCFDate;
   originalDom: VestingDayOfMonth;
   bucket: Bucket;
   subBucket: AmbiguousSubBucket | null;

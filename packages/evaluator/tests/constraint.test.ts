@@ -8,10 +8,10 @@ import {
   makeImpossibleConditionBlocker,
   makeVestingBaseDate,
 } from "./helpers.js";
-import { ImpossibleNode, OCTDate } from "@vestlang/types";
+import { ImpossibleNode, OCFDate } from "@vestlang/types";
 
-const aDate = "2024-01-31" as OCTDate;
-const bDate = "2024-02-01" as OCTDate;
+const aDate = "2024-01-31" as OCFDate;
+const bDate = "2024-02-01" as OCFDate;
 
 describe("evaluateConstraint", () => {
   it("BEFORE satisfied when A resolved earlier than B", () => {

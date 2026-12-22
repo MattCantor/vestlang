@@ -1,7 +1,7 @@
 import type {
   Blocker,
   ResolutionContext,
-  OCTDate,
+  OCFDate,
   Offsets,
   ResolvedNode,
   UnresolvedNode,
@@ -23,7 +23,7 @@ const VESTING_START_LABEL = "vestingStart";
 // Optional because the base (un-overlaid) context has no start: a VESTING_START
 // anchor evaluated without the overlay falls through to the pending arm below.
 export type CliffEvaluationContext = ResolutionContext & {
-  vestingStart?: OCTDate;
+  vestingStart?: OCFDate;
 };
 
 // The pending-vesting-start blocker this module mints (above) is a system
@@ -133,13 +133,13 @@ export function evaluateVestingBase(
 // `evaluateVestingBase`. The walk itself lives in `stepByOffsets`; here we just
 // pick which month-stepper it uses.
 function applyOffsets(
-  base: OCTDate,
+  base: OCFDate,
   offsets: Offsets,
   ctx: ResolutionContext,
   snap: boolean,
-): OCTDate {
+): OCFDate {
   const monthStep = snap
-    ? (d: OCTDate, n: number) => addMonthsRule(d, n, ctx)
+    ? (d: OCFDate, n: number) => addMonthsRule(d, n, ctx)
     : addMonthsExact;
   return stepByOffsets(base, offsets, monthStep);
 }

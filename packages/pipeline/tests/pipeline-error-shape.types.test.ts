@@ -18,7 +18,7 @@ import type { PersistedArtifact } from "@vestlang/evaluator";
 import type {
   AbsenceAssumption,
   Finding,
-  OCTDate,
+  OCFDate,
   UnresolvedBlocker,
   DeadBlocker,
 } from "@vestlang/types";
@@ -34,7 +34,7 @@ type PersistOk = {
 // leaned on an unfired event, the message-enriched absence disclosure (#325). The
 // field is optional — omitted on a plain resolve — so it sits as `?` here.
 type OffsetOk = {
-  date: OCTDate;
+  date: OCFDate;
   absenceAssumptions?: (AbsenceAssumption & { message: string })[];
 };
 

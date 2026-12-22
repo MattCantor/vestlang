@@ -1,4 +1,4 @@
-import type { AbsenceDescriptor, Blocker, OCTDate } from "@vestlang/types";
+import type { AbsenceDescriptor, Blocker, OCFDate } from "@vestlang/types";
 import { assertNever } from "@vestlang/utils";
 import { gt } from "@vestlang/primitives";
 import { foldBlocker } from "./blockerTree.js";
@@ -38,7 +38,7 @@ import { foldBlocker } from "./blockerTree.js";
 // keeps their narrower blocker type).
 export const withBoundary = (
   blockers: Blocker[],
-  date: OCTDate,
+  date: OCFDate,
   descriptor: AbsenceDescriptor,
 ): Blocker[] =>
   blockers.map((b) =>

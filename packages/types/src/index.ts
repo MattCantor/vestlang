@@ -1,10 +1,11 @@
-export type { VestingDayOfMonth } from "./oct_types.js";
+export type { VestingDayOfMonth } from "./day-of-month.js";
 export {
   VESTING_DAY_OF_MONTH_VALUES,
   DEFAULT_VESTING_DAY_OF_MONTH,
-} from "./oct_types.js";
+} from "./day-of-month.js";
 export type {
   OCFPeriodType,
+  OCFVesting,
   OCFVestingTermsV2,
   OCFVestingStatement,
   OCFVestingScheduleSegment,
@@ -14,13 +15,13 @@ export type {
   StoredTerms,
   VestingRuntime,
 } from "./canonical.js";
-export { RUNTIME_BASE_KEYS } from "./canonical.js";
+export { RUNTIME_BASE_KEYS, PERIOD_TYPE_VALUES } from "./canonical.js";
 export type {
   TwoOrMore,
   SelectorTag,
   Selector,
-  OCTDate,
-  Numeric,
+  OCFDate,
+  OCFNumeric,
 } from "./helpers.js";
 export { NUMERIC_PATTERN_SOURCE, NUMERIC_PATTERN } from "./helpers.js";
 export type {

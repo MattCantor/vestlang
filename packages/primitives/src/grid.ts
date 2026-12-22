@@ -11,7 +11,7 @@
 // `CliffInput` below. `GridCliff` stays an internal detail here — callers no longer
 // build one.
 
-import type { Fraction, OCTDate } from "@vestlang/types";
+import type { Fraction, OCFDate } from "@vestlang/types";
 import { laterOf } from "./dates.js";
 import {
   expandGrid,
@@ -35,8 +35,8 @@ import {
  */
 export type CliffInput =
   | { kind: "none" }
-  | { kind: "fixed"; baselineDate: OCTDate; percentage: Fraction }
-  | { kind: "proportional"; firing: OCTDate; floor?: OCTDate }
+  | { kind: "fixed"; baselineDate: OCFDate; percentage: Fraction }
+  | { kind: "proportional"; firing: OCFDate; floor?: OCFDate }
   | { kind: "skip" };
 
 /**

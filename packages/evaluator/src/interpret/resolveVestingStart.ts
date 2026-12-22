@@ -14,7 +14,7 @@
 import type {
   AbsenceAssumption,
   Blocker,
-  OCTDate,
+  OCFDate,
   ResolutionContextInput,
   VestingNodeExpr,
 } from "@vestlang/types";
@@ -31,7 +31,7 @@ import { blockerToString } from "./blockerToString.js";
 // than optional) means a read-site can't quietly skip the committed case, mirroring
 // why `pickedDate` routes both RESOLVED and COMMITTED through one accessor.
 export type ResolvedAnchor =
-  | { resolved: true; date: OCTDate; assumptions: AbsenceAssumption[] }
+  | { resolved: true; date: OCFDate; assumptions: AbsenceAssumption[] }
   | { resolved: false; blockers: Blocker[]; reason: string };
 
 // Blockers of a non-resolved pick — same extraction rehydrate's blockersOf does:

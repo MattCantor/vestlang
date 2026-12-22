@@ -6,7 +6,7 @@ import { MAX_INSTALLMENTS } from "@vestlang/primitives";
 import type {
   ResolutionContextInput,
   Installment,
-  OCTDate,
+  OCFDate,
   Program,
   ResolvedInstallment,
   VestingDayOfMonth,
@@ -27,7 +27,7 @@ import { aggregateByDate, evalUnder, resolvedStream } from "./helpers.js";
 function expectExactReproduction(
   result: InferResult,
   tranches: TrancheInput[],
-  grantDate: OCTDate,
+  grantDate: OCFDate,
 ): void {
   const total = tranches.reduce((a, t) => a + t.amount, 0);
   const recovered = aggregateByDate(
@@ -43,7 +43,7 @@ function expectExactReproduction(
   expect(recovered).toEqual(aggregateByDate(tranches));
 }
 
-function d(s: string): OCTDate {
+function d(s: string): OCFDate {
   return s;
 }
 
@@ -706,7 +706,7 @@ describe("inferSchedule — THEN chain recovery", () => {
     { date: "2024-05-01", amount: 100 },
   ];
 
-  function collapseStatus(inferred: InferResult, grantDate: OCTDate): string {
+  function collapseStatus(inferred: InferResult, grantDate: OCFDate): string {
     const program = normalizeProgram(parse(inferred.dsl));
     return evaluateProgram(program, {
       grantDate,

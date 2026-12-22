@@ -4,7 +4,7 @@ import { normalizeProgram } from "@vestlang/normalizer";
 import type {
   EvaluatedSchedule,
   Installment,
-  OCTDate,
+  OCFDate,
   ResolutionContextInput,
   ResolvedInstallment,
   VestingDayOfMonth,
@@ -16,7 +16,7 @@ import type {
 // containment suite both re-evaluate emitted DSL exactly this way.
 export function evalUnder(
   dsl: string,
-  grantDate: OCTDate,
+  grantDate: OCFDate,
   total: number,
   dom: VestingDayOfMonth,
 ): EvaluatedSchedule {
@@ -34,7 +34,7 @@ export function evalUnder(
 // the stream-extraction idiom the characterization test and infer.test share.
 export function resolvedStream(
   sched: EvaluatedSchedule,
-): { date: OCTDate; amount: number }[] {
+): { date: OCFDate; amount: number }[] {
   const items: Installment[] = sched.resolvesTo.installments;
   return items
     .filter((i): i is ResolvedInstallment => i.state === "RESOLVED")
@@ -47,9 +47,9 @@ export function resolvedStream(
 // is a plain code-unit compare, locale-independent so the ordering can't churn
 // across CI environments with different ICU collations.
 export function aggregateByDate(
-  stream: { date: OCTDate; amount: number }[],
-): { date: OCTDate; total: number }[] {
-  const byDate = new Map<OCTDate, number>();
+  stream: { date: OCFDate; amount: number }[],
+): { date: OCFDate; total: number }[] {
+  const byDate = new Map<OCFDate, number>();
   for (const { date, amount } of stream)
     byDate.set(date, (byDate.get(date) ?? 0) + amount);
   return [...byDate.entries()]

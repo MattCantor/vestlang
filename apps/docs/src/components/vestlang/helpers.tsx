@@ -1,9 +1,9 @@
-import { OCTDate, Program } from "@vestlang/types";
+import { OCFDate, Program } from "@vestlang/types";
 
-export function toISODate(d: Date): OCTDate {
+export function toISODate(d: Date): OCFDate {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
     .toISOString()
-    .slice(0, 10) as OCTDate;
+    .slice(0, 10) as OCFDate;
 }
 
 export const getVestingEvents = (ast: Program): string[] => {

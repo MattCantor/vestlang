@@ -14,7 +14,7 @@ import { describe, it, expect } from "vitest";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
 import { floorSharesAt } from "@vestlang/primitives";
-import type { Fraction, OCTDate } from "@vestlang/types";
+import type { Fraction, OCFDate } from "@vestlang/types";
 import type { EvaluatedSchedule, Installment } from "@vestlang/types";
 import {
   CONTINGENT_START_SENTINEL,
@@ -288,11 +288,11 @@ const sumAmounts = (xs: readonly { amount: number }[]): number =>
 // Firing patterns for a shape's event list. Two dates straddle the corpus's
 // window deadline (2025-01-01), so the same windowed shape lands live, void,
 // and pending across patterns.
-const firingPatterns = (events: string[]): Record<string, OCTDate>[] => {
-  const fire = (date: OCTDate) =>
+const firingPatterns = (events: string[]): Record<string, OCFDate>[] => {
+  const fire = (date: OCFDate) =>
     Object.fromEntries(events.map((e) => [e, date]));
   if (events.length === 0) return [{}];
-  const patterns: Record<string, OCTDate>[] = [{}, fire(EARLY), fire(LATE)];
+  const patterns: Record<string, OCFDate>[] = [{}, fire(EARLY), fire(LATE)];
   if (events.length > 1) patterns.push({ [events[0]]: EARLY });
   return patterns;
 };
@@ -336,7 +336,7 @@ function recordCoverage(s: EvaluatedSchedule): void {
 const cellLabel = (
   shape: Shape,
   grant: number,
-  events: Record<string, OCTDate>,
+  events: Record<string, OCFDate>,
   extra = "",
 ) =>
   `\n  dsl:    ${shape.dsl}\n  grant:  ${grant}\n  events: ${JSON.stringify(events)}${extra}`;
@@ -388,7 +388,7 @@ function assertNoSentinelDate(
 function checkCell(
   shape: Shape,
   grant: number,
-  events: Record<string, OCTDate>,
+  events: Record<string, OCFDate>,
 ): void {
   const program = normalizeProgram(parse(shape.dsl));
   const T = fractionTotal(shape, grant);

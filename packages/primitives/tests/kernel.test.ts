@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { Fraction, OCTDate } from "@vestlang/types";
+import type { Fraction, OCFDate } from "@vestlang/types";
 import type { BigRational } from "@vestlang/utils";
 import {
   allocateEvents,
@@ -32,7 +32,7 @@ const grid = (
   occurrences: number,
   cliff: GridCliff,
   period = 1,
-  anchor: OCTDate = "2025-01-01",
+  anchor: OCFDate = "2025-01-01",
 ): RawEvent[] =>
   expandGrid({
     anchor,
@@ -512,7 +512,7 @@ describe("allocateWithProvenance", () => {
     label: string;
     events: RawEvent[];
     total: number;
-    grant?: OCTDate;
+    grant?: OCFDate;
   }[] = [
     { label: "plain 4-grid", events: grid(4, { kind: "none" }), total: 1000 },
     {

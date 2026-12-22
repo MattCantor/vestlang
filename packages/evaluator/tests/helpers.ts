@@ -6,7 +6,7 @@ import {
   Duration,
   ResolutionContext,
   ImpossibleBlocker,
-  OCTDate,
+  OCFDate,
   Offsets,
   OffsetTag,
   PeriodTag,
@@ -49,7 +49,7 @@ export const baseCtx = (
   ...overrides,
 });
 
-export const makeVestingBaseDate = (value: OCTDate): VestingBaseDate => ({
+export const makeVestingBaseDate = (value: OCFDate): VestingBaseDate => ({
   type: "DATE",
   value,
 });
@@ -118,8 +118,8 @@ const makeAtomCondition = (constraint: Constraint): AtomCondition => ({
 
 export const makeConstrainedNodeWithAtomCondition = (
   constraintTag: ConstraintTag,
-  baseDate: OCTDate,
-  constraintBaseDate: OCTDate,
+  baseDate: OCFDate,
+  constraintBaseDate: OCFDate,
   strict: boolean = false,
   offsets: Offsets = [],
 ): VestingNode & { condition: AtomCondition } => {
@@ -160,7 +160,7 @@ export const makeGatedNode = <B extends VestingBase>(
   ),
 });
 
-export const makeResolvedNode = (date: OCTDate): ResolvedNode => ({
+export const makeResolvedNode = (date: OCFDate): ResolvedNode => ({
   type: "RESOLVED",
   date,
 });

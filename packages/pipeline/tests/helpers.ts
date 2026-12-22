@@ -4,7 +4,7 @@
 // another package's test tree.
 import type {
   Offsets,
-  OCTDate,
+  OCFDate,
   Schedule,
   VestingBase,
   VestingBaseDate,
@@ -14,7 +14,7 @@ import type {
   VestingPeriod,
 } from "@vestlang/types";
 
-export const makeVestingBaseDate = (value: OCTDate): VestingBaseDate => ({
+export const makeVestingBaseDate = (value: OCFDate): VestingBaseDate => ({
   type: "DATE",
   value,
 });
