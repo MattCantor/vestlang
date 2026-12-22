@@ -222,6 +222,13 @@ export const TEMPLATE = z
     // the array element validation; the empty-array case is the check's.)
     id: z.string({ error: "must be a non-empty string" }),
     statements: z.array(VESTING_STATEMENT),
+    // Free-text notes OCF allows on its objects. Accepted so a commented template
+    // validates; nothing downstream reads them.
+    comments: z.optional(
+      z.array(z.string({ error: "must be a string" }), {
+        error: "must be an array of strings",
+      }),
+    ),
   })
   // The collection invariants below run only when every field — including each
   // statement — parses: Zod skips an object's refinement once a field has failed.
@@ -318,11 +325,33 @@ interface ZodLikeIssue {
   path: ReadonlyArray<PropertyKey>;
   // Present only on an `invalid_union` issue: one sub-issue list per arm.
   errors?: ReadonlyArray<ReadonlyArray<ZodLikeIssue>>;
+  // Present only on an `unrecognized_keys` issue: the offending keys. Its `path`
+  // stops at the object holding them.
+  keys?: ReadonlyArray<string>;
 }
+
+// Turn one non-union issue into errors, with `prefix` in front of its path. Zod
+// reports all of an object's unrecognized keys in one issue, so that case fans out
+// to an error per key. The wording is ours because Mini has no locale loaded and
+// would otherwise say only "Invalid input".
+const toValidationErrors = (
+  issue: ZodLikeIssue,
+  prefix: ReadonlyArray<PropertyKey> = [],
+): ValidationError[] => {
+  const path = [...prefix, ...issue.path];
+  if (issue.code === "unrecognized_keys" && issue.keys) {
+    return issue.keys.map((key) => ({
+      path: formatPath([...path, key]),
+      message: "is not a recognized field",
+    }));
+  }
+  return [{ path: formatPath(path), message: issue.message }];
+};
 
 /**
  * Map a Zod `safeParse` failure's issues into core's `ValidationError[]`,
- * preserving the exact paths and messages the hand-rolled validator produced.
+ * preserving the exact paths and messages the hand-rolled validator produced. The
+ * exception is an unrecognized key, which gets an error of its own at its own path.
  *
  * The hard case is the two-arm statement union. When a deep field in the
  * *scheduled* arm is bad, Zod can't pick an arm — the milestone arm fails on the
@@ -341,7 +370,7 @@ interface ZodLikeIssue {
  *
  * Non-union issues (the top-level `id`/`statements`, the collection checks, and
  * any milestone-arm field Zod matched cleanly) already carry their full path, so
- * they map by formatting it.
+ * they go straight through `toValidationErrors`.
  */
 export const zodIssuesToValidationErrors = (
   issues: ReadonlyArray<ZodLikeIssue>,
@@ -357,7 +386,7 @@ export const zodIssuesToValidationErrors = (
       typeof issue.path[1] === "number";
 
     if (!isStatementUnion) {
-      errors.push({ path: formatPath(issue.path), message: issue.message });
+      errors.push(...toValidationErrors(issue));
       continue;
     }
 
@@ -396,13 +425,7 @@ export const zodIssuesToValidationErrors = (
     const armIssues = issue.errors?.[armIndex];
     if (armIssues) {
       for (const sub of armIssues) {
-        // A sub-issue can sit on the statement itself (e.g. an unrecognized key
-        // reports an empty path) — keep the bare statement path then, no dot.
-        const subPath = formatPath(sub.path);
-        errors.push({
-          path: subPath ? `${statementPath}.${subPath}` : statementPath,
-          message: sub.message,
-        });
+        errors.push(...toValidationErrors(sub, issue.path));
       }
     } else {
       // Defensive: a union issue with no recorded sub-issues. Keep the corner
