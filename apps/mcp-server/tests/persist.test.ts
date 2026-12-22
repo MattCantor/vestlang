@@ -28,7 +28,7 @@ async function connectClient(): Promise<Client> {
 }
 
 type PersistedArtifact = {
-  template: { id: string; statements: unknown[] };
+  template: { id: string; statements: unknown[]; comments?: string[] };
   runtime: {
     startDate?: string;
     grantDate?: string;
@@ -244,6 +244,30 @@ describe("mcp-server / persistence tool pair", () => {
     expect(out.projection.length).toBe(48);
     const total = out.projection.reduce((s, i) => s + i.amount, 0);
     expect(total).toBe(1200);
+  });
+
+  it("rehydrates a template carrying comments the same as one without", async () => {
+    const client = await connectClient();
+    const { artifact } = await persistOk(client, {
+      dsl: COMBINATOR_DSL,
+      grant_date: "2025-01-01",
+      grant_quantity: 1000,
+    });
+    const reload = (template: PersistedArtifact["template"]) =>
+      rehydrate(client, {
+        artifact: { ...artifact, template },
+        grant_quantity: 1000,
+        events: { ipo: "2026-06-01" },
+      });
+
+    const plain = await reload(artifact.template);
+    const commented = await reload({
+      ...artifact.template,
+      comments: ["from Carta"],
+    });
+
+    expect(plain.projection).toHaveLength(48);
+    expect(commented).toEqual(plain);
   });
 
   // Issue #390 AC8 — a pure milestone (`VEST CLIFF EVENT ipo`) persists as a

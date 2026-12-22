@@ -61,6 +61,38 @@ describe("validateVestingScheduleTemplate", () => {
     expect(result.errors).toEqual([]);
   });
 
+  it.each([[["from Carta"]], [[]]])(
+    "accepts a template with comments %j",
+    (comments) => {
+      const result = validateVestingScheduleTemplate({
+        ...validTemplate,
+        comments,
+      });
+      expect(result.structurallyValid).toBe(true);
+      expect(result.errors).toEqual([]);
+    },
+  );
+
+  // Untrusted input: the static type forbids both of these.
+  it.each([
+    ["a non-array", "from Carta", "comments", "must be an array of strings"],
+    ["a non-string element", ["ok", 7], "comments[1]", "must be a string"],
+  ])("rejects comments that are %s", (_what, comments, path, message) => {
+    const result = validateVestingScheduleTemplate({
+      ...validTemplate,
+      comments: comments as string[],
+    });
+    expect(result.structurallyValid).toBe(false);
+    expect(result.errors).toEqual([{ path, message }]);
+  });
+
+  it("names an unrecognized field in the error", () => {
+    const withTypo = { ...validTemplate, coments: ["from Carta"] };
+    expect(validateVestingScheduleTemplate(withTypo).errors).toEqual([
+      { path: "coments", message: "is not a recognized field" },
+    ]);
+  });
+
   it("rejects an empty id", () => {
     const result = validateVestingScheduleTemplate({
       ...validTemplate,

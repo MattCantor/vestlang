@@ -279,17 +279,6 @@ describe("shared schema — wire-input corners", () => {
     expect(valid).toBe(true);
   });
 
-  // A stray key reports against the statement itself (empty sub-path) — the path
-  // must stay `statements[0]`, never a malformed `statements[0].`.
-  it("reports an unrecognized key without a trailing dot", () => {
-    const { valid, errors } = validate(
-      tmpl([scheduledStatement({ foo: "nope" })]),
-    );
-    expect(valid).toBe(false);
-    expect(pathsOf(errors)).toContain("statements[0]");
-    expect(errors.every((e) => !e.path.endsWith("."))).toBe(true);
-  });
-
   // A non-object array element is named for what it is, not blamed on a missing
   // schedule/event the way the bare neither-corner check would.
   it("names a non-object statement element", () => {
@@ -298,5 +287,75 @@ describe("shared schema — wire-input corners", () => {
       path: "statements[0]",
       message: "must be an object",
     });
+  });
+});
+
+describe("unrecognized keys are named in the error path", () => {
+  const unrecognized = (path: string) => ({
+    path,
+    message: "is not a recognized field",
+  });
+  const milestone = (over: Record<string, unknown> = {}) => ({
+    order: 1,
+    percentage: "1",
+    event_condition: { event_id: "ipo" },
+    ...over,
+  });
+  const grid = { occurrences: 4, period: 1, period_type: "MONTHS" };
+  const cliff = { length: 2, period_type: "MONTHS", percentage: "0.5" };
+
+  it("gives one error per unknown key at the root", () => {
+    const { errors } = validate({
+      ...tmpl([scheduledStatement()]),
+      coments: ["typo"],
+      note: "x",
+    });
+    expect(errors).toEqual([unrecognized("coments"), unrecognized("note")]);
+  });
+
+  it.each([
+    [
+      "a scheduled statement",
+      scheduledStatement({ note: "x" }),
+      "statements[0].note",
+    ],
+    ["a milestone statement", milestone({ note: "x" }), "statements[0].note"],
+    [
+      "a schedule",
+      scheduledStatement({ schedule: { ...grid, note: "x" } }),
+      "statements[0].schedule.note",
+    ],
+    [
+      "a cliff",
+      scheduledStatement({
+        schedule: { ...grid, cliff: { ...cliff, note: "x" } },
+      }),
+      "statements[0].schedule.cliff.note",
+    ],
+    [
+      "a milestone's event_condition",
+      milestone({ event_condition: { event_id: "ipo", note: "x" } }),
+      "statements[0].event_condition.note",
+    ],
+    [
+      "a scheduled statement's event_condition",
+      scheduledStatement({ event_condition: { event_id: "ipo", note: "x" } }),
+      "statements[0].event_condition.note",
+    ],
+  ])("names an unknown key on %s", (_where, statement, path) => {
+    expect(validate(tmpl([statement])).errors).toEqual([unrecognized(path)]);
+  });
+
+  it("gives one error per unknown key inside a statement, at the right index", () => {
+    const { errors } = validate(
+      tmpl([
+        scheduledStatement(),
+        scheduledStatement({ order: 2, note: "x", comments: ["y"] }),
+      ]),
+    );
+    expect(errors).toEqual([
+      unrecognized("statements[1].note"),
+      unrecognized("statements[1].comments"),
+    ]);
   });
 });

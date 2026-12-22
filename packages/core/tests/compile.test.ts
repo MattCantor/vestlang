@@ -45,6 +45,13 @@ describe("compile — standard 4yr/1mo with 25% cliff", () => {
     });
   });
 
+  it("ignores comments on the template", () => {
+    const commented = { ...template, comments: ["from Carta"] };
+    expect(compile(commented, 100_000, startJan2025)).toEqual(
+      compile(template, 100_000, startJan2025),
+    );
+  });
+
   it("last event lands at start + 48 months", () => {
     const events = compile(template, 100_000, startJan2025);
     expect(events[events.length - 1].date).toBe("2029-01-01");
