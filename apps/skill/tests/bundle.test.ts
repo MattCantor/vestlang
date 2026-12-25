@@ -174,11 +174,17 @@ describe("a tool that fails unexpectedly", () => {
 });
 
 describe("output that can't be written", () => {
-  function start(args: string[], stdout: "pipe" | number) {
+  // A process still going at the timeout is killed, and its exit code is null.
+  function start(
+    args: string[],
+    stdout: "pipe" | number,
+    stderrTo: "pipe" | number = "pipe",
+  ) {
     const child = spawn(process.execPath, ["vestlang.mjs", ...args], {
       cwd: sandbox.dir,
-      stdio: ["ignore", stdout, "pipe"],
-      timeout: 20_000,
+      stdio: ["ignore", stdout, stderrTo],
+      timeout: 10_000,
+      killSignal: "SIGKILL",
     });
     let stderr = "";
     child.stderr?.on("data", (chunk) => (stderr += chunk));
@@ -200,6 +206,30 @@ describe("output that can't be written", () => {
     child.stdout?.once("data", () => child.stdout?.destroy());
     expect(await finished).toEqual({ exitCode: 0, stderr: "" });
   });
+
+  it("keeps its exit code when nobody reads the whole report", async () => {
+    await writeFile(
+      join(sandbox.dir, "invalid.json"),
+      JSON.stringify({ tranches: Array(150_000).fill(1) }),
+    );
+    const { child, finished } = start(
+      ["vestlang_infer_schedule", "invalid.json"],
+      "pipe",
+    );
+    child.stderr?.once("data", () => child.stderr?.destroy());
+    expect((await finished).exitCode).toBe(2);
+  });
+
+  it.skipIf(!existsSync("/dev/full"))(
+    "ends the process when neither stream can be written",
+    async () => {
+      const full = openSync("/dev/full", "w");
+      const refused = start(["--nope"], full, full);
+      const answered = start(["--list"], full, full);
+      expect((await refused.finished).exitCode).toBe(2);
+      expect((await answered.finished).exitCode).toBe(1);
+    },
+  );
 
   it.skipIf(!existsSync("/dev/full"))(
     "is reported on one line when the disk is full",
