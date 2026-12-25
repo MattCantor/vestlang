@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { evaluateProgram } from "@vestlang/evaluator";
+import { normalizeProgram, parse } from "@vestlang/vestlang";
 import {
   INDETERMINATE_SENTINEL,
   VESTLANG_AUTHORING_PROMPT,
@@ -73,5 +75,47 @@ describe("the prompt and the guide", () => {
     expect(section(VESTLANG_GRAMMAR_GUIDE)).toBe(
       section(VESTLANG_AUTHORING_PROMPT),
     );
+  });
+});
+
+// The guide tells the reader which day each of these spellings vests on. The
+// example check elsewhere only proves they parse and lint, so the days are
+// pinned here.
+describe("a dated vest with a condition, against an event with a deadline", () => {
+  const DATED = "VEST FROM DATE 2027-10-01 CLIFF EVENT tsrGoal";
+  const DATED_WITH_LIMIT = `${DATED} BEFORE DATE 2027-10-01`;
+  const EVENT_LED = "VEST FROM EVENT tsrGoal BEFORE DATE 2027-10-01";
+
+  const outcome = (dsl: string, tsrGoal?: string) => {
+    const { installments } = evaluateProgram(normalizeProgram(parse(dsl)), {
+      grantDate: "2025-01-01",
+      grantQuantity: 300,
+      events: { tsrGoal },
+    }).resolvesTo;
+    return installments.map((i) => (i.state === "RESOLVED" ? i.date : i.state));
+  };
+
+  it.each([DATED, DATED_WITH_LIMIT, EVENT_LED])(
+    "is in the guide: %s",
+    (dsl) => {
+      expect(VESTLANG_GRAMMAR_GUIDE).toContain(`\`\`\`vest\n${dsl}\n\`\`\``);
+    },
+  );
+
+  it.each([
+    [DATED, undefined, "UNRESOLVED"],
+    [DATED, "2027-03-15", "2027-10-01"],
+    [DATED, "2027-10-01", "2027-10-01"],
+    [DATED, "2028-02-10", "2028-02-10"],
+    [DATED_WITH_LIMIT, undefined, "UNRESOLVED"],
+    [DATED_WITH_LIMIT, "2027-03-15", "2027-10-01"],
+    [DATED_WITH_LIMIT, "2027-10-01", "2027-10-01"],
+    [DATED_WITH_LIMIT, "2028-02-10", "IMPOSSIBLE"],
+    [EVENT_LED, undefined, "UNRESOLVED"],
+    [EVENT_LED, "2027-03-15", "2027-03-15"],
+    [EVENT_LED, "2027-10-01", "2027-10-01"],
+    [EVENT_LED, "2028-02-10", "IMPOSSIBLE"],
+  ])("%s, goal met %s: %s", (dsl, tsrGoal, expected) => {
+    expect(outcome(dsl, tsrGoal)).toEqual([expected]);
   });
 });

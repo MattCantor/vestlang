@@ -155,6 +155,28 @@ VEST FROM EVENT board AFTER DATE 2025-01-01 AND BEFORE DATE 2025-12-31 OVER 48 m
 
 Read the description carefully here: a deadline on *when the trigger counts* is a condition on the anchor, while a deadline that starts vesting on its own is a second anchor under EARLIER OF.
 
+## A date with a condition, or an event with a deadline
+
+When the description states the vest date (or the time-based schedule) and adds a condition that must also be met, anchor FROM on the date and put the condition in CLIFF. Anchor FROM EVENT only when the event itself sets when vesting starts.
+
+"Vests on October 1, 2027, subject to achievement of the TSR goal."
+
+\`\`\`vest
+VEST FROM DATE 2027-10-01 CLIFF EVENT tsrGoal
+\`\`\`
+
+"Vests when the TSR goal is achieved, provided that happens by October 1, 2027."
+
+\`\`\`vest
+VEST FROM EVENT tsrGoal BEFORE DATE 2027-10-01
+\`\`\`
+
+The first never vests before October 1, 2027; if the goal is met later than that, it vests on the day the goal is met. The second vests on the day the goal is met, however early, and a goal met after the deadline vests nothing. So BEFORE and AFTER are for a real limit on when the event counts, never a way to carry the vest date. If the description has both a vest date and such a limit, gate the cliff:
+
+\`\`\`vest
+VEST FROM DATE 2027-10-01 CLIFF EVENT tsrGoal BEFORE DATE 2027-10-01
+\`\`\`
+
 ## Composing statements
 
 THEN runs segments in sequence. The tail takes no FROM — it starts at the previous segment's final installment date and continues from there.
