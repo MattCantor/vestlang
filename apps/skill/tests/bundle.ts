@@ -54,6 +54,7 @@ export async function createSandbox(): Promise<Sandbox> {
             // every dependency back within reach of the bundle.
             env: { ...process.env, NODE_PATH: "", ...env },
             timeout: 20_000,
+            maxBuffer: Infinity,
           },
           (_error, stdout, stderr) =>
             resolve({ exitCode: child.exitCode, stdout, stderr }),

@@ -1,10 +1,22 @@
 import { createReadStream } from "node:fs";
 import { text } from "node:stream/consumers";
-import { run } from "./runner.js";
+import { crash, run } from "./runner.js";
 
 // Filled in by the build (see tsdown.config.ts).
 declare const __VESTLANG_VERSION__: string;
 declare const __VESTLANG_COMMIT__: string;
+
+// The last resort for anything run() can't catch, such as a failed write.
+process.on("uncaughtException", (err) => {
+  const { exitCode, stderr } = crash("unexpected failure", err);
+  process.stderr.write(stderr);
+  process.exitCode = exitCode;
+});
+
+// A reader that stops early, like `head`, isn't a failure.
+process.stdout.on("error", (err: NodeJS.ErrnoException) => {
+  if (err.code !== "EPIPE") throw err;
+});
 
 const { exitCode, stdout, stderr } = await run(process.argv.slice(2), {
   readStdin: () => text(process.stdin),

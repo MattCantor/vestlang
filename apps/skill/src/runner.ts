@@ -86,7 +86,7 @@ const refuse = (
   stderr: toJson({ error, ...details }),
 });
 
-const crash = (context: string, err: unknown): RunResult => ({
+export const crash = (context: string, err: unknown): RunResult => ({
   exitCode: 1,
   stdout: "",
   stderr: `${context}: ${messageOf(err)}`.replace(/\s+/g, " ").trim() + "\n",
@@ -118,12 +118,9 @@ function runTool(tool: ToolDefinition, source: string): RunResult {
     if (result.success) {
       parsed.push(result.data);
     } else {
-      issues.push(
-        ...result.error.issues.map((issue) => ({
-          ...position(index),
-          ...issue,
-        })),
-      );
+      for (const issue of result.error.issues) {
+        issues.push({ ...position(index), ...issue });
+      }
     }
   }
   if (issues.length > 0) {
@@ -149,7 +146,19 @@ function runTool(tool: ToolDefinition, source: string): RunResult {
   return answer(isBatch ? payloads : payloads[0]);
 }
 
+/** Never rejects: whatever goes wrong comes back as a result. */
 export async function run(
+  argv: readonly string[],
+  deps: RunnerDeps,
+): Promise<RunResult> {
+  try {
+    return await execute(argv, deps);
+  } catch (err) {
+    return crash("unexpected failure", err);
+  }
+}
+
+async function execute(
   argv: readonly string[],
   { readStdin, readFile, build, tools = TOOLS }: RunnerDeps,
 ): Promise<RunResult> {

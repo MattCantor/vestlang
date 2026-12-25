@@ -37,6 +37,28 @@ describe("run", () => {
     });
   });
 
+  it("reports a schema that throws the same way", async () => {
+    const inputSchema = z.object({}).transform(() => {
+      throw new Error("bad\nschema");
+    });
+    const result = await run(["fake"], {
+      readStdin: async () => "{}",
+      readFile: async () => "{}",
+      build,
+      tools: [
+        {
+          ...tool(() => ({ ok: true })),
+          inputSchema: inputSchema as unknown as ToolDefinition["inputSchema"],
+        },
+      ],
+    });
+    expect(result).toEqual({
+      exitCode: 1,
+      stdout: "",
+      stderr: "unexpected failure: bad schema\n",
+    });
+  });
+
   it("runs nothing when any element of an array is invalid", async () => {
     const handler = vi.fn(() => ({ ok: true }));
     const result = await run(["fake"], {

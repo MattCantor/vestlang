@@ -1,4 +1,6 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
+import { existsSync, openSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ToolError, TOOLS } from "@vestlang/tools";
@@ -143,6 +145,13 @@ describe("a refused call", () => {
     );
   });
 
+  it("reports every problem in a very large input", async () => {
+    const tranches = Array<number>(150_000).fill(1);
+    const { issues } = await refusal(["vestlang_infer_schedule"], { tranches });
+    // Plus one for the length of the array, which is over the tool's limit.
+    expect(issues).toHaveLength(tranches.length + 1);
+  });
+
   it("passes on the message of a tool that can't use its input", async () => {
     const report = await refusal(["vestlang_stringify"], NOT_AN_AST);
     expect(report).toEqual({
@@ -162,6 +171,45 @@ describe("a tool that fails unexpectedly", () => {
     expect(stderr).toMatch(/^[^\n]*out of representable range[^\n]*\n$/);
     expect(stderr).not.toMatch(/\bat .*:\d+/);
   });
+});
+
+describe("output that can't be written", () => {
+  function start(args: string[], stdout: "pipe" | number) {
+    const child = spawn(process.execPath, ["vestlang.mjs", ...args], {
+      cwd: sandbox.dir,
+      stdio: ["ignore", stdout, "pipe"],
+      timeout: 20_000,
+    });
+    let stderr = "";
+    child.stderr?.on("data", (chunk) => (stderr += chunk));
+    const finished = once(child, "close").then(([exitCode]) => ({
+      exitCode,
+      stderr,
+    }));
+    return { child, finished };
+  }
+
+  it("is no failure when the reader has seen enough", async () => {
+    // Prints several megabytes, far more than a pipe holds, so the bundle is
+    // still writing when the reader leaves.
+    const depth = 500;
+    const dsl = `VEST FROM ${"EARLIER OF (DATE 2025-01-01, ".repeat(depth)}DATE 2025-01-02${")".repeat(depth)}`;
+    await writeFile(join(sandbox.dir, "deep.json"), JSON.stringify({ dsl }));
+
+    const { child, finished } = start(["vestlang_parse", "deep.json"], "pipe");
+    child.stdout?.once("data", () => child.stdout?.destroy());
+    expect(await finished).toEqual({ exitCode: 0, stderr: "" });
+  });
+
+  it.skipIf(!existsSync("/dev/full"))(
+    "is reported on one line when the disk is full",
+    async () => {
+      const { finished } = start(["--list"], openSync("/dev/full", "w"));
+      const { exitCode, stderr } = await finished;
+      expect(exitCode).toBe(1);
+      expect(stderr).toMatch(/^[^\n]*ENOSPC[^\n]*\n$/);
+    },
+  );
 });
 
 describe("an array of inputs", () => {
