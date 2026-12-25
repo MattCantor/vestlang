@@ -143,14 +143,14 @@ export default tseslint.config(
     },
   },
 
-  // Zod 4 idiom guard for the mcp-server source: `.strict()` and `.safe()` are
+  // Zod 4 idiom guard for the tool schemas: `.strict()` and `.safe()` are
   // soft (un-deprecated) hints in zod 4.3.5, so nothing else fails if the old
   // forms survive a migration. Ban the member-call callees here so a regression
   // trips `pnpm lint`. The `.safe` selector matches `obj.safe()` but not
   // `obj.safeParse()` (different property name), so tests calling `.safeParse`
   // are unaffected — and this is scoped to src only regardless.
   {
-    files: ["apps/mcp-server/src/**"],
+    files: ["packages/tools/src/**"],
     rules: {
       "no-restricted-syntax": [
         "error",

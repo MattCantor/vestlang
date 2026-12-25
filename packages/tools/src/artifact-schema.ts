@@ -3,13 +3,13 @@
 // storage) into a canonical `PersistedArtifact`, which the pipeline's orchestration
 // then consumes. The shapes mirror the canonical interchange (`@vestlang/types`)
 // and the evaluator's sidecar family. Only the schema lives here; the persist /
-// rehydrate orchestration moved to `@vestlang/pipeline`.
+// rehydrate orchestration is in `@vestlang/pipeline`.
 //
-// The canonical *template* (and its scalars) is no longer declared here — it's
+// The canonical *template* (and its scalars) isn't declared here — it's
 // imported from the one shared schema in `@vestlang/primitives`, so this surface
 // can't drift from the compiler's. The wrapper, the runtime, the sidecar, and the
-// ISO-date scalar stay local: the runtime is a *firing-free* shape this server
-// owns, and the wrapper carries the `satisfies`/`.describe` the MCP server needs.
+// ISO-date scalar stay local: the runtime is a *firing-free* shape this package
+// owns, and the wrapper carries the `satisfies`/`.describe` the tool table needs.
 
 import { z } from "zod";
 import {
@@ -17,17 +17,13 @@ import {
   type PersistedArtifact,
 } from "@vestlang/evaluator";
 import { TEMPLATE } from "@vestlang/primitives";
-import { VESTING_DAY_OF_MONTH_VALUES, type RuntimeBase } from "@vestlang/types";
+import type { RuntimeBase } from "@vestlang/types";
 import { ISO_DATE } from "./iso-date.js";
+import { VESTING_DAY_OF_MONTH } from "./schemas.js";
 
 /* ------------------------
  * Zod schemas for the artifact (the rehydrate tool's input)
  * ------------------------ */
-
-// The OCF VestingDayOfMonthPolicy enum (the four v2 day-of-month policies), as it
-// rides in a stored runtime — derived from the canonical value array so a dropped
-// value fails typecheck here too.
-const VESTING_DAY_OF_MONTH = z.enum(VESTING_DAY_OF_MONTH_VALUES);
 
 // The stored runtime is `StoredTerms` — firing-free by construction (eventFirings
 // is unrepresentable on the type). The schema mirrors that: there is no
@@ -40,7 +36,7 @@ const VESTING_DAY_OF_MONTH = z.enum(VESTING_DAY_OF_MONTH_VALUES);
 // canonical field set: a field added to `RuntimeBase` (the source of truth for
 // these names) forces a matching validator here, or typecheck fails. So a new
 // runtime field can't be silently rejected on the wire — it's the same
-// derive-from-the-canonical-set discipline the day-of-month enum above follows.
+// derive-from-the-canonical-set discipline the day-of-month enum follows.
 const RUNTIME = z.strictObject({
   startDate: ISO_DATE.optional(),
   grantDate: ISO_DATE.optional(),

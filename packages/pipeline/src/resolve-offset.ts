@@ -2,8 +2,8 @@
 // `DATE 2025-01-01 - 2 days`) to a concrete date. Like the other run* entries it
 // owns the whole chain — parse → buildContext → resolve → shape — so the app never
 // hand-assembles a context. The pure date math the date-math tools call directly
-// (addPeriod / dateDiff / resolveVestingDay) stays in the MCP app; only this
-// evaluate-backed resolution moved here.
+// (addPeriod / dateDiff / resolveVestingDay) lives in `@vestlang/tools`; only this
+// evaluate-backed resolution is here.
 
 import { resolveVestingStart } from "@vestlang/evaluator";
 import type {

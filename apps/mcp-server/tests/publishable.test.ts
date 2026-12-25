@@ -60,13 +60,10 @@ describe("the published manifest", () => {
     // build the dist that tsdown reads.
     const dev = manifest.devDependencies ?? {};
     for (const name of [
-      "@vestlang/core",
       "@vestlang/evaluator",
-      "@vestlang/inferrer",
-      "@vestlang/linter",
       "@vestlang/pipeline",
       "@vestlang/primitives",
-      "@vestlang/render",
+      "@vestlang/tools",
       "@vestlang/types",
       "@vestlang/utils",
     ]) {

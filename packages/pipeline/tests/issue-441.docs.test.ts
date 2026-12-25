@@ -17,7 +17,7 @@ const RULE =
 
 describe("#441 — scheduled is documented on the MCP surfaces", () => {
   it("the vestlang_evaluate description names scheduled and its present-iff rule", () => {
-    const src = read("../../../apps/mcp-server/src/server.ts");
+    const src = read("../../tools/src/table.ts");
     expect(src).toContain("scheduled");
     expect(src).toContain(RULE);
   });

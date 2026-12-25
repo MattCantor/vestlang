@@ -130,11 +130,13 @@ time into whichever published package needs them and never published on their ow
 | `@vestlang/inferrer` | — | The inverse: observed tranches → best-fit DSL (analytic hypothesize-and-verify) |
 | `@vestlang/recover` | — | Template recovery: composes evaluator + inferrer to rescue an `events-only` program into a template when its projection has one |
 | `@vestlang/pipeline` | — | The shared consumer layer both apps route through — parse → context → evaluate → view, behind one structured error model |
+| `@vestlang/tools` | — | The vestlang tools, defined once — name, description, input schema, and handler for each, with no MCP types. The MCP server registers from this table |
 | `@vestlang/linter` · `@vestlang/stringify` · `@vestlang/types` | — | Diagnostics · DSL rendering · shared types |
 
 The MCP server lives in `apps/mcp-server`; `apps/cli` and `apps/docs` stay private. Both
 the CLI and the MCP server orchestrate the engine through `@vestlang/pipeline` rather than
-wiring the parse → evaluate → present steps themselves, so the two can't drift.
+wiring the parse → evaluate → present steps themselves, so the two can't drift. The CLI
+calls it directly; the MCP server gets there through `@vestlang/tools`.
 
 > The umbrella is published as `@vestlang/vestlang` today; the unscoped `vestlang` name is
 > the intended target (pending a registry clearance).

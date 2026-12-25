@@ -11,8 +11,8 @@
 // events to now fire in the system of record (Carta) and WHAT projection they'll
 // produce once fired.
 //
-// The zod schemas that validate wire input into a `PersistedArtifact` stay in the
-// MCP app; only the orchestration moved here. Both orchestrators return the
+// The zod schemas that validate wire input into a `PersistedArtifact` live in
+// `@vestlang/tools`; only the orchestration is here. Both orchestrators return the
 // package's shared `Result<T>`, so a refusal carries a structured `PipelineError`
 // (a `ruleId` plus message) the same way the evaluate-family does.
 

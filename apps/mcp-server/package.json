@@ -51,13 +51,10 @@
     "zod": "^4.0"
   },
   "devDependencies": {
-    "@vestlang/core": "workspace:*",
     "@vestlang/evaluator": "workspace:*",
-    "@vestlang/inferrer": "workspace:*",
-    "@vestlang/linter": "workspace:*",
     "@vestlang/pipeline": "workspace:*",
     "@vestlang/primitives": "workspace:*",
-    "@vestlang/render": "workspace:*",
+    "@vestlang/tools": "workspace:*",
     "@vestlang/types": "workspace:*",
     "@vestlang/utils": "workspace:*",
     "@vestlang/vestlang": "workspace:*",
