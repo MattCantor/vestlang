@@ -379,6 +379,15 @@ pnpm test       # turbo test
 This is a pnpm + turbo monorepo. `@vestlang/core` builds with `tsup` (dual CJS/ESM);
 the rest build with `tsc`. Releases run through Changesets.
 
+To check the `vest` code blocks in a single markdown file, run this after `pnpm build`:
+
+```bash
+node scripts/lint-vest-blocks.mts <markdown-file>
+```
+
+It prints each syntax error as `<file>:<line>:<column>: <severity>: <ruleId>: <message>`, a
+format an editor linter can parse.
+
 The run that publishes a new `@vestlang/mcp-server` version to npm also creates the skill's
 GitHub release. Create that release by hand in two cases: the skill job fails and re-running
 it doesn't help, or the publishing job fails after npm has accepted the version (a rerun finds
