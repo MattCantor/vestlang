@@ -10,6 +10,7 @@
   "ignore": [
     "@vestlang/cli",
     "@vestlang/docs",
-    "@vestlang/prettier-plugin-vestlang"
+    "@vestlang/prettier-plugin-vestlang",
+    "@vestlang/skill"
   ]
 }
