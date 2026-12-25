@@ -1,5 +1,15 @@
 # @vestlang/evaluator
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [6113415]
+- Updated dependencies [b289447]
+- Updated dependencies [30f8ed9]
+- Updated dependencies [0960122]
+  - @vestlang/core@0.2.0
+
 ## 0.1.3
 
 ### Patch Changes
