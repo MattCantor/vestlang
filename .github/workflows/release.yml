@@ -11,6 +11,9 @@ name: Release
 # Publish with pnpm, not npm: npm packs `workspace:*` verbatim, so a plain
 # `npm publish` ships an uninstallable umbrella tarball — pnpm rewrites those
 # ranges to concrete versions at pack time.
+#
+# When a run publishes a new @vestlang/mcp-server version, a second job puts the
+# skill zip built in that same run on a GitHub release under the same version.
 on:
   push:
     branches: [main]
@@ -30,6 +33,11 @@ jobs:
       contents: read
       # OIDC for npm Trusted Publishing — no NPM_TOKEN secret needed.
       id-token: write
+    # What the skill release needs to know: the server's version, and whether this
+    # run is the one that put it on npm. The second is empty unless it was.
+    outputs:
+      mcp_version: ${{ steps.mcp-version.outputs.mcp_version }}
+      mcp_published: ${{ steps.publish-mcp-server.outputs.mcp_published }}
     env:
       # Run the JS actions on Node 24 now — GitHub is removing the Node 20 runtime
       # (forced default 2026-06-02). Keeps the proven action versions; just the runtime.
@@ -58,6 +66,23 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      # Handed to the skill-release job below, which has no checkout of its own.
+      # Done before anything is published, so a missing zip stops the release.
+      # Overwriting lets a rerun of this job replace the zip an earlier attempt left.
+      - name: Upload the skill zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: vestlang-skill
+          path: apps/skill/dist/vestlang.zip
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Read the @vestlang/mcp-server version
+        id: mcp-version
+        run: |
+          VERSION=$(node -p "require('./apps/mcp-server/package.json').version")
+          echo "mcp_version=$VERSION" >> "$GITHUB_OUTPUT"
 
       # pnpm 10.x delegates the upload to the ambient `npm publish`, which is the
       # actual OIDC client — and Trusted Publishing needs npm >= 11.5.1, while node
@@ -120,6 +145,7 @@ jobs:
       # try to publish the placeholder version on the very merge that adds this
       # package to the trigger above.
       - name: Publish @vestlang/mcp-server (Trusted Publishing, OIDC)
+        id: publish-mcp-server
         working-directory: apps/mcp-server
         env:
           npm_config_git_checks: "false"
@@ -143,4 +169,50 @@ jobs:
             echo "$NAME@$VERSION is already published — skipping."
           else
             pnpm publish --access public
+            echo "mcp_published=true" >> "$GITHUB_OUTPUT"
           fi
+
+  # Puts the skill zip on a GitHub release. Only the run that published this server
+  # version to npm may do it: the workflow also fires on manifest edits that aren't
+  # version bumps and on manual dispatch, and those build from newer code than the
+  # version they would be labelled with.
+  #
+  # A separate job so that the one holding the npm credential never gets write
+  # access to the repo. If this job alone fails, "Re-run failed jobs" picks up the
+  # first job's zip and version again.
+  skill-release:
+    name: Release the skill zip
+    needs: release
+    if: ${{ needs.release.outputs.mcp_published == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      # Creates the GitHub release and its tag.
+      contents: write
+    env:
+      # Same Node 24 runtime opt-in as the job above.
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+    steps:
+      - name: Download the skill zip
+        uses: actions/download-artifact@v4
+        with:
+          name: vestlang-skill
+
+      # The version goes into the file name itself, so a downloaded zip still says
+      # which one it is.
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.release.outputs.mcp_version }}
+          NOTES: |
+            The vestlang skill, version ${{ needs.release.outputs.mcp_version }}, built from commit ${{ github.sha }}.
+
+            It gives the same answers as `@vestlang/mcp-server` at the same version.
+
+            To install it, see [As a Claude skill](https://github.com/${{ github.repository }}/blob/main/README.md#3-as-a-claude-skill) in the README.
+        run: |
+          cp vestlang.zip "vestlang-skill-$VERSION.zip"
+          gh release create "skill-v$VERSION" "vestlang-skill-$VERSION.zip" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "vestlang skill $VERSION" \
+            --notes "$NOTES"
