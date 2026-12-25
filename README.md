@@ -380,8 +380,11 @@ This is a pnpm + turbo monorepo. `@vestlang/core` builds with `tsup` (dual CJS/E
 the rest build with `tsc`. Releases run through Changesets.
 
 The run that publishes a new `@vestlang/mcp-server` version to npm also creates the skill's
-GitHub release; if that last job fails and re-running it doesn't help, create the release by
-hand from the `vestlang-skill` artifact attached to the run.
+GitHub release. Create that release by hand in two cases: the skill job fails and re-running
+it doesn't help, or the publishing job fails after npm has accepted the version (a rerun finds
+it already published and skips the skill). Download the run's `vestlang-skill` artifact, unzip
+it once to get `vestlang.zip`, rename that to `vestlang-skill-<version>.zip`, and attach it to
+a release tagged `skill-v<version>` at the run's commit.
 
 ## License
 

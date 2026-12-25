@@ -40,6 +40,8 @@ jobs:
 
       # Lets a reviewer try a skill change in Claude before it merges. This only
       # attaches the zip to the CI run; releasing it is the release workflow's job.
+      # GitHub wraps the download in a zip of its own: unzip it once to get
+      # vestlang.zip, the file to upload to Claude.
       - name: Upload the skill zip
         if: ${{ github.event_name == 'pull_request' }}
         uses: actions/upload-artifact@v4
