@@ -16,13 +16,14 @@ The user usually cannot tell a wrong schedule from a right one. Checking it is y
 1. **Read [references/grammar.md](references/grammar.md)** before writing any vestlang, every time. Don't write it from memory.
 2. **Write the statement** from the user's terms. If they leave out the cadence, the length or a trigger, ask rather than guess. Keep a note of any smaller assumption you make.
 3. **Lint it** with `vestlang_lint`. It passes only when `errorFree` is `true`. Fix every error and lint again before going on. `ok: true` is not a pass: lint answers `ok: true` for a broken schedule too. Read warnings and info; they often point at a misreading.
-4. **Evaluate it** with `vestlang_evaluate`. It must come back `valid: true`; a schedule that hands out more than the grant is `ok: true, valid: false`. Then read:
+4. **Evaluate it** with `vestlang_evaluate`. It must come back `valid: true`, but that only means the schedule doesn't hand out more than the grant. It can be `true` for a grant that will never vest, so also read:
+   - `dead` and each installment's `state`. `RESOLVED` is dated. `UNRESOLVED` has no vesting date yet: never present one, not even the `date` inside its `symbolicDate`. `IMPOSSIBLE` can never vest under the terms and the recorded events. When `dead` is `true`, tell the user which shares are `IMPOSSIBLE` and why, from `deadBlockers`.
+   - `pending`: when `true`, the answer depends on an event that isn't on record, even if every installment is dated. Name the event, from `pendingBlockers`.
+   - `absenceAssumptions`: the answer stands only while each `message` here holds, such as "ipo did not occur before 2027-01-01". Tell the user, and say whether a contradicting event would move the dates (`grid-shift`) or void the grant (`flips-to-impossible`).
    - `findings`: for example, terms that cover only part of the grant, or an event name whose case doesn't match.
-   - `pending`: when `true`, some shares wait on an event that isn't in `events`. Name the event; don't present those shares as dated.
-   - `absenceAssumptions`: events whose later or backdated firing would change the answer. Tell the user about any.
 5. **Check it** before presenting it.
    - **The user gave figures** (a disclosed tranche, year-end balances): follow [references/authoring.md](references/authoring.md) and test the schedule against them with `vestlang_verify_observations`. Look at `worstGap`, not only `matches`: the default tolerance is 5% of the grant, wide enough to pass a wrong cadence. On a mismatch, revise and go back to step 3. If you cannot reconcile them, report the discrepancy and do not present the schedule as confirmed.
-   - **The user gave no figures**: compare the output with the stated terms: first vesting date and amount, cadence, last vesting date, and that everything vests (`vestlang_evaluate_as_of` on the last date gives a `summary.total_vested` equal to the grant). For a start on the 29th or later, include which day of the month shares vest on (the `vesting_day_of_month` input) among your assumptions. Then show the user the schedule as you interpreted it, with every assumption, and say that it was not checked against independent figures.
+   - **The user gave no figures**: compare the output with the stated terms: first vesting date and amount, cadence, last vesting date, and, if every installment is dated, that everything vests (`vestlang_evaluate_as_of` on the last date gives a `summary.total_vested` equal to the grant). For a start on the 29th or later, include which day of the month shares vest on (the `vesting_day_of_month` input) among your assumptions. Then show the user the schedule as you interpreted it, with every assumption, and say that it was not checked against independent figures.
 6. **Answer the question.** For a point in time use `vestlang_evaluate_as_of`, for a date range `vestlang_vested_between`. They return the totals, so you don't add up installments.
 
 ## Running a tool
@@ -42,11 +43,11 @@ JSON goes in and JSON comes out. To look things up: `--list` prints the tool nam
 | --- | --- | --- |
 | 0 | The tool answered, on stdout | Read `ok`. `ok: false` is an answer, not a failure: `error.message` says why, such as a syntax error. |
 | 2 | The call was refused | The JSON error on stderr says what to fix. Fix it and retry. |
-| 1 | The tool failed | Check the input for an out-of-range value, such as a period that runs past the year 9999. Otherwise stop and report the message. |
+| 1 | The tool failed | Check the input for an out-of-range value: `vestlang_add_period` and `vestlang_resolve_offset` fail this way when the date passes the year 9999. Otherwise stop and report the message. |
 
 A misspelt optional field at the top level of the input is ignored, not refused, so check names against the schema. `vestlang_evaluate_as_of` uses today when `as_of` is missing.
 
-**Many grants:** pass an array of inputs to get an array of answers in the same order, in one run. A batch is all-or-nothing: one bad element and no results are printed. The error gives the `index` to fix.
+**Many grants:** pass an array of inputs to get an array of answers in the same order, in one run. If any element is refused or fails (exit 2 or 1), no results are printed and the error gives the index. Exit 0 doesn't mean every element is good: read each one as you would a single answer (`ok`, then `errorFree` for lint, or `valid` and `dead` for an evaluation).
 
 ## Worked example
 
@@ -98,7 +99,7 @@ node scripts/vestlang.mjs vestlang_evaluate_as_of <<'JSON'
 JSON
 ```
 
-`summary.total_vested` is 1700. Answer: 1,700 vested and 3,100 unvested on June 30, 2026; the schedule matches the reported year-end balance exactly. By the end of 2026 the cliff had passed, so the balance cannot confirm it: say that the one-year cliff rests on the description alone.
+`summary.total_vested` is 1700. Answer: 1,700 vested and 3,100 unvested on June 30, 2026; the schedule matches the reported year-end balance exactly. That balance was taken after the cliff date, and the same schedule without a cliff matches it equally well. So tell the user it does not confirm the one-year cliff, which comes only from the description.
 
 ## Other tasks
 

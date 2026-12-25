@@ -156,6 +156,85 @@ describe("SKILL.md", () => {
         summary: { total_vested: 1700, total_unvested: 3100 },
       },
     });
+    const { installments } = answers.vestlang_evaluate as {
+      installments: { date: string; amount: number }[];
+    };
+    expect(installments[0]).toMatchObject({ date: "2026-01-15", amount: 1200 });
+    expect(installments.at(-1)?.date).toBe("2029-01-15");
+    expect(installments.slice(1).map(({ amount }) => amount)).toEqual(
+      Array(36).fill(100),
+    );
+  });
+
+  // The advice on reading an evaluation, and on reading each element of a batch,
+  // rests on these answers.
+  it("describes how an evaluation reports missing and contradicting events", async () => {
+    const grant = { grant_date: "2025-01-01", grant_quantity: 1200 };
+    const monthly = "OVER 12 months EVERY 1 month";
+    const { exitCode, stdout } = await runScript(
+      SKILL,
+      "scripts/vestlang.mjs",
+      ["vestlang_evaluate"],
+      {
+        input: [
+          `VEST FROM EARLIER OF (DATE 2027-01-01, EVENT ipo) ${monthly}`,
+          `VEST FROM EVENT ipo ${monthly}`,
+          `VEST FROM DATE 2025-01-01 BEFORE EVENT ipo ${monthly}`,
+          "VEST OVER banana",
+        ].map((dsl, index) => ({
+          ...grant,
+          dsl,
+          events: index === 2 ? { ipo: "2024-06-01" } : {},
+        })),
+      },
+    );
+    expect(exitCode).toBe(0);
+
+    const [dated, undated, dead, malformed] = JSON.parse(stdout);
+    const states = (answer: { installments: { state: string }[] }) => [
+      ...new Set(answer.installments.map(({ state }) => state)),
+    ];
+    const missingIpo = [{ type: "EVENT_NOT_YET_OCCURRED", event: "ipo" }];
+
+    expect(dated).toMatchObject({
+      pending: true,
+      dead: false,
+      pendingBlockers: missingIpo,
+      absenceAssumptions: [{ eventId: "ipo", consequence: "grid-shift" }],
+    });
+    expect(dated.absenceAssumptions[0].message).toContain(
+      "ipo did not occur before 2027-01-01",
+    );
+    expect(states(dated)).toEqual(["RESOLVED"]);
+
+    expect(undated).toMatchObject({ pending: true, dead: false });
+    expect(undated.pendingBlockers).toMatchObject(missingIpo);
+    expect(states(undated)).toEqual(["UNRESOLVED"]);
+
+    expect(dead).toMatchObject({ valid: true, findings: [], dead: true });
+    expect(dead.deadBlockers).not.toHaveLength(0);
+    expect(states(dead)).toEqual(["IMPOSSIBLE"]);
+
+    expect(malformed.ok).toBe(false);
+  });
+
+  it("is right that the example's balance can't confirm the cliff", async () => {
+    const { stdout } = await runScript(
+      SKILL,
+      "scripts/vestlang.mjs",
+      ["vestlang_verify_observations"],
+      {
+        input: {
+          dsl: "VEST OVER 48 months EVERY 1 month",
+          grant_date: "2025-01-15",
+          grant_quantity: 4800,
+          observations: [
+            { kind: "balance", date: "2026-12-31", unvested: 2500 },
+          ],
+        },
+      },
+    );
+    expect(JSON.parse(stdout)).toMatchObject({ matches: true, worstGap: 0 });
   });
 });
 
