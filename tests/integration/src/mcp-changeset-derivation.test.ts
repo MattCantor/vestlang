@@ -4,7 +4,8 @@
 // the walk is genuinely dynamic and follows devDependency edges as well as
 // dependency edges).
 import { describe, expect, it } from "vitest";
-import { dirname, resolve } from "node:path";
+import { existsSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   bundledClosure,
@@ -45,12 +46,38 @@ describe("derivation over the real workspace", () => {
     expect(new Set(closure)).toEqual(new Set(BUNDLED_ENGINE));
   });
 
-  it("guards the bundled engine plus mcp-server, and never the umbrella", () => {
+  it("guards the bundled engine, mcp-server and the skill, and never the umbrella", () => {
     const guarded = new Set(guardedPackages(repoRoot).map((pkg) => pkg.name));
     expect(guarded).toEqual(
-      new Set([...BUNDLED_ENGINE, "@vestlang/mcp-server"]),
+      new Set([...BUNDLED_ENGINE, "@vestlang/mcp-server", "@vestlang/skill"]),
     );
     expect(guarded.has("@vestlang/vestlang")).toBe(false);
+  });
+
+  it("watches src everywhere, and the skill's instructions and build script too", () => {
+    const folders = guardedPackages(repoRoot).flatMap((pkg) =>
+      pkg.sourceDirs.map((sourceDir) => ({
+        artifact: pkg.artifact,
+        path: `${pkg.dir}/${sourceDir}`,
+      })),
+    );
+    const watchedFor = (artifact: string) =>
+      folders.filter((f) => f.artifact === artifact).map((f) => f.path);
+
+    expect(new Set(watchedFor("skill"))).toEqual(
+      new Set(["apps/skill/src", "apps/skill/skill", "apps/skill/scripts"]),
+    );
+    expect(new Set(watchedFor("server"))).toEqual(
+      new Set([
+        "apps/mcp-server/src",
+        ...BUNDLED_ENGINE.map(
+          (name) => `packages/${name.slice("@vestlang/".length)}/src`,
+        ),
+      ]),
+    );
+    // A renamed folder would otherwise go unwatched without a word.
+    const missing = folders.filter((f) => !existsSync(join(repoRoot, f.path)));
+    expect(missing).toEqual([]);
   });
 });
 

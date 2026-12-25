@@ -7,6 +7,10 @@
 // @vestlang/mcp-server. This guard fails a PR that touches a bundled package's
 // `src/**` when no pending changeset names mcp-server.
 //
+// It holds the skill app's own source to the same rule. The skill zip carries
+// mcp-server's version and is rebuilt only by the release that publishes one, so a
+// change to the skill alone reaches nobody until mcp-server's version moves.
+//
 // The core is pure and fixture-driven (`bundledClosure`,
 // `findChangesetGuardViolations`, `parseChangesetNames`). The live-tree CLI at the
 // bottom builds the workspace graph, scans mcp-server's imports for the bundle
@@ -26,6 +30,7 @@ import {
 } from "./lib/workspace.mts";
 
 export const MCP_SERVER = "@vestlang/mcp-server";
+export const SKILL = "@vestlang/skill";
 
 // --- pure core -------------------------------------------------------------
 
@@ -84,14 +89,20 @@ export function graphFromManifests(
   return graph;
 }
 
-/** A package the guard watches, joined to its repo-relative POSIX dir. */
+/** What goes stale when a watched package changes and mcp-server isn't released. */
+export type ReleasedArtifact = "server" | "skill";
+
+/** A package the guard watches: its repo-relative POSIX dir and the folders in it that count. */
 export interface GuardedPackage {
   name: string;
   dir: string;
+  sourceDirs: readonly string[];
+  artifact: ReleasedArtifact;
 }
 
 export interface GuardViolation {
   package: string;
+  artifact: ReleasedArtifact;
   message: string;
 }
 
@@ -105,13 +116,20 @@ function toPosixRelative(path: string): string {
   return path.replace(/\\/g, "/").replace(/^\.\//, "");
 }
 
+const violationMessages: Record<ReleasedArtifact, (name: string) => string> = {
+  server: (name) =>
+    `${name} has a src change but no changeset names ${MCP_SERVER} — the published server would ship a stale bundle`,
+  skill: (name) =>
+    `${name} has a source change but no changeset names ${MCP_SERVER} — the skill zip would not be rebuilt`,
+};
+
 /**
- * One violation per guarded package whose `src/**` a changed file touches, when
- * no changeset names mcp-server. A present mcp-server changeset freshens the whole
- * next release, so it clears every package at once — directory-wide presence is
- * the release-level invariant, not a per-package one. The `${dir}/src/` prefix is
- * matched with its trailing slash, so the boundary is a whole path segment:
- * `packages/render` never matches `packages/render-x/src/…`.
+ * One violation per guarded package with a changed file under one of its source
+ * folders, when no changeset names mcp-server. A present mcp-server changeset
+ * freshens the whole next release, so it clears every package at once —
+ * directory-wide presence is the release-level invariant, not a per-package one.
+ * Each folder is matched with its trailing slash, so the boundary is a whole path
+ * segment: `packages/render` never matches `packages/render-x/src/…`.
  */
 export function findChangesetGuardViolations({
   changedFiles,
@@ -121,12 +139,13 @@ export function findChangesetGuardViolations({
   if (changesetNames.has(MCP_SERVER)) return [];
   const touched = changedFiles.map(toPosixRelative);
   const violations: GuardViolation[] = [];
-  for (const { name, dir } of guarded) {
-    const srcPrefix = `${toPosixRelative(dir)}/src/`;
-    if (touched.some((file) => file.startsWith(srcPrefix))) {
+  for (const { name, dir, sourceDirs, artifact } of guarded) {
+    const prefixes = sourceDirs.map((d) => `${toPosixRelative(dir)}/${d}/`);
+    if (touched.some((file) => prefixes.some((p) => file.startsWith(p)))) {
       violations.push({
         package: name,
-        message: `${name} has a src change but no changeset names ${MCP_SERVER} — the published server would ship a stale bundle`,
+        artifact,
+        message: violationMessages[artifact](name),
       });
     }
   }
@@ -197,19 +216,36 @@ export function importSeeds(repoRoot: string): string[] {
   return [...seeds];
 }
 
-/** The bundle closure plus mcp-server itself, each joined to its dir. */
+/** The bundle closure, mcp-server itself and the skill app, each joined to its dir. */
 export function guardedPackages(repoRoot: string): GuardedPackage[] {
   const graph = workspaceGraph(repoRoot);
-  const names = new Set([
-    ...bundledClosure(graph, importSeeds(repoRoot)),
-    MCP_SERVER,
-  ]);
-  return [...names].map((name) => {
+  const dirOf = (name: string): string => {
     const node = graph[name];
     if (!node)
       throw new Error(`guarded package ${name} is not in the workspace`);
-    return { name, dir: node.dir };
-  });
+    return node.dir;
+  };
+  const inServer = new Set([
+    ...bundledClosure(graph, importSeeds(repoRoot)),
+    MCP_SERVER,
+  ]);
+  return [
+    ...[...inServer].map(
+      (name): GuardedPackage => ({
+        name,
+        dir: dirOf(name),
+        sourceDirs: ["src"],
+        artifact: "server",
+      }),
+    ),
+    {
+      name: SKILL,
+      dir: dirOf(SKILL),
+      // The runner, the instructions, and the script that assembles the zip.
+      sourceDirs: ["src", "skill", "scripts"],
+      artifact: "skill",
+    },
+  ];
 }
 
 function readChangesetNames(changesetDir: string): Set<string> {
@@ -284,16 +320,28 @@ export interface GuardOutcome {
   message: string;
 }
 
-const PASS_MESSAGE = `No bundled engine src changed without a ${MCP_SERVER} changeset.`;
+const PASS_MESSAGE = `No bundled engine src or skill source changed without a ${MCP_SERVER} changeset.`;
 
 function formatViolations(violations: GuardViolation[]): string {
+  const server = violations.some((v) => v.artifact === "server");
+  const skill = violations.some((v) => v.artifact === "skill");
+  const skillSource = server ? "skill source" : "Skill source";
+  const changed = [
+    ...(server ? ["Bundled engine src"] : []),
+    ...(skill ? [skillSource] : []),
+  ].join(" and ");
+  const outcomes = [
+    ...(server ? [`\`npx ${MCP_SERVER}\` ships the change`] : []),
+    ...(skill ? ["the release rebuilds the skill zip"] : []),
+  ].join(" and ");
   return [
-    `Bundled engine src changed with no ${MCP_SERVER} changeset:`,
+    `${changed} changed with no ${MCP_SERVER} changeset:`,
     "",
     ...violations.map((v) => `  [${v.package}] ${v.message}`),
     "",
-    `Add a changeset naming ${MCP_SERVER} (any bump) so \`npx ${MCP_SERVER}\` ` +
-      `ships the change. Run \`pnpm changeset\`.`,
+    `Add a changeset naming ${MCP_SERVER} (any bump) so ${outcomes}. ` +
+      (skill ? "The skill is released under that package's version. " : "") +
+      "Run `pnpm changeset`.",
   ].join("\n");
 }
 

@@ -141,7 +141,8 @@ calls it directly; the MCP server gets there through `@vestlang/tools`.
 `apps/skill`, also private, builds a command-line runner over that same tool table: JSON in,
 JSON out, in a single file that needs only Node. Its build then puts that file together with
 the instructions in `skill/SKILL.md` and the reference guides as a Claude skill folder
-(`dist/skill/vestlang/`), and zips it (`dist/vestlang.zip`).
+(`dist/skill/vestlang/`), and zips it (`dist/vestlang.zip`). To download and install it, see
+[As a Claude skill](#3-as-a-claude-skill).
 
 > The umbrella is published as `@vestlang/vestlang` today; the unscoped `vestlang` name is
 > the intended target (pending a registry clearance).
@@ -210,6 +211,30 @@ Point an MCP host at it:
   }
 }
 ```
+
+### 3. As a Claude skill
+
+The skill is a zip that teaches Claude to work with vesting schedules: instructions, the
+language guides, and the same tools as the MCP server in one file that Claude runs itself.
+
+**Choose it over the MCP server when** you don't want to host a server, when the grant data
+should stay in the session, or when you have many grants to work through in one run.
+
+**Choose the MCP server instead when** Claude has no code-execution sandbox to run the file
+in, or when you want updates to arrive on their own. An installed skill never updates itself:
+a new version means uploading a new zip.
+
+**Download** `vestlang-skill-<version>.zip` from this repo's
+[GitHub releases](https://github.com/MattCantor/vestlang/releases). The skill's releases are
+the ones tagged `skill-v<version>`.
+
+**Install** it by uploading the zip in Claude's skill settings, or have an organization admin
+provision it.
+
+**Check which version is installed** by asking Claude to run the skill's script with
+`--version`. It prints the version and the commit it was built from. The number is the
+`@vestlang/mcp-server` version, and a skill and a server at the same version give the same
+answers.
 
 ---
 
@@ -353,6 +378,13 @@ pnpm test       # turbo test
 
 This is a pnpm + turbo monorepo. `@vestlang/core` builds with `tsup` (dual CJS/ESM);
 the rest build with `tsc`. Releases run through Changesets.
+
+The run that publishes a new `@vestlang/mcp-server` version to npm also creates the skill's
+GitHub release. Create that release by hand in two cases: the skill job fails and re-running
+it doesn't help, or the publishing job fails after npm has accepted the version (a rerun finds
+it already published and skips the skill). Download the run's `vestlang-skill` artifact, unzip
+it once to get `vestlang.zip`, rename that to `vestlang-skill-<version>.zip`, and attach it to
+a release tagged `skill-v<version>` at the run's commit.
 
 ## License
 

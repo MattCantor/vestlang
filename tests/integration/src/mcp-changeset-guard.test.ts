@@ -5,7 +5,7 @@
 // run for real, with no live git anywhere in this suite (the Release workflow runs
 // it under a shallow checkout).
 import { describe, expect, it } from "vitest";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,16 +16,45 @@ import {
   parseChangesetNames,
   run,
   runGuard,
+  SKILL,
   type GuardedPackage,
 } from "../../../scripts/check-mcp-changeset.mjs";
 import { type SpawnLike } from "../../../scripts/lib/workspace.mjs";
+import { jobBlock } from "./workflow-text.js";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 const GUARDED: GuardedPackage[] = [
-  { name: "@vestlang/primitives", dir: "packages/primitives" },
-  { name: "@vestlang/render", dir: "packages/render" },
-  { name: MCP_SERVER, dir: "apps/mcp-server" },
+  {
+    name: "@vestlang/primitives",
+    dir: "packages/primitives",
+    sourceDirs: ["src"],
+    artifact: "server",
+  },
+  {
+    name: "@vestlang/render",
+    dir: "packages/render",
+    sourceDirs: ["src"],
+    artifact: "server",
+  },
+  {
+    name: MCP_SERVER,
+    dir: "apps/mcp-server",
+    sourceDirs: ["src"],
+    artifact: "server",
+  },
+  {
+    name: SKILL,
+    dir: "apps/skill",
+    sourceDirs: ["src", "skill", "scripts"],
+    artifact: "skill",
+  },
+];
+
+const SKILL_SOURCES = [
+  "apps/skill/src/runner.ts",
+  "apps/skill/skill/SKILL.md",
+  "apps/skill/scripts/assemble.ts",
 ];
 
 describe("findChangesetGuardViolations", () => {
@@ -70,6 +99,20 @@ describe("findChangesetGuardViolations", () => {
     expect(violations).toEqual([]);
   });
 
+  it.each(SKILL_SOURCES)(
+    "flags %s with no mcp-server changeset, and passes with one",
+    (file) => {
+      const judge = (changesetNames: Set<string>) =>
+        findChangesetGuardViolations({
+          changedFiles: [file],
+          guarded: GUARDED,
+          changesetNames,
+        }).map((v) => v.package);
+      expect(judge(new Set())).toEqual([SKILL]);
+      expect(judge(new Set([MCP_SERVER]))).toEqual([]);
+    },
+  );
+
   const inertChanges: [string, string[]][] = [
     [
       "a guarded package's non-src files",
@@ -86,6 +129,10 @@ describe("findChangesetGuardViolations", () => {
         "apps/cli/src/main.ts",
         "packages/vestlang/src/index.ts",
       ],
+    ],
+    [
+      "the skill's tests and manifest",
+      ["apps/skill/tests/runner.test.ts", "apps/skill/package.json"],
     ],
     [
       "files outside any package",
@@ -207,6 +254,54 @@ describe("runGuard through the real seams", () => {
     });
   });
 
+  // The whole report, for the given changed files and no changesets.
+  function reportFor(...changedFiles: string[]): string {
+    let message = "";
+    withChangesetDir((changesetDir) => {
+      const outcome = runGuard({
+        repoRoot,
+        changesetDir,
+        gitCwd: repoRoot,
+        spawn: cannedGit(`${changedFiles.join("\n")}\n`),
+        env: {},
+      });
+      expect(outcome.ok).toBe(false);
+      message = outcome.message;
+    });
+    return message;
+  }
+
+  const ENGINE_REASON = /bundled engine src changed/i;
+  const STALE_SERVER = /published server would ship a stale bundle/;
+  const SKILL_REASON = /skill source changed/i;
+  const STALE_SKILL = /skill zip would not be rebuilt/;
+
+  it.each(SKILL_SOURCES)("blames only the skill zip for %s", (file) => {
+    const report = reportFor(file);
+    expect(report).toContain(SKILL);
+    expect(report).toMatch(SKILL_REASON);
+    expect(report).toMatch(STALE_SKILL);
+    expect(report).toContain(`Add a changeset naming ${MCP_SERVER}`);
+    expect(report).not.toMatch(/engine|stale|npx/i);
+  });
+
+  it("blames only the server for an engine change", () => {
+    const report = reportFor("packages/primitives/src/allocate.ts");
+    expect(report).toMatch(ENGINE_REASON);
+    expect(report).toMatch(STALE_SERVER);
+    expect(report).not.toMatch(/skill/i);
+  });
+
+  it("gives both reasons when the engine and the skill changed", () => {
+    const report = reportFor(
+      "packages/primitives/src/allocate.ts",
+      "apps/skill/skill/SKILL.md",
+    );
+    expect(report).toMatch(/bundled engine src and skill source changed/i);
+    expect(report).toMatch(STALE_SERVER);
+    expect(report).toMatch(STALE_SKILL);
+  });
+
   it("fails distinctly when the base ref can't be resolved", () => {
     const failingRevParse: SpawnLike = (_command, args) =>
       args[0] === "rev-parse"
@@ -291,18 +386,8 @@ describe("runGuard through the real seams", () => {
 });
 
 describe("ci.yml wires the guard into the required check job", () => {
-  const ci = readFileSync(join(repoRoot, ".github/workflows/ci.yml"), "utf8");
-  // Slice the `check:` job block — from its header to the next top-level job (a
-  // 2-space-indented key) or EOF — so these assertions are scoped to that job even
-  // if a second job is added later. No YAML parser: the block is matched as text.
-  const lines = ci.split("\n");
-  const start = lines.findIndex((line) => /^ {2}check:\s*$/.test(line));
-  const afterStart = lines.findIndex(
-    (line, i) => i > start && /^ {2}[A-Za-z0-9_-]+:\s*$/.test(line),
-  );
-  const checkJob = lines
-    .slice(start, afterStart === -1 ? lines.length : afterStart)
-    .join("\n");
+  // Scoped to the job so these still hold if a second job is added later.
+  const checkJob = jobBlock("ci.yml", "check");
 
   it("checks out full history so the base ref is diffable", () => {
     expect(checkJob).toContain("actions/checkout");
