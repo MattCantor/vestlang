@@ -1,5 +1,5 @@
 // A "schedule view" is the trimmed, serializable shape of an evaluated schedule
-// — the version a consumer (the CLI's tables, the MCP server's JSON) actually
+// — the version a consumer (the MCP server's JSON, the docs playground) actually
 // shows a user. It carries both verdicts side by side (what's storable, and what
 // it resolves to today), the installments, the two blocker lists (pending and dead),
 // the findings (each with a human-readable message), the absence assumptions the
@@ -14,8 +14,7 @@
 // rides along on the template arm of each verdict (and is `{}` for a plain
 // schedule).
 //
-// Both consumers used to build this object by hand, and drifted. This is the one
-// place that derivation lives.
+// This is the one place that derivation lives, so consumers can't drift apart.
 
 import type {
   AbsenceAssumption,

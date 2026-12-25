@@ -69,7 +69,7 @@ export default tseslint.config(
         "error",
         { allowInterfaces: "with-single-extends" },
       ],
-      // MCP/CLI handlers are idiomatically `async` even when their current body
+      // MCP handlers are idiomatically `async` even when their current body
       // has no `await` (the signature is the contract); don't force churn there.
       "@typescript-eslint/require-await": "off",
       // Drift tripwire for the discriminated-union switches that recur across the

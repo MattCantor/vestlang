@@ -16,14 +16,7 @@
     // test/vitest imports. Emit-free, so the extension in the specifier is fine.
     "allowImportingTsExtensions": true,
   },
-  "include": [
-    "packages",
-    "apps/cli",
-    "apps/mcp-server",
-    "apps/skill",
-    "tests",
-    "scripts",
-  ],
+  "include": ["packages", "apps/mcp-server", "apps/skill", "tests", "scripts"],
   "exclude": [
     "**/node_modules",
     "**/dist",
