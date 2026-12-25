@@ -21,6 +21,9 @@ importers:
       '@types/node':
         specifier: ^24.5.2
         version: 24.5.2
+      '@vestlang/linter':
+        specifier: workspace:*
+        version: link:packages/linter
       eslint:
         specifier: ^9.35.0
         version: 9.39.4(jiti@2.7.0)
