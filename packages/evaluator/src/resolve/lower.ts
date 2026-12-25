@@ -898,7 +898,7 @@ export const buildTemplate = (
       // carried on `r.cliff.blockers` (see the field's doc on LoweredCliff):
       //   - an unfired hold names its real underlying events (`a`/`b`), never the
       //     minted `evt:<n>` — pushing the synthetic id here would leak an internal
-      //     name to MCP/CLI consumers. Pushing nothing would silently hide a held
+      //     name to consumers. Pushing nothing would silently hide a held
       //     grant (the template arm has no symbolic-installment fallback);
       //   - a committed inner `EARLIER OF` that won the outer `LATER OF` (firing
       //     defined via its floor) discloses its assumed-absent event (#473).

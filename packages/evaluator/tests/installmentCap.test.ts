@@ -5,7 +5,7 @@ import type { AsOfContextInput } from "@vestlang/types";
 import { evaluateClauseGroups, evaluateProgramAsOf } from "../src/index.js";
 
 // The per-clause program evaluators own the installment cap. Every per-clause
-// consumer (CLI, MCP `vestlang_evaluate` family) routes through them, so the cap
+// consumer (the `vestlang_evaluate` tool family) routes through them, so the cap
 // can't be hand-rolled away — these tests pin that the cap lives here, spanning
 // the whole program rather than a single statement.
 

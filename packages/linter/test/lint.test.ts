@@ -842,9 +842,9 @@ describe("@vestlang/linter", () => {
     });
   });
 
-  // The single error-gating predicate over lint diagnostics. The CLI exit code,
-  // pipeline persist, and the MCP lint tool all route through it, so "which
-  // diagnostics block" lives in one place.
+  // The single error-gating predicate over lint diagnostics. Pipeline persist
+  // and the MCP lint tool both route through it, so "which diagnostics block" lives
+  // in one place.
   describe("errorDiagnostics", () => {
     // A mixed list of real Diagnostics: an `unsatisfiable-date-window` error and
     // a `cliff-exceeds-span` warning, both from one statement.

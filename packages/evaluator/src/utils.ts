@@ -62,7 +62,7 @@ export function createEvaluationContext(
   // arithmetic downstream silently rolls it forward (to "2025-03-03") instead
   // of complaining — so a typo becomes a wrong projection with no diagnostic.
   // Catch it here with the same calendar check every other input boundary
-  // (grammar, MCP, CLI) uses, so "is this a real date?" gets one answer.
+  // (grammar, MCP) uses, so "is this a real date?" gets one answer.
   // The `typeof` belt-and-suspenders matters because a programmatic JS caller
   // can hand us a non-string and slip past the OCFDate type. Every bad field
   // is collected first and reported together — `events` can hold several — so

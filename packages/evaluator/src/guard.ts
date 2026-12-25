@@ -1,6 +1,6 @@
 // The evaluator's structural boundary guard. A program reaching the published
 // evaluate surface may have been hand-built in JS, bypassing the front end
-// (grammar / CLI / MCP-zod) that normally vets it — so before we resolve anything
+// (grammar / MCP-zod) that normally vets it — so before we resolve anything
 // we re-check the two things the type system can't enforce on an untrusted value:
 //
 //   1. Structural / calendar well-formedness — via the SAME collector render's

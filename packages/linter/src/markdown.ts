@@ -4,8 +4,7 @@
 // carry a source `loc`) and maps each diagnostic back to an absolute line/column
 // in the Markdown file. Syntax errors get exact positions (`precise: true`);
 // semantic findings carry only an AST path, so they anchor to the block's first
-// line (`precise: false`). Consumers (the CLI editor format, CI) decide what to
-// surface by precision.
+// line (`precise: false`). Consumers decide what to surface by precision.
 
 import { lintText } from "./index.js";
 import type { Diagnostic, DiagnosticSeverity } from "./types.js";

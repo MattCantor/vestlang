@@ -19,7 +19,7 @@ interface EvaluatedSchedule {
 }
 ```
 
-Each verdict is a `status` plus the payload that status carries (installments, a `reason`, `blockers`). The CLI and MCP front-ends flatten all of this into a `ScheduleView` — the two verdicts, the installments, the blockers, and three [read-flags](#read-flags).
+Each verdict is a `status` plus the payload that status carries (installments, a `reason`, `blockers`). The MCP server and the skill runner flatten all of this into a `ScheduleView` — the two verdicts, the installments, the blockers, and three [read-flags](#read-flags).
 
 ## The two verdicts
 
@@ -123,7 +123,7 @@ Because each tranche floors the running cumulative, an installment that the sche
 - **`grantDate`** — the grant-date anchor, a top-level field (not an entry in `events`). When the vesting start resolves, it's overlaid as `vestingStart` so a cliff can refer to it.
 - **`events`** — the genuine named events the DSL references (e.g. `ipo`). A name absent from the map is treated as unfired, not as never-occurring.
 - **`grantQuantity`** — the share count the amounts allocate against.
-- **`asOf`** — the clock a scenario is read against; the CLI and MCP front-ends default it to today. It's used to partition installments into vested / not-yet-vested ([`vestlang_evaluate_as_of`](./common_queries.md)); it does **not** decide whether a date is _known_ — a guaranteed-future literal date resolves like any other.
+- **`asOf`** — the clock a scenario is read against; the MCP server and the skill runner default it to today. It's used to partition installments into vested / not-yet-vested ([`vestlang_evaluate_as_of`](./common_queries.md)); it does **not** decide whether a date is _known_ — a guaranteed-future literal date resolves like any other.
 - **`vesting_day_of_month`** — an optional OCF convention field, one of the four `OCFVestingDayOfMonthPolicy` values (`VESTING_START_DAY` [default], `FIRST_DAY_OF_MONTH`, `LAST_DAY_OF_MONTH`, `VESTING_START_DAY_MINUS_ONE`); there are no numeric day-of-month values. Allocation is always cumulative round-down — the interchange has no allocation field.
 
 All dates are `OCFDate` — an ISO `YYYY-MM-DD` string.
@@ -176,7 +176,7 @@ Both verdicts `impossible`. Note that an unfired _event_ in a gate is **not** im
 
 ### Template recovery
 
-`events-only` is a verdict about _authored structure_, not the realized numbers. When two overlapping grids actually project a stream with a single-template form, the default program evaluation — `evaluateProgramWithRecovery`, the MCP `vestlang_evaluate` tool, and `vest evaluate` — re-infers that template and, when it reproduces the projection exactly, publishes `template` with a `recovered` note instead.
+`events-only` is a verdict about _authored structure_, not the realized numbers. When two overlapping grids actually project a stream with a single-template form, the default program evaluation — `evaluateProgramWithRecovery` and the MCP `vestlang_evaluate` tool — re-infers that template and, when it reproduces the projection exactly, publishes `template` with a `recovered` note instead.
 
 `0.5 VEST FROM DATE 2025-01-01 OVER 12 months EVERY 12 months PLUS 0.5 VEST FROM DATE 2025-07-01 OVER 12 months EVERY 12 months`, 100 shares — the two grids are really one 6-month cadence:
 

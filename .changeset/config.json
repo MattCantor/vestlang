@@ -8,7 +8,6 @@
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": [
-    "@vestlang/cli",
     "@vestlang/docs",
     "@vestlang/prettier-plugin-vestlang",
     "@vestlang/skill"

@@ -256,8 +256,8 @@ describe("resolveToCore — event-held cliff is now a template (#255)", () => {
 
   it("synthetic event_condition hold discloses on the real events, never the minted id", () => {
     // The cliff stores under a synthetic `evt:<n>` id, but the pending disclosure
-    // must name the underlying real events (`a`, `b`) — leaking `evt:1` out to an
-    // MCP/CLI consumer would be a fidelity regression. Both events unfired.
+    // must name the underlying real events (`a`, `b`) — leaking `evt:1` out to a
+    // consumer would be a fidelity regression. Both events unfired.
     const cliff: VestingNodeExpr<"VESTING_START"> = {
       type: "NODE_LATER_OF",
       items: [

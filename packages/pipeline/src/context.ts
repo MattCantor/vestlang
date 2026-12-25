@@ -1,7 +1,6 @@
 // Builds the engine context from a grant's loose scalars. Kept internal to the
 // pipeline: the run* entry points call these with their own inputs, so an app
-// can't construct a context by hand and forget a piece (the named-events drop
-// that bit the CLI's as-of command came from exactly that).
+// can't construct a context by hand and forget a piece (the named events, say).
 //
 // Two builders, mirroring the two context flavors: a structure-resolution
 // context carries no observation time, and the point-in-time builder is the one

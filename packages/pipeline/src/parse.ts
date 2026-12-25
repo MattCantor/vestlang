@@ -1,9 +1,9 @@
 // The pipeline's one error shape, and the two ways into the parser.
 //
 // Every failure a consumer can hit — a syntax error in the DSL, or the engine
-// throwing partway through evaluation — comes back as a `PipelineError`, so the
-// CLI and the MCP server each map failures to their own output (a stderr line, a
-// JSON `{ error }`) in exactly one place.
+// throwing partway through evaluation — comes back as a `PipelineError`, so a
+// consumer can report them all the same way (a tool's `{ ok: false, error }`, a
+// message on the playground page).
 
 import { parse, toParseError } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
@@ -111,7 +111,7 @@ export function parseToProgram(dsl: string): Result<{ program: Program }> {
 }
 
 // Parse without normalizing — the raw AST, for surfaces that want to inspect the
-// pre-normalization structure (the MCP `parse` tool, the CLI `inspect` command).
+// pre-normalization structure (the `vestlang_parse` tool).
 export function parseRaw(dsl: string): Result<{ ast: RawProgram }> {
   try {
     return { ok: true, ast: parse(dsl) };

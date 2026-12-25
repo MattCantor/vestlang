@@ -1,11 +1,10 @@
-// @vestlang/pipeline — the shared consumer front door. Both apps route through
-// the run* orchestrators and present the results; everything between user input
-// and the engine lives here, once.
+// @vestlang/pipeline — the shared consumer front door. The tool table in
+// @vestlang/tools and the docs playground both route through the run*
+// orchestrators and present the results; everything between user input and the
+// engine lives here, once.
 
 export { parseToProgram, parseRaw } from "./parse.js";
 export type { PipelineError, Result, Loc } from "./parse.js";
-
-export { parseQuantity, validateDate } from "./validate.js";
 
 export { runEvaluate, runAsOf, runVestedBetween } from "./run.js";
 export type {

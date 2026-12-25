@@ -104,10 +104,10 @@ before a strictly earlier one.)
 **Template recovery.** `events-only` is a verdict about *authored structure*, not the
 realized numbers — and some events-only programs project a stream that *does* have a
 single-template form (two overlapping absolute-date grids that are really one cadence, say).
-The default program evaluation — `evaluateProgramWithRecovery`, the MCP
-`vestlang_evaluate` tool, and `vest evaluate` — re-infers that template and,
-when it reproduces the projection exactly, publishes `template` with a `recovered` note, turning
-a lossy `events-only` back into a clean canonical form. The rescue is sound only for
+The default program evaluation — `evaluateProgramWithRecovery` and the MCP
+`vestlang_evaluate` tool — re-infers that template and, when it reproduces the projection
+exactly, publishes `template` with a `recovered` note, turning a lossy
+`events-only` back into a clean canonical form. The rescue is sound only for
 firing-invariant programs (no event anchors), so contingent schedules are never collapsed; the
 raw, recovery-free classification still reports the structural verdict.
 
@@ -129,14 +129,14 @@ time into whichever published package needs them and never published on their ow
 | `@vestlang/evaluator` | — | The resolver/classifier (the "extended" layer) |
 | `@vestlang/inferrer` | — | The inverse: observed tranches → best-fit DSL (analytic hypothesize-and-verify) |
 | `@vestlang/recover` | — | Template recovery: composes evaluator + inferrer to rescue an `events-only` program into a template when its projection has one |
-| `@vestlang/pipeline` | — | The shared consumer layer both apps route through — parse → context → evaluate → view, behind one structured error model |
+| `@vestlang/pipeline` | — | The shared consumer layer the tools and the docs playground route through — parse → context → evaluate → view, behind one structured error model |
 | `@vestlang/tools` | — | The vestlang tools, defined once — name, description, input schema, and handler for each, with no MCP types. The MCP server registers from this table |
 | `@vestlang/linter` · `@vestlang/stringify` · `@vestlang/types` | — | Diagnostics · DSL rendering · shared types |
 
-The MCP server lives in `apps/mcp-server`; `apps/cli` and `apps/docs` stay private. Both
-the CLI and the MCP server orchestrate the engine through `@vestlang/pipeline` rather than
-wiring the parse → evaluate → present steps themselves, so the two can't drift. The CLI
-calls it directly; the MCP server gets there through `@vestlang/tools`.
+The MCP server lives in `apps/mcp-server`; `apps/docs` stays private. Every app
+orchestrates the engine through `@vestlang/pipeline` rather than wiring the parse → evaluate →
+present steps itself, so they can't drift. The MCP server and the skill runner get there
+through `@vestlang/tools`; the docs playground calls it directly.
 
 `apps/skill`, also private, builds a command-line runner over that same tool table: JSON in,
 JSON out, in a single file that needs only Node. Its build then puts that file together with
@@ -175,8 +175,8 @@ schedule.resolvesTo.installments;  // [{ amount, date, meta: { state } }, ...]
 schedule.absenceAssumptions;       // [{ eventId, through }, ...] — events assumed not yet fired
 ```
 
-`toScheduleView(schedule)` flattens this into the shape the CLI and MCP server show — both
-verdicts, the `representable` / `pending` / `valid` flags, the installments and blockers,
+`toScheduleView(schedule)` flattens this into the shape the MCP server and docs playground
+show — both verdicts, the `representable` / `pending` / `valid` flags, the installments and blockers,
 and rendered messages for findings and absence assumptions.
 
 `evaluateStatement` classifies one statement at a time. To collapse a whole multi-statement
@@ -289,7 +289,7 @@ state of equity, and the DSL owns all of it.
 ### Graded, multi-statement → one `template`
 
 A 5 / 15 / 40 / 40 graded schedule, written as four statements, collapses to a single
-template (no fan-out) — `vest evaluate`, 100 shares:
+template (no fan-out) — `vestlang_evaluate`, 100 shares:
 
 | Amount | Date | State |
 |---:|:---|:---|
@@ -304,7 +304,7 @@ Both verdicts `template`.
 
 Two independent absolute-date grids classify `events-only` on structure alone — but their
 realized projection can still have a single-template form, and the default program evaluation
-recovers it. `0.5 VEST FROM DATE 2025-01-01 OVER 12 months EVERY 12 months PLUS 0.5 VEST FROM DATE 2025-07-01 OVER 12 months EVERY 12 months` over 100 shares — `vest evaluate`:
+recovers it. `0.5 VEST FROM DATE 2025-01-01 OVER 12 months EVERY 12 months PLUS 0.5 VEST FROM DATE 2025-07-01 OVER 12 months EVERY 12 months` over 100 shares — `vestlang_evaluate`:
 
 | Amount | Date | State |
 |---:|:---|:---|

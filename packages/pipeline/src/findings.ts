@@ -4,8 +4,8 @@ import { formatPct } from "@vestlang/utils";
 // A Finding stores the over/under-allocation as an exact fraction (e.g. 3/2), not
 // as prose — so a programmatic consumer reads the number directly. This is the one
 // place that turns that fraction into something a person reads. Each surface (the
-// CLI, the MCP output, the docs Playground) calls this rather than inventing its
-// own wording. The percent uses @vestlang/utils' formatPct, shared with the linter
+// MCP output, the docs Playground) shows this rather than inventing its own
+// wording. The percent uses @vestlang/utils' formatPct, shared with the linter
 // so the two never word the same number differently.
 
 // "3/2"

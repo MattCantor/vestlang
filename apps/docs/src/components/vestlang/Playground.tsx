@@ -17,7 +17,7 @@ import { DSLInput } from "./dsl-input";
 
 // The whole program collapsed into one schedule (`view`), plus what each clause
 // contributed (`breakdown`) and, if an events-only program was recovered back to
-// a template, the recovery note. Mirrors what the MCP/CLI evaluate returns.
+// a template, the recovery note. Mirrors what the MCP evaluate returns.
 type ProgramResult = {
   view: ScheduleView;
   recovered?: RecoveredView;

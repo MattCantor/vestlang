@@ -118,7 +118,7 @@ export type LoweredCliff =
       // The disclosures buildTemplate surfaces off the hold. Either the unfired
       // event side's own pending blockers (so the held grid names the REAL
       // underlying events `a`/`b`, never the minted synthetic id — an `evt:<n>`
-      // would leak an internal name out to MCP/CLI consumers), OR, when the event
+      // would leak an internal name out to consumers), OR, when the event
       // side committed via an inner `EARLIER OF` that was the unique strict max of
       // the outer `LATER OF`, that inner's assumed-absent event (the materiality-gated
       // disclosure, #473). buildTemplate pushes them whether or not the hold fired;

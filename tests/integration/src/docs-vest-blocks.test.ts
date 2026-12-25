@@ -1,5 +1,5 @@
-// Guards the docs: every ```vest block in apps/docs/docs must parse. Reuses the
-// same `lintMarkdown` the CLI / nvim use, so CI and the editor agree.
+// Guards the docs: every ```vest block in apps/docs/docs must parse, checked
+// with `lintMarkdown` from the linter.
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
