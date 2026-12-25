@@ -207,15 +207,24 @@ importers:
 
   apps/skill:
     devDependencies:
+      '@vestlang/mcp-server':
+        specifier: workspace:*
+        version: link:../mcp-server
       '@vestlang/tools':
         specifier: workspace:*
         version: link:../../packages/tools
+      fflate:
+        specifier: ^0.8.2
+        version: 0.8.4
       rimraf:
         specifier: ^6.0.1
         version: 6.0.1
       tsdown:
         specifier: ^0.22.8
         version: 0.22.8(oxc-resolver@11.20.0)(tsx@4.20.5)(typescript@5.9.2)
+      tsx:
+        specifier: ^4.20.5
+        version: 4.20.5
       typescript:
         specifier: ^5.9.2
         version: 5.9.2
@@ -5402,6 +5411,9 @@ packages:
   feed@4.2.2:
     resolution: {integrity: sha512-u5/sxGfiMfZNtJ3OvQpXcvotFpYkL0n9u9mM2vkui2nGo8b4wvDkJ8gAkYqbA8QpGyFCv3RK0Z+Iv+9veCS9bQ==}
     engines: {node: '>=0.4.0'}
+
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
 
   figures@3.2.0:
     resolution: {integrity: sha512-yaduQFRKLXYOGgEn6AZau90j3ggSOyiqXU0F9JZfeXYhNa+Jk4X+s45A2zg5jns87GAFa34BBm2kXw4XpNcbdg==}
@@ -14711,6 +14723,8 @@ snapshots:
   feed@4.2.2:
     dependencies:
       xml-js: 1.6.11
+
+  fflate@0.8.4: {}
 
   figures@3.2.0:
     dependencies:

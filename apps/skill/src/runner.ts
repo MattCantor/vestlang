@@ -4,7 +4,7 @@ import {
   type ToolDefinition,
   type ToolPayload,
 } from "@vestlang/tools";
-import { z } from "zod";
+import { inputJsonSchema } from "./input-schema.js";
 
 export interface RunnerDeps {
   readStdin: () => Promise<string>;
@@ -187,10 +187,7 @@ async function execute(
 
   if (command.kind === "describe") {
     const { name, title, description } = tool;
-    const inputSchema = z.toJSONSchema(tool.inputSchema, {
-      target: "draft-7",
-      io: "input",
-    });
+    const inputSchema = inputJsonSchema(tool);
     return answer({ name, title, description, inputSchema });
   }
 
