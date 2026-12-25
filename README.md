@@ -139,7 +139,9 @@ wiring the parse → evaluate → present steps themselves, so the two can't dri
 calls it directly; the MCP server gets there through `@vestlang/tools`.
 
 `apps/skill`, also private, builds a command-line runner over that same tool table: JSON in,
-JSON out, in a single file that needs only Node.
+JSON out, in a single file that needs only Node. Its build then puts that file together with
+the instructions in `skill/SKILL.md` and the reference guides as a Claude skill folder
+(`dist/skill/vestlang/`), and zips it (`dist/vestlang.zip`).
 
 > The umbrella is published as `@vestlang/vestlang` today; the unscoped `vestlang` name is
 > the intended target (pending a registry clearance).

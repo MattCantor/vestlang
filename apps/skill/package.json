@@ -3,16 +3,19 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Every vestlang tool behind one self-contained command-line file: JSON in, JSON out.",
+  "description": "Vestlang as a skill: instructions, reference guides and a self-contained command-line file with every tool.",
   "scripts": {
-    "build": "tsdown",
+    "build": "tsdown && tsx scripts/assemble.ts",
     "test": "vitest",
     "clean": "rimraf dist"
   },
   "devDependencies": {
+    "@vestlang/mcp-server": "workspace:*",
     "@vestlang/tools": "workspace:*",
+    "fflate": "^0.8.2",
     "rimraf": "^6.0.1",
     "tsdown": "^0.22.8",
+    "tsx": "^4.20.5",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4",
     "zod": "^4.0"
