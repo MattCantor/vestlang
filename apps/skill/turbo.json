@@ -1,0 +1,20 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // The bundle is stamped with the current commit, which Turbo doesn't hash. A
+    // cache hit would restore a file that names an older one.
+    "build": {
+      "cache": false
+    },
+    "test": {
+      "dependsOn": ["^build", "build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/mcp-server/package.json",
+        "$TURBO_ROOT$/apps/mcp-server/LICENSE",
+        "$TURBO_ROOT$/scripts/lib/workspace.mts"
+      ]
+    }
+  }
+}

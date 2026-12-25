@@ -1,0 +1,20 @@
+{
+  "name": "@vestlang/skill",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Every vestlang tool behind one self-contained command-line file: JSON in, JSON out.",
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest",
+    "clean": "rimraf dist"
+  },
+  "devDependencies": {
+    "@vestlang/tools": "workspace:*",
+    "rimraf": "^6.0.1",
+    "tsdown": "^0.22.8",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4",
+    "zod": "^4.0"
+  }
+}

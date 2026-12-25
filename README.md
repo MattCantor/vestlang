@@ -138,6 +138,9 @@ the CLI and the MCP server orchestrate the engine through `@vestlang/pipeline` r
 wiring the parse → evaluate → present steps themselves, so the two can't drift. The CLI
 calls it directly; the MCP server gets there through `@vestlang/tools`.
 
+`apps/skill`, also private, builds a command-line runner over that same tool table: JSON in,
+JSON out, in a single file that needs only Node.
+
 > The umbrella is published as `@vestlang/vestlang` today; the unscoped `vestlang` name is
 > the intended target (pending a registry clearance).
 
