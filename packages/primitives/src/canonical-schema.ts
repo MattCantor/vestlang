@@ -6,7 +6,7 @@
 //
 // Authored in Zod 4 Mini (`zod/mini`) on purpose: `core` inlines its validation
 // code into the published bundle, and Mini's tree-shakeable surface keeps that
-// bundle small. The mcp server's outer `PERSISTED_ARTIFACT` wrapper stays full
+// bundle small. The outer `PERSISTED_ARTIFACT` wrapper in `@vestlang/tools` stays full
 // `zod` (it wants `.describe()` and the `satisfies` pin); a full-`zod` object
 // accepts a Mini child at runtime.
 //

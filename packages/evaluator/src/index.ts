@@ -15,7 +15,7 @@ export { evaluateProgramAsOf, type VestedResult } from "./asof.js";
 
 // Persistence / sidecar — consumed by @vestlang/pipeline (persist/rehydrate
 // orchestration, behind the vestlang_persist / vestlang_rehydrate MCP tools)
-// and by the MCP server's artifact-schema module.
+// and by @vestlang/tools' artifact-schema module.
 export {
   isRehydrateDefinitionError,
   RehydrateDefinitionError,

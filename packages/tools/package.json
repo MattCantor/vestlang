@@ -1,0 +1,38 @@
+{
+  "name": "@vestlang/tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rimraf dist && tsc -p tsconfig.json",
+    "test": "vitest",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@vestlang/evaluator": "workspace:*",
+    "@vestlang/inferrer": "workspace:*",
+    "@vestlang/linter": "workspace:*",
+    "@vestlang/pipeline": "workspace:*",
+    "@vestlang/primitives": "workspace:*",
+    "@vestlang/render": "workspace:*",
+    "@vestlang/types": "workspace:*",
+    "@vestlang/utils": "workspace:*",
+    "zod": "^4.0"
+  },
+  "devDependencies": {
+    "@vestlang/core": "workspace:*",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}

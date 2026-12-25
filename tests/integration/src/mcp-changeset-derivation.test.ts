@@ -30,6 +30,7 @@ const BUNDLED_ENGINE = [
   "primitives",
   "recover",
   "render",
+  "tools",
   "types",
   "utils",
   "walk",
