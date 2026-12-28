@@ -15,8 +15,9 @@ import { eq, gt, lt } from "@vestlang/utils";
 // the provenance keys the merged order sorts on. The keys are optional so the
 // rollup can hand in already-coalesced installments (which no longer carry them)
 // and fall back to a stable date sort. `scheduled` is the pre-fold partition the
-// row carries INTO the merge (#441) — a per-statement folded line forwards its
-// whole list, a singleton elsewhere; absent on a row with nothing to preserve.
+// row carries INTO the merge: where its shares would have vested before the
+// grant-date fold moved them. A per-statement folded line forwards its whole
+// list, a singleton elsewhere; absent on a row with nothing to preserve.
 export interface CoalesceRow {
   date: OCFDate;
   amount: number;
@@ -29,22 +30,22 @@ export interface CoalesceRow {
  * Collapse a clause's already-relocated rows into the per-clause DISPLAY shape:
  * the rows landing on `grantDate` sum into one leading grant-date tranche, every
  * other row passes through on its own date. This is NOT `foldToGrantDate` — the
- * carrier rows are already AT `grantDate` (relocated row-by-row for #441
- * headroom), and `foldToGrantDate` only aggregates rows strictly before the
- * anchor, so over relocated rows it would be an identity and leave several
- * grant-date tranches. Here the merge is explicit.
+ * carrier rows are already AT `grantDate` (each was relocated on its own, so it
+ * still knows the date it was scheduled for), and `foldToGrantDate` only
+ * aggregates rows strictly before the anchor, so over relocated rows it would be
+ * an identity and leave several grant-date tranches. Here the merge is explicit.
  *
  * Rows sort by `(date, statementOrder, occurrence)` — the same tiebreak the
  * allocator uses — so a THEN chain's segments merge in the order they'd allocate.
  * A missing `grantDate` (no grant-date fold in play) just returns the rows
  * date-ordered.
  *
- * The merged grant-date tranche also carries `scheduled` (#441): the pre-fold
+ * The merged grant-date tranche also carries `scheduled`: the pre-fold
  * partition of every row that landed on the grant date, globally date-ascending by
  * `scheduledDate`. It is emitted ONLY when at least one of those positions sits
  * strictly before the grant date (something was genuinely pulled forward); a tranche
- * built only of native grant-date rows, and the `grantDate === undefined` path, stay
- * bare — byte-identical to before the field existed.
+ * built only of native grant-date rows, and the `grantDate === undefined` path, omit
+ * the `scheduled` key entirely.
  */
 export function coalesceAtGrantDate(
   rows: CoalesceRow[],
