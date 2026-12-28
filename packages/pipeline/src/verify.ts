@@ -14,7 +14,7 @@
 // balance predictions and the program-level unresolved/impossible totals, and
 // runVestedBetween for the exact per-date tranche amounts.
 
-import { daysBetween } from "@vestlang/primitives";
+import { daysBetween } from "@vestlang/utils";
 import type {
   AbsenceAssumption,
   OCFDate,

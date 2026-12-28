@@ -1,6 +1,5 @@
 import type { AbsenceDescriptor, Blocker, OCFDate } from "@vestlang/types";
-import { assertNever } from "@vestlang/utils";
-import { gt } from "@vestlang/primitives";
+import { assertNever, gt } from "@vestlang/utils";
 import { foldBlocker } from "./blockerTree.js";
 
 // When a pending event is checked against a known date — a gate's boundary, or the

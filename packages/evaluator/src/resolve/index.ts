@@ -18,7 +18,6 @@ import type {
 import {
   allocateWithProvenance,
   installmentCapMessage,
-  lt,
   MAX_INSTALLMENTS,
 } from "@vestlang/primitives";
 import { expandTemplateToRawEvents } from "@vestlang/core";
@@ -26,6 +25,7 @@ import { programInstallmentTotal } from "@vestlang/walk";
 import {
   allocationFindingsFromFractions,
   analyzePrecision,
+  lt,
   numericToFraction,
 } from "@vestlang/utils";
 import { createEvaluationContext } from "../utils.js";
