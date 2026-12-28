@@ -9,10 +9,10 @@ import type {
 } from "@vestlang/types";
 import { isEmptySatisfiableSet, satisfiableSet } from "../src/window";
 
-// The static empty-window analysis, lifted from the linter into core so the
-// evaluator can classify a jointly-empty gate impossible (#287). It reads only
-// statically-datable anchors (plain fixed DATEs); anything else (an event base, an
-// offset) contributes the full line, so it can only ever under-report.
+// The static empty-window analysis, shared with the linter so the evaluator can
+// classify a jointly-empty gate impossible (#287). It reads only statically-datable
+// anchors (plain fixed DATEs); anything else (an event base, an offset) contributes
+// the full line, so it can only ever under-report.
 
 const dateBase = (value: OCFDate): VestingBase => ({ type: "DATE", value });
 const eventBase = (value: string): VestingBase => ({ type: "EVENT", value });

@@ -1,12 +1,13 @@
 // Cross-package parity oracle for the per-edge BEFORE/AFTER strictness rule.
 //
 // The meaning of bare vs STRICTLY BEFORE/AFTER lives in one place now —
-// core's `satisfiesRelation` — but it's consumed twice: the evaluator uses it to
-// decide whether a fixed-date proviso is satisfiable, and the linter uses it (via
-// its emptiness check) to flag a gate window that can never hold the anchor. This
-// test pins both consumers — and the primitive itself — to one hand-written
-// truth table, so a future edit that quietly shifts an encoding (the linter's
-// comparators/witness machinery, or even satisfiesRelation itself) breaks here.
+// `satisfiesRelation` in `@vestlang/conditions` — but it's consumed twice: the
+// evaluator uses it to decide whether a fixed-date proviso is satisfiable, and
+// the linter uses it (via its emptiness check) to flag a gate window that can
+// never hold the anchor. This test pins both consumers — and the primitive
+// itself — to one hand-written truth table, so a future edit that quietly
+// shifts an encoding (the linter's comparators/witness machinery, or even
+// satisfiesRelation itself) breaks here.
 //
 // The expected outcomes are derived by hand from the spec, NOT from
 // satisfiesRelation, on purpose: if the oracle called the same primitive the
@@ -28,7 +29,7 @@ import type {
   EvaluatedSchedule,
   OCFDate,
 } from "@vestlang/types";
-import { satisfiesRelation } from "@vestlang/primitives";
+import { satisfiesRelation } from "@vestlang/conditions";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
 import { evaluateProgram } from "@vestlang/evaluator";
@@ -56,7 +57,7 @@ const LATER: OCFDate = "2025-12-31";
 // (#409), so a DSL-routed cell can't use it; 9999-12-30 is the highest gate base
 // these cells can express. The witness-overflow regression (a STRICTLY AFTER gate
 // whose lower edge sits at the true last representable day) is exercised directly,
-// off the DSL, in packages/primitives/tests/window.test.ts.
+// off the DSL, in packages/conditions/tests/window.test.ts.
 const NEAR_MAX: OCFDate = "9999-12-30";
 const MIN: OCFDate = "0001-01-01";
 

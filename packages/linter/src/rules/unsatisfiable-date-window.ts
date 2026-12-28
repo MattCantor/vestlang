@@ -3,7 +3,7 @@ import {
   nonEmpty,
   satisfiableSet,
   type Window,
-} from "@vestlang/primitives";
+} from "@vestlang/conditions";
 import { assertNever } from "@vestlang/utils";
 import type { Condition } from "@vestlang/types";
 import { RuleModule } from "../types.js";

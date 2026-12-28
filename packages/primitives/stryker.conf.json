@@ -8,7 +8,6 @@
     "src/dates.ts",
     "src/kernel.ts",
     "src/fold.ts",
-    "src/window.ts",
     "src/limits.ts"
   ],
   "coverageAnalysis": "perTest",

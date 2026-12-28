@@ -1,4 +1,4 @@
-import { analyzeSameAnchorGate } from "@vestlang/primitives";
+import { analyzeSameAnchorGate } from "@vestlang/conditions";
 import { RuleModule } from "../types.js";
 
 const meta = {

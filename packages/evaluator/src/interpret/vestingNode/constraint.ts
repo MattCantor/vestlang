@@ -11,7 +11,7 @@ import type {
   UnresolvedNode,
   VestingNode,
 } from "@vestlang/types";
-import { satisfiesRelation } from "@vestlang/primitives";
+import { satisfiesRelation } from "@vestlang/conditions";
 import { addMonthsExact, stepByOffsets } from "../time.js";
 import { withBoundary } from "../boundary.js";
 

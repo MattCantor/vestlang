@@ -210,6 +210,34 @@ importers:
         specifier: ^4.0
         version: 4.3.5
 
+  packages/conditions:
+    dependencies:
+      '@vestlang/primitives':
+        specifier: workspace:*
+        version: link:../primitives
+      '@vestlang/types':
+        specifier: workspace:*
+        version: link:../types
+      '@vestlang/utils':
+        specifier: workspace:*
+        version: link:../utils
+    devDependencies:
+      '@stryker-mutator/core':
+        specifier: ^9.6.1
+        version: 9.6.1(@types/node@24.5.2)
+      '@stryker-mutator/vitest-runner':
+        specifier: ^9.6.1
+        version: 9.6.1(@stryker-mutator/core@9.6.1(@types/node@24.5.2))(vitest@3.2.4(@types/debug@4.1.12)(@types/node@24.5.2)(jiti@2.7.0)(lightningcss@1.30.2)(terser@5.44.0)(tsx@4.20.5)(yaml@2.9.0))
+      rimraf:
+        specifier: ^6.0.1
+        version: 6.0.1
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.2
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.4(@types/debug@4.1.12)(@types/node@24.5.2)(jiti@2.7.0)(lightningcss@1.30.2)(terser@5.44.0)(tsx@4.20.5)(yaml@2.9.0)
+
   packages/core:
     dependencies:
       '@open-captable/ocf-types':
@@ -265,6 +293,9 @@ importers:
 
   packages/evaluator:
     dependencies:
+      '@vestlang/conditions':
+        specifier: workspace:*
+        version: link:../conditions
       '@vestlang/core':
         specifier: workspace:*
         version: link:../core
@@ -342,6 +373,9 @@ importers:
 
   packages/linter:
     dependencies:
+      '@vestlang/conditions':
+        specifier: workspace:*
+        version: link:../conditions
       '@vestlang/dsl':
         specifier: workspace:*
         version: link:../dsl
@@ -708,6 +742,9 @@ importers:
 
   tests/integration:
     dependencies:
+      '@vestlang/conditions':
+        specifier: workspace:*
+        version: link:../../packages/conditions
       '@vestlang/dsl':
         specifier: workspace:*
         version: link:../../packages/dsl
@@ -720,9 +757,6 @@ importers:
       '@vestlang/normalizer':
         specifier: workspace:*
         version: link:../../packages/normalizer
-      '@vestlang/primitives':
-        specifier: workspace:*
-        version: link:../../packages/primitives
       '@vestlang/types':
         specifier: workspace:*
         version: link:../../packages/types
