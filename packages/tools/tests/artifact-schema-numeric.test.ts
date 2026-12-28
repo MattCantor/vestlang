@@ -54,11 +54,10 @@ describe("PERSISTED_ARTIFACT — Numeric percentage on the wire (#359 AC8)", () 
   });
 });
 
-// Issue #390 AC8 — the wire schema is a `z.union` of two `.strict()` arms that
-// enforces the optional-schedule invariant on untrusted input. The
-// `satisfies z.ZodType<PersistedArtifact>` pin is loose (Zod variance), so these
-// safeParse cases are the load-bearing guard, not the typecheck.
-describe("PERSISTED_ARTIFACT — optional-schedule invariant (#390 AC8)", () => {
+// A statement needs a schedule, an event condition, or both. The template field
+// takes any value and leaves that rule to core, so the types say nothing here and
+// only these cases show that the rule reaches untrusted input.
+describe("PERSISTED_ARTIFACT — a statement needs a schedule or an event", () => {
   const artifact = (statement: unknown) => ({
     template: {
       object_type: "VESTING_TERMS",
@@ -117,9 +116,8 @@ describe("PERSISTED_ARTIFACT — optional-schedule invariant (#390 AC8)", () => 
   });
 });
 
-// `order` is a 1-based sequence position, so the wire schema rejects order < 1 —
-// mirroring core validate.ts (`>= 1`) and the canonical interchange (OCF
-// OCFVestingStatement.order, minimum: 1). Enforced on both union arms.
+// `order` is a 1-based sequence position, so an artifact with order < 1 is
+// rejected, whichever kind of statement carries it.
 describe("PERSISTED_ARTIFACT — order is 1-based (>= 1)", () => {
   const artifact = (statement: unknown) => ({
     template: {
