@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { MAX_EVENTS } from "@vestlang/evaluator";
 import { inferSchedule, InferInputError } from "@vestlang/inferrer";
 import { errorDiagnostics, lintText } from "@vestlang/linter";
-import { MAX_INSTALLMENTS, MAX_EVENTS } from "@vestlang/primitives";
+import { MAX_INSTALLMENTS } from "@vestlang/primitives";
 import { stringify } from "@vestlang/render";
 import {
   parseRaw,

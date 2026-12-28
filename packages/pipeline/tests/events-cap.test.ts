@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MAX_EVENTS } from "@vestlang/primitives";
+import { MAX_EVENTS } from "@vestlang/evaluator";
 import {
   runEvaluate,
   runAsOf,

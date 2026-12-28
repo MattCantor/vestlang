@@ -12,6 +12,12 @@ export {
   type ResolvedAnchor,
 } from "./interpret/resolveVestingStart.js";
 export { evaluateProgramAsOf, type VestedResult } from "./asof.js";
+export {
+  coalesceAtGrantDate,
+  foldSameDateInstallments,
+  type CoalesceRow,
+} from "./coalesce.js";
+export { MAX_EVENTS } from "./limits.js";
 
 // Persistence / sidecar — consumed by @vestlang/pipeline (persist/rehydrate
 // orchestration, behind the vestlang_persist / vestlang_rehydrate MCP tools)

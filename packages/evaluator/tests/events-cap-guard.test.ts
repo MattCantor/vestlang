@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
-import { MAX_EVENTS } from "@vestlang/primitives";
 import type { AsOfContextInput } from "@vestlang/types";
 import { evaluateProgram } from "../src/index.js";
+import { MAX_EVENTS } from "../src/limits.js";
 
 // The events map is bounded at context creation, on the same funnel that
 // calendar-validates the dates. Every evaluator entry routes through

@@ -11,13 +11,11 @@ import {
   evaluateProgramAsOf,
   evaluateClauseGroups,
   chainGroupIndices,
-  type StatementContribution,
-} from "@vestlang/evaluator";
-import {
   coalesceAtGrantDate,
   foldSameDateInstallments,
   type CoalesceRow,
-} from "@vestlang/primitives";
+  type StatementContribution,
+} from "@vestlang/evaluator";
 import { toScheduleView, reasonToString, type ScheduleView } from "./view.js";
 import { evaluateProgramWithRecovery } from "@vestlang/recover";
 import type {

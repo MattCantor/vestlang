@@ -11,7 +11,7 @@ import {
   isContingentStartSentinel,
   isValidCalendarDate,
 } from "@vestlang/utils";
-import { MAX_EVENTS, eventsCapMessage } from "@vestlang/primitives";
+import { MAX_EVENTS, eventsCapMessage } from "./limits.js";
 
 // One builder over both context flavors: hand it a structure (no-`asOf`) input
 // and you get a `ResolutionContext` back; hand it an as-of input and the `asOf`

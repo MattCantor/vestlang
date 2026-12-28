@@ -1,7 +1,8 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
-import { MAX_INSTALLMENTS, MAX_EVENTS } from "@vestlang/primitives";
+import { MAX_EVENTS } from "@vestlang/evaluator";
+import { MAX_INSTALLMENTS } from "@vestlang/primitives";
 import { createServer } from "../src/server.js";
 
 // Tool descriptions are the behavioral contract LLM clients act on, so a stale one
