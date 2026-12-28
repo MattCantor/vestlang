@@ -5,25 +5,48 @@
 // and the evaluator's sidecar family. Only the schema lives here; the persist /
 // rehydrate orchestration is in `@vestlang/pipeline`.
 //
-// The canonical *template* (and its scalars) isn't declared here — it's
-// imported from the one shared schema in `@vestlang/primitives`, so this surface
-// can't drift from the compiler's. The wrapper, the runtime, the sidecar, and the
-// ISO-date scalar stay local: the runtime is a *firing-free* shape this package
-// owns, and the wrapper carries the `satisfies`/`.describe` the tool table needs.
+// The template is the exception: `@vestlang/core` judges it, so the tool accepts
+// exactly the templates the compiler does. What clients are shown for that field
+// is a separate, hand-written description (./template-description.ts).
 
 import { z } from "zod";
 import {
   VESTLANG_SIDECAR_NAMESPACE,
   type PersistedArtifact,
 } from "@vestlang/evaluator";
-import { TEMPLATE } from "@vestlang/primitives";
-import type { RuntimeBase } from "@vestlang/types";
+import { validateVestingScheduleTemplate } from "@vestlang/core";
+import type { OCFVestingTermsV2, RuntimeBase } from "@vestlang/types";
 import { ISO_DATE } from "./iso-date.js";
 import { VESTING_DAY_OF_MONTH } from "./schemas.js";
+import { TEMPLATE_DESCRIPTION } from "./template-description.js";
 
 /* ------------------------
  * Zod schemas for the artifact (the rehydrate tool's input)
  * ------------------------ */
+
+// Core reports where an error is as a string, `statements[0].schedule.period`; zod
+// wants the segments, with array positions as numbers. The template itself is "".
+// Core doesn't escape key names, so an unknown key containing a dot or a bracket
+// comes out split.
+const toIssuePath = (path: string): (string | number)[] =>
+  [...path.matchAll(/\[(\d+)\]|[^.[]+/g)].map(([name, index]) =>
+    index === undefined ? name : Number(index),
+  );
+
+// The cast is safe because anything that gets through has passed core's check.
+// `.meta` comes last: zod attaches metadata to one schema instance, and adding a
+// check afterwards would make a new one without it.
+const TEMPLATE_FIELD = z
+  .unknown()
+  .superRefine((template, ctx) => {
+    const { errors } = validateVestingScheduleTemplate(
+      template as OCFVestingTermsV2,
+    );
+    for (const { path, message } of errors) {
+      ctx.addIssue({ code: "custom", message, path: toIssuePath(path) });
+    }
+  })
+  .meta(TEMPLATE_DESCRIPTION) as z.ZodType<OCFVestingTermsV2>;
 
 // The stored runtime is `StoredTerms` — firing-free by construction (eventFirings
 // is unrepresentable on the type). The schema mirrors that: there is no
@@ -54,11 +77,11 @@ const SIDECAR = z.strictObject({
 
 // `satisfies z.ZodType<PersistedArtifact>` pins the schema to the canonical type:
 // drift between this wire schema and `@vestlang/evaluator`'s `PersistedArtifact`
-// fails typecheck rather than slipping through silently. The nested `template` is
-// the shared Mini schema; a full-zod object accepts a Mini child at runtime.
+// fails typecheck rather than slipping through silently. That covers the runtime
+// and the sidecar; the template's type is asserted on its field above.
 export const PERSISTED_ARTIFACT = z
   .strictObject({
-    template: TEMPLATE,
+    template: TEMPLATE_FIELD,
     runtime: RUNTIME,
     sidecar: SIDECAR.optional(),
   })

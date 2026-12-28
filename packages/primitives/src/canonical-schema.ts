@@ -1,14 +1,11 @@
-// The one shared Zod schema for the canonical vesting *template* — the
-// interchange shape both the reference compiler (`@vestlang/core`) and the MCP
-// server's persisted-artifact validator parse untrusted wire input against. Before
-// this module the two kept the same rules in lockstep by hand and drifted; now the
-// definition lives once and the lockstep is compile-time.
+// The Zod schema for the canonical vesting *template*, the interchange shape.
+// `@vestlang/core` parses untrusted templates against it, and everything else that
+// needs a verdict (the MCP server's rehydrate tool, for one) asks core rather than
+// using this schema directly.
 //
 // Authored in Zod 4 Mini (`zod/mini`) on purpose: `core` inlines its validation
 // code into the published bundle, and Mini's tree-shakeable surface keeps that
-// bundle small. The outer `PERSISTED_ARTIFACT` wrapper in `@vestlang/tools` stays full
-// `zod` (it wants `.describe()` and the `satisfies` pin); a full-`zod` object
-// accepts a Mini child at runtime.
+// bundle small.
 //
 // The scalar fields and the collection invariants emit the exact messages the
 // hand-rolled validator used, so the message assertions downstream keep passing.

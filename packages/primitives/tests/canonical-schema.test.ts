@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { TEMPLATE, zodIssuesToValidationErrors } from "../src/canonical-schema";
+import { installmentCapMessage, MAX_INSTALLMENTS } from "../src/limits";
 
 // Run a template through the shared schema and the adapter, the way core does.
 const validate = (t: unknown) => {
@@ -286,6 +287,71 @@ describe("shared schema — wire-input corners", () => {
     expect(errors).toContainEqual({
       path: "statements[0]",
       message: "must be an object",
+    });
+  });
+});
+
+describe("rules on an otherwise well-formed template", () => {
+  const schedule = { occurrences: 4, period: 1, period_type: "MONTHS" };
+
+  it("accepts a plain scheduled template", () => {
+    expect(validate(tmpl([scheduledStatement()])).valid).toBe(true);
+  });
+
+  it.each([
+    [
+      "an empty id",
+      { ...tmpl([scheduledStatement()]), id: "" },
+      "id",
+      "must be a non-empty string",
+    ],
+    [
+      "an empty statement list",
+      tmpl([]),
+      "statements",
+      "must be a non-empty array",
+    ],
+    [
+      "a percentage too large to hold exactly",
+      tmpl([scheduledStatement({ percentage: "99999999999999999999" })]),
+      "statements[0].percentage",
+      "is too large to represent exactly",
+    ],
+    [
+      "a negative percentage",
+      tmpl([scheduledStatement({ percentage: "-0.5" })]),
+      "statements[0].percentage",
+      "must be >= 0",
+    ],
+    [
+      "a schedule with no occurrences",
+      tmpl([scheduledStatement({ schedule: { ...schedule, occurrences: 0 } })]),
+      "statements[0].schedule.occurrences",
+      "must be an integer >= 1",
+    ],
+    [
+      "two statements with the same order",
+      tmpl([
+        scheduledStatement({ percentage: "0.5" }),
+        scheduledStatement({ percentage: "0.5" }),
+      ]),
+      "statements",
+      "duplicate order 1 at indices [0, 1]",
+    ],
+    [
+      "more installments than the cap",
+      tmpl([
+        scheduledStatement({
+          schedule: { ...schedule, occurrences: MAX_INSTALLMENTS + 1 },
+        }),
+      ]),
+      "statements",
+      installmentCapMessage(MAX_INSTALLMENTS + 1),
+    ],
+  ])("rejects %s", (_what, template, path, message) => {
+    expect(validate(template)).toEqual({
+      valid: false,
+      errors: [{ path, message }],
     });
   });
 });
