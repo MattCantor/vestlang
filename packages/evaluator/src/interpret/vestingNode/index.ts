@@ -10,7 +10,7 @@ import type {
 import {
   isEmptySatisfiableSet,
   isSameAnchorImpossible,
-} from "@vestlang/primitives";
+} from "@vestlang/conditions";
 import { isImpossibleBlocker } from "../blockerTree.js";
 import { createGateImpossibleBlocker } from "./constraint.js";
 import { evaluateVestingBase } from "./vestingBase.js";

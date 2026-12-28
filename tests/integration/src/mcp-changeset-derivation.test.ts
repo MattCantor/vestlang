@@ -21,6 +21,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 // The engine packages tsdown inlines into the published mcp-server bundle.
 const BUNDLED_ENGINE = [
+  "conditions",
   "core",
   "dsl",
   "evaluator",

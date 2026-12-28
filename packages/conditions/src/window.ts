@@ -14,8 +14,9 @@
 // the gated node impossible).
 
 import type { Condition, OCFDate, VestingNode } from "@vestlang/types";
-import { assertNever } from "@vestlang/utils";
-import { addDays, lt, satisfiesRelation } from "./dates.js";
+import { addDays } from "@vestlang/primitives";
+import { assertNever, lt } from "@vestlang/utils";
+import { satisfiesRelation } from "./relation.js";
 
 interface Bound {
   date: OCFDate;
@@ -184,8 +185,8 @@ const intersectSets = (a: IntervalSet, b: IntervalSet): IntervalSet => {
 };
 
 // Map a condition to its satisfiable set. The per-edge strictness rule (bare
-// AFTER/BEFORE are non-strict, >=/<=; STRICTLY makes them strict, >/<) is core's
-// `satisfiesRelation`, the same primitive the evaluator decides a proviso with —
+// AFTER/BEFORE are non-strict, >=/<=; STRICTLY makes them strict, >/<) is
+// `satisfiesRelation`, the same function the evaluator decides a proviso with —
 // see `isEmpty`, where it does the emptiness check. AND intersects, OR unions; an
 // anchor we can't statically date contributes the full line `[{}]`, which keeps
 // the analysis sound: it can only under-report, never false-positive on something
