@@ -36,10 +36,10 @@ export function addPeriod(
  * `{ diff: k, remainderDays: 0 }`.
  *
  * The two directions aren't mirror images near a month-end, because the step
- * always starts at `from` and so clamps to the month it lands in. Jan 31 → Feb 28
- * is one whole month: that is where a one-month step from Jan 31 lands. Going
- * back, a one-month step from Feb 28 lands on Jan 28, which overshoots Jan 31, so
- * Feb 28 → Jan 31 is zero months and −28 days.
+ * always starts at `from` and so clamps to the month it lands in. In a non-leap
+ * year, Jan 31 → Feb 28 is one whole month: that is where a one-month step from
+ * Jan 31 lands. Going back, a one-month step from Feb 28 lands on Jan 28, which
+ * overshoots Jan 31, so Feb 28 → Jan 31 is zero months and −28 days.
  */
 export function monthsBetween(
   from: OCFDate,

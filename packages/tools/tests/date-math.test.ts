@@ -119,8 +119,8 @@ describe("monthsBetween", () => {
         diff: 1,
         remainderDays: 0,
       });
-      // Backward, no clamp applies (Jan 31 is a real day of January), so Feb 29
-      // → Jan 31 is short of a whole month: 0 months, 29 days back.
+      // Backward, a one-month step from Feb 29 lands on Jan 29, past Jan 31, so
+      // Feb 29 → Jan 31 is short of a whole month: 0 months, 29 days back.
       expect(monthsBetween("2024-02-29", "2024-01-31")).toEqual({
         diff: 0,
         remainderDays: -29,
