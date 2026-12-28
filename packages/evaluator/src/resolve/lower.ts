@@ -22,7 +22,12 @@ import type {
   OCFDate,
 } from "@vestlang/types";
 import { stringifyVestingNodeExpr } from "@vestlang/render";
-import { CONTINGENT_START_SENTINEL, apportionStored } from "@vestlang/utils";
+import {
+  CONTINGENT_START_SENTINEL,
+  apportionStored,
+  eq,
+  laterOf as laterOfDates,
+} from "@vestlang/utils";
 import type {
   OCFVestingScheduleCliff,
   Fraction,
@@ -35,11 +40,7 @@ import {
   DEFAULT_VESTING_DAY_OF_MONTH,
   RUNTIME_BASE_KEYS,
 } from "@vestlang/types";
-import {
-  advanceCursor,
-  eq,
-  laterOf as laterOfDates,
-} from "@vestlang/primitives";
+import { advanceCursor } from "@vestlang/primitives";
 import {
   eventBaseId,
   isGatedNode,
@@ -380,7 +381,7 @@ type ChainAnchor =
 
 // The later of a firing and an optional time-baseline floor — the fold point of an
 // event-held cliff (max(cliffDate, firing)), used by the THEN-chain handoff fold
-// below. A thin asymmetric wrapper over the symmetric `laterOf` primitive: it
+// below. A thin asymmetric wrapper over the symmetric `laterOf` helper: it
 // guards the absent floor (the firing alone) and keeps the firing-wins-on-tie
 // convention — when floor === firing, the firing-side date is returned. (The cliff
 // fold inside the shared grid helper applies the same max, but there the tie is

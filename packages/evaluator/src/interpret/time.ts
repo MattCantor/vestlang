@@ -4,9 +4,9 @@ import {
   addMonthsRule as addMonthsRulePrimitive,
 } from "@vestlang/primitives";
 
-// Date math lives once, in @vestlang/primitives (dependency-free, UTC-safe
-// stepping, exact ISO-string comparison). Everything — including the evaluator's
-// own internals — imports those primitives straight from there. The one piece
+// Date stepping lives once, in @vestlang/primitives (dependency-free and
+// UTC-safe), and the evaluator's own internals import it straight from there.
+// Plain date comparison and day counting come from @vestlang/utils. The one piece
 // that can't be shared as-is is the day-of-month policy: the primitive takes a
 // plain VestingDayOfMonth, the evaluator carries it on its resolution context.
 // This module exists only to adapt addMonthsRule across that seam.

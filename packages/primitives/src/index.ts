@@ -6,7 +6,15 @@
 // and the installment cap. Pure substrate — no compiler, no resolution.
 // Fraction arithmetic and the contingent-start sentinel live in `@vestlang/utils`.
 
-export * from "./dates.js";
+// Named rather than `export *`: dates.ts also holds plain comparisons that only
+// the engine's own modules use. Front-end code gets those from `@vestlang/utils`.
+export {
+  addDays,
+  addMonthsRule,
+  addPeriod,
+  advanceCursor,
+  satisfiesRelation,
+} from "./dates.js";
 export * from "./allocate.js";
 export * from "./fold.js";
 export * from "./kernel.js";

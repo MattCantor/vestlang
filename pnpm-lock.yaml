@@ -326,6 +326,9 @@ importers:
       '@vestlang/types':
         specifier: workspace:*
         version: link:../types
+      '@vestlang/utils':
+        specifier: workspace:*
+        version: link:../utils
     devDependencies:
       rimraf:
         specifier: ^6.0.1

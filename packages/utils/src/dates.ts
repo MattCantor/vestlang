@@ -1,11 +1,13 @@
 // Calendar-date helpers for canonical ISO dates (YYYY-MM-DD): the validity
-// guard every input boundary shares, plus "what's today" in the same form.
+// guard, "what's today" in the same form, comparisons, and day counting.
 //
-// The date *arithmetic* lives in @vestlang/primitives; this is just the guard that
-// every input boundary shares — the grammar's DATE literal and the MCP server's
-// zod schema both reject impossible dates through here, so "is 2025-02-31 a real
-// date?" gets one answer instead of three. Dependency-free, like the rest of
-// this package.
+// The guard is shared by every input boundary — the grammar's DATE literal and
+// the MCP server's zod schema both reject impossible dates through here, so "is
+// 2025-02-31 a real date?" gets one answer instead of three.
+//
+// Nothing here knows a vesting rule. Stepping a date by a period, where the
+// day-of-month policy and month-end clamp come in, belongs to
+// @vestlang/primitives. Dependency-free, like the rest of this package.
 
 import type { OCFDate } from "@vestlang/types";
 
@@ -80,3 +82,26 @@ export function todayISO(): OCFDate {
   const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
+
+// Zero-padded ISO dates sort lexicographically, so string order is calendar order.
+export const lt = (a: OCFDate, b: OCFDate): boolean => a < b;
+export const gt = (a: OCFDate, b: OCFDate): boolean => a > b;
+export const eq = (a: OCFDate, b: OCFDate): boolean => a === b;
+
+/** The later of two dates. */
+export const laterOf = (a: OCFDate, b: OCFDate): OCFDate => (a > b ? a : b);
+
+// Epoch milliseconds at UTC midnight. `Date.UTC` would be shorter, but it remaps
+// years 0–99 to 1900–1999; `setUTCFullYear` takes the year as given.
+const utcMidnight = (iso: OCFDate): number => {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(0).setUTCFullYear(year, month - 1, day);
+};
+
+/**
+ * Whole calendar days from `a` to `b`, negative when `b` precedes `a`. Counting
+ * between UTC midnights keeps the division exact: no DST shift leaves a partial
+ * day to round off.
+ */
+export const daysBetween = (a: OCFDate, b: OCFDate): number =>
+  (utcMidnight(b) - utcMidnight(a)) / 86_400_000;

@@ -38,8 +38,8 @@ import type {
   OCFPeriodType,
   VestingDayOfMonth,
 } from "@vestlang/types";
-import { addPeriod, daysBetween, gridDate, gt } from "@vestlang/primitives";
-import { fractionToNumeric } from "@vestlang/utils";
+import { addPeriod, gridDate } from "@vestlang/primitives";
+import { daysBetween, fractionToNumeric, gt } from "@vestlang/utils";
 import {
   eventBaseId,
   referencesEvent,

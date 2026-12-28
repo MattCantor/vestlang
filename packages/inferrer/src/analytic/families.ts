@@ -30,7 +30,8 @@
 //
 // A family that can't read the stream yields nothing and the next one is tried.
 
-import { addMonthsRule, addDays, daysBetween } from "@vestlang/primitives";
+import { addMonthsRule, addDays } from "@vestlang/primitives";
+import { daysBetween } from "@vestlang/utils";
 import type { OCFDate, VestingDayOfMonth } from "@vestlang/types";
 import type { Candidate } from "./emit.js";
 import {

@@ -2,8 +2,8 @@
 // shared everywhere — exact-rational fraction arithmetic, the OCF `Numeric`
 // parse/render boundary, the over/under-allocation findings rule, the
 // decimal-percentage precision analyzer, the selector-keyword display helper,
-// calendar-date validation, and the `assertNever` exhaustiveness guard. Sits
-// below even the engine substrate (`@vestlang/primitives`), so the
+// calendar-date validation, comparison and day counting, and the `assertNever`
+// exhaustiveness guard. Sits below even the engine substrate (`@vestlang/primitives`), so the
 // authoring-time linter and the input boundaries can share these without an edge
 // onto the compiler or evaluator.
 

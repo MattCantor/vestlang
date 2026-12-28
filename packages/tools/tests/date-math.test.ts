@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { addPeriod, dateDiff, resolveVestingDay } from "../src/date-math.js";
+import {
+  addPeriod,
+  dateDiff,
+  monthsBetween,
+  resolveVestingDay,
+} from "../src/date-math.js";
 
 describe("addPeriod", () => {
   it("adds months with day clamping (leap year)", () => {
@@ -58,9 +63,106 @@ describe("addPeriod — year range", () => {
   });
 });
 
-// The whole-month arithmetic and its parity property are tested in core, where
-// monthsBetween lives (packages/core/tests/dates.test.ts). These cases only guard
-// the thin wrapper: the days/months dispatch and the snake_case reshaping.
+describe("monthsBetween", () => {
+  // The defining property: monthsBetween inverts addPeriod(…, MONTHS) under the
+  // default day-of-month rule, exactly, both directions, whatever clamp policy
+  // the engine's month stepper uses.
+  it("inverts addPeriod(MONTHS) exactly: k months → k rem 0", () => {
+    const anchors = [
+      "2025-01-31", // Jan-31: every monthly landing clamps in short months
+      "2024-02-29", // leap-day anchor
+      "2024-01-31", // Jan-31 in a leap year
+      "2025-01-15", // ordinary mid-month day
+      "2025-01-30", // Jan-30: clamps in Feb but not elsewhere
+      "2025-04-30", // Apr-30: a 30-day month-end
+    ] as const;
+    for (const anchor of anchors) {
+      for (let k = 0; k <= 24; k++) {
+        const forward = addPeriod(anchor, k, "months", "VESTING_START_DAY");
+        expect(monthsBetween(anchor, forward)).toEqual({
+          diff: k,
+          remainderDays: 0,
+        });
+      }
+      // Reverse from k=1 (k=0 would assert -0, which toEqual treats as distinct
+      // from the +0 diff returns).
+      for (let k = 1; k <= 24; k++) {
+        const backward = addPeriod(anchor, -k, "months", "VESTING_START_DAY");
+        expect(monthsBetween(anchor, backward)).toEqual({
+          diff: -k,
+          remainderDays: 0,
+        });
+      }
+    }
+  });
+
+  // A one-month step from Jan 31 lands on Feb's last day, so reaching that day
+  // completes the month.
+  it("credits a forward month-end clamp as a full month", () => {
+    expect(monthsBetween("2024-01-31", "2024-02-29").diff).toBe(1); // leap
+    expect(monthsBetween("2023-01-31", "2023-02-28").diff).toBe(1); // non-leap
+  });
+
+  describe("signed direction, asymmetric at the clamp", () => {
+    it("returns a negative diff for a backward whole-month span", () => {
+      expect(monthsBetween("2025-04-15", "2025-01-15").diff).toBe(-3);
+    });
+
+    it("is sign-symmetric when no endpoint hits a clamp (day ≤ 28)", () => {
+      expect(monthsBetween("2025-01-15", "2025-04-15").diff).toBe(3);
+      expect(monthsBetween("2025-04-15", "2025-01-15").diff).toBe(-3);
+    });
+
+    it("is asymmetric across a clamp pair", () => {
+      // Forward, the Feb-29 landing counts as a whole month from Jan 31.
+      expect(monthsBetween("2024-01-31", "2024-02-29")).toEqual({
+        diff: 1,
+        remainderDays: 0,
+      });
+      // Backward, a one-month step from Feb 29 lands on Jan 29, past Jan 31, so
+      // Feb 29 → Jan 31 is short of a whole month: 0 months, 29 days back.
+      expect(monthsBetween("2024-02-29", "2024-01-31")).toEqual({
+        diff: 0,
+        remainderDays: -29,
+      });
+    });
+  });
+
+  describe("remainder days, signed", () => {
+    it("forward non-whole span", () => {
+      expect(monthsBetween("2024-01-15", "2024-02-20")).toEqual({
+        diff: 1,
+        remainderDays: 5,
+      });
+    });
+
+    it("backward non-whole span", () => {
+      expect(monthsBetween("2025-01-15", "2024-12-10")).toEqual({
+        diff: -1,
+        remainderDays: -5,
+      });
+    });
+  });
+
+  it("is zero months, zero days for the same date", () => {
+    expect(monthsBetween("2025-01-15", "2025-01-15")).toEqual({
+      diff: 0,
+      remainderDays: 0,
+    });
+  });
+
+  // A whole month from Jan 31 is Feb 29, so Feb 10 falls short of it: 0 months and
+  // 10 days, not 1 month with a negative remainder.
+  it("forward partial month under a month-end clamp: Jan 31 → Feb 10 is 0 months, 10 days", () => {
+    expect(monthsBetween("2024-01-31", "2024-02-10")).toEqual({
+      diff: 0,
+      remainderDays: 10,
+    });
+  });
+});
+
+// The whole-month arithmetic is covered by the monthsBetween cases above. These
+// guard the wrapper: the days/months dispatch and the snake_case reshaping.
 describe("dateDiff — dispatch and response shaping", () => {
   it("days case returns just { diff }, with no remainder_days key", () => {
     expect(dateDiff("2025-01-01", "2025-01-15", "days")).toEqual({ diff: 14 });
@@ -70,9 +172,8 @@ describe("dateDiff — dispatch and response shaping", () => {
     expect(dateDiff("2025-01-31", "2025-01-01", "days")).toEqual({ diff: -30 });
   });
 
-  it("reshapes core's remainderDays into snake_case remainder_days", () => {
-    // Forward whole, forward partial, backward partial — each delegated to core
-    // and surfaced as { diff, remainder_days }.
+  it("reshapes remainderDays into snake_case remainder_days", () => {
+    // Forward whole, forward partial, backward partial.
     expect(dateDiff("2025-01-31", "2025-02-28", "months")).toEqual({
       diff: 1,
       remainder_days: 0,
