@@ -217,7 +217,7 @@ describe("the published input schema", () => {
   });
 
   it("explains the template and every field in it", () => {
-    expect(TEMPLATE_DESCRIPTION.description).not.toBe("");
+    expect(TEMPLATE_DESCRIPTION.description.trim()).toBeTruthy();
     for (const { field, property } of FIELDS) {
       expect(property.description?.trim(), field).toBeTruthy();
     }

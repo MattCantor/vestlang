@@ -19,7 +19,7 @@ import {
 const ORDER = {
   type: "integer",
   description:
-    "Position in the sequence, counting from 1. No two statements may share a number. Each schedule starts where the one before it ends.",
+    "Position in the sequence, counting from 1. No two statements may share a number. Each schedule starts where the one before it ends; a statement held for an event does not delay the ones after it.",
 } as const;
 
 const STATEMENT_PERCENTAGE = {
@@ -37,7 +37,7 @@ const EVENT_CONDITION = {
     event_id: {
       type: "string",
       description:
-        "Name of the event. Must not be empty. Names of the form evt:1 stand for a combined condition spelled out in the artifact's sidecar.",
+        "Name of the event. Must not be empty. Names of the form evt:1 are reserved for conditions spelled out in the artifact's sidecar; use one only with a matching sidecar entry.",
     },
   },
   required: ["event_id"],
@@ -47,7 +47,7 @@ const EVENT_CONDITION = {
 const CLIFF = {
   type: "object",
   description:
-    "Optional. Nothing vests before the cliff date; a lump vests on it, and the rest is spread evenly over the installments after it.",
+    "Optional. Nothing vests before the cliff date; a lump vests on it, and the rest is spread evenly over the installments after it. A percentage below 1 needs at least one installment after the cliff date.",
   properties: {
     length: {
       type: "integer",
@@ -122,7 +122,7 @@ const SCHEDULED_STATEMENT = {
 const MILESTONE_STATEMENT = {
   type: "object",
   description:
-    "A pure milestone: a statement with no schedule that vests in full when its event happens.",
+    "A pure milestone: a statement with no schedule. It vests in full on the event date, or where the preceding schedules end if that is later.",
   properties: {
     order: ORDER,
     event_condition: {
@@ -138,7 +138,7 @@ const MILESTONE_STATEMENT = {
 export const TEMPLATE_DESCRIPTION = {
   type: "object",
   description:
-    "The stored vesting template: what vests, in what order, and on what schedule. Dates specific to a grant live in the artifact's runtime.",
+    "The stored vesting template: what vests, in what order, and on what schedule. A grant's own start and grant dates live in the artifact's runtime, not here.",
   properties: {
     object_type: {
       type: "string",
