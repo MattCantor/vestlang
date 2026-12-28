@@ -269,9 +269,9 @@ export type SymbolicInstallment = UnresolvedInstallment | ImpossibleInstallment;
 
 // One pre-fold position a folded grant-date line absorbed: the grid date a share
 // would have vested on before the grant-date fold relocated it, paired with the
-// integer shares that landed there. The merge primitive carries these into the
-// fold and the breakdown row type surfaces them; it lives here (not in the
-// evaluator) because `@vestlang/primitives` references it on its `CoalesceRow`.
+// integer shares that landed there. The evaluator's grant-date merge carries these
+// through on its `CoalesceRow`; the type lives here because the breakdown row
+// below, a shared result shape, surfaces them.
 export interface ScheduledFold {
   scheduledDate: OCFDate;
   amount: number;

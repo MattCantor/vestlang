@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { MAX_EVENTS } from "@vestlang/primitives";
+import { MAX_EVENTS } from "@vestlang/evaluator";
 import { createServer } from "../src/server.js";
 
 // Every tool that accepts an events record caps it at the zod boundary, so an

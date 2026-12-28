@@ -1,7 +1,7 @@
 // The input pieces several tools share.
 
 import { z } from "zod";
-import { MAX_EVENTS } from "@vestlang/primitives";
+import { MAX_EVENTS } from "@vestlang/evaluator";
 import {
   DEFAULT_VESTING_DAY_OF_MONTH,
   VESTING_DAY_OF_MONTH_VALUES,
