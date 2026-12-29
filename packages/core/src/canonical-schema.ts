@@ -1,7 +1,7 @@
 // The Zod schema for the canonical vesting *template*, the interchange shape.
-// `@vestlang/core` parses untrusted templates against it, and everything else that
-// needs a verdict (the MCP server's rehydrate tool, for one) asks core rather than
-// using this schema directly.
+// `validate.ts` parses untrusted templates against it. The schema is not part of
+// core's public API: a caller that needs a verdict (the MCP server's rehydrate tool,
+// for one) calls the validator.
 //
 // Authored in Zod 4 Mini (`zod/mini`) on purpose: `core` inlines its validation
 // code into the published bundle, and Mini's tree-shakeable surface keeps that
@@ -22,14 +22,13 @@ import {
   PERIOD_TYPE_VALUES,
   VESTING_DAY_OF_MONTH_VALUES,
 } from "@vestlang/types";
-import { isValidCalendarDate, tryNumericToFraction } from "@vestlang/utils";
-
-import { installmentCapMessage, MAX_INSTALLMENTS } from "./limits.js";
+import { tryNumericToFraction } from "@vestlang/utils";
+import { installmentCapMessage, MAX_INSTALLMENTS } from "@vestlang/primitives";
 
 /* ------------------------------------------------------------------ *
- * The ValidationError shape core hands back. Declared here, since core consumes
- * this module and not the other way round, and core re-exports it. It is a plain
- * shape, so zod stays out of core's public types.
+ * The ValidationError shape core hands back. Declared here, next to the adapter
+ * that builds it, and re-exported by `validate.ts`. It is a plain shape, so zod
+ * stays out of core's public types.
  * ------------------------------------------------------------------ */
 
 export interface ValidationError {
@@ -57,26 +56,9 @@ const boundedInt = (min: number, message: string) =>
     }),
   );
 
-// The OCF `Numeric` decimal grammar, shared with the rest of the repo. A bare
-// regex match — the bound checks live in the percentage fields below.
-export const NUMERIC = z
-  .string()
-  .check(z.regex(new RegExp(NUMERIC_PATTERN_SOURCE)));
-
-export const PERIOD_TYPE = z.enum([...PERIOD_TYPE_VALUES], {
+const PERIOD_TYPE = z.enum([...PERIOD_TYPE_VALUES], {
   error: `must be one of ${PERIOD_TYPE_VALUES.join(", ")}`,
 });
-
-// A real calendar date in `YYYY-MM-DD` form — regex shape plus the leap-aware
-// validity check, so `2025-02-31` is rejected rather than silently rolled.
-export const CALENDAR_DATE = z
-  .string()
-  .check(
-    z.refine(
-      (s) => isValidCalendarDate(s),
-      "must be a real calendar date (YYYY-MM-DD)",
-    ),
-  );
 
 // A statement's share of the whole grant. A regex match can confirm the *shape*
 // but not the value: an oversized-but-well-formed Numeric (one that can't round-
@@ -84,7 +66,7 @@ export const CALENDAR_DATE = z
 // allocator emit negative installments. So parse non-throwingly and branch on the
 // result. The upper bound is deliberately *not* checked — a clause over 1 is the
 // evaluator's over-allocation finding, not a hard validator error.
-export const SHARE_OF_GRANT = z
+const SHARE_OF_GRANT = z
   .string({ error: "must be an OCF Numeric string" })
   .check(
     z.check((ctx) => {
@@ -113,7 +95,7 @@ export const SHARE_OF_GRANT = z
 // A cliff's share of its statement, which once parsed must lie in the closed unit
 // interval. Same malformed/oversized handling as the grant share, then a [0, 1]
 // bound check on the parsed value.
-export const SHARE_OF_STATEMENT = z
+const SHARE_OF_STATEMENT = z
   .string({ error: "must be an OCF Numeric string" })
   .check(
     z.check((ctx) => {
@@ -149,7 +131,7 @@ export const SHARE_OF_STATEMENT = z
  * Template structure
  * ------------------------------------------------------------------ */
 
-export const CLIFF = z.strictObject({
+const CLIFF = z.strictObject({
   length: boundedInt(0, "must be an integer >= 0"),
   period_type: PERIOD_TYPE,
   percentage: SHARE_OF_STATEMENT,
@@ -159,7 +141,7 @@ export const CLIFF = z.strictObject({
 // or a reserved synthetic `evt:<n>` whose recipe lives out-of-band in the
 // sidecar). The string error and the min-length error share one message so a
 // non-string and an empty string read identically.
-export const EVENT_CONDITION = z.strictObject({
+const EVENT_CONDITION = z.strictObject({
   event_id: z
     .string("must be a non-empty string")
     .check(z.minLength(1, "must be a non-empty string")),
@@ -170,7 +152,7 @@ export const EVENT_CONDITION = z.strictObject({
 // day-of-month policy: the compiler reads it per-segment (preferring it over the
 // grant-level runtime value), and it's meaningful only on a MONTHS/YEARS cadence —
 // a DAYS grid ignores it.
-export const SCHEDULE = z.strictObject({
+const SCHEDULE = z.strictObject({
   occurrences: boundedInt(1, "must be an integer >= 1"),
   period: boundedInt(0, "must be an integer >= 0"),
   period_type: PERIOD_TYPE,
@@ -181,7 +163,7 @@ export const SCHEDULE = z.strictObject({
 // A statement is exactly one of two shapes. Strict objects on both arms are what
 // forbid the neither-corner and a stray `schedule` on a milestone — a flat object
 // with a refinement could not.
-export const VESTING_STATEMENT = z.union([
+const VESTING_STATEMENT = z.union([
   // Scheduled (DATE / HYBRID): a `schedule`, optionally also an `event_condition`.
   z.strictObject({
     order: boundedInt(1, "must be an integer >= 1"),

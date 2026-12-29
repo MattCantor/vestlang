@@ -5,8 +5,8 @@ import { defineConfig } from "tsdown";
 // it while this ESM-first repo `import`s it natively. Core ships no runtime
 // dependencies: its internal runtime deps — `@vestlang/primitives` (the engine
 // substrate) and `@vestlang/utils` (fraction math, reached transitively) — are
-// *bundled in* rather than shipped, along with `zod`, which rides in
-// transitively through the shared canonical schema.
+// *bundled in* rather than shipped, along with `zod`, a devDependency that only
+// the template schema (`src/canonical-schema.ts`) uses.
 //
 // tsdown, not tsup (#542): tsup's declaration bundler (rollup-plugin-dts)
 // mis-resolved zod v4's declaration layout — zod's `.d.cts` files re-export via
@@ -55,8 +55,8 @@ export default defineConfig([
     clean: false,
     deps: {
       alwaysBundle: [/@vestlang\//],
-      // zod would be auto-bundled here too (it's undeclared in core's manifest,
-      // and phantom deps bundle when used) — force it external instead.
+      // zod would be auto-bundled here too (it's a devDependency, and those
+      // bundle when used) — force it external instead.
       neverBundle: [/^zod(\/|$)/],
     },
     // Without this, the externalized zod survives as a bare `import "zod/mini"`

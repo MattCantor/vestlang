@@ -13,4 +13,3 @@ export * from "./fold.js";
 export * from "./kernel.js";
 export * from "./grid.js";
 export * from "./limits.js";
-export * from "./canonical-schema.js";

@@ -59,7 +59,8 @@
     "rimraf": "^6.0.1",
     "tsdown": "^0.22.8",
     "typescript": "^5.9.2",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "zod": "^4.0"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
