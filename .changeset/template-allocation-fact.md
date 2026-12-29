@@ -11,4 +11,4 @@
 
 The under-allocation warning used to be skipped for a zero-share grant. `status` says `"under"` whatever the grant size, so a caller that wants that exception should check the share count itself.
 
-The MCP server's tools behave as before.
+The MCP server's tools behave as before, with one narrow exception in `vestlang_rehydrate`: a stored template whose percentages are each valid but add up to an enormous total (hundreds of thousands of times the grant) used to be refused as a malformed percentage and is now refused as over-allocating. It is refused either way.
