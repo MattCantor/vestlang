@@ -17,10 +17,8 @@
 // This is a DSL-AST guard, a different layer from @vestlang/core's validator,
 // which checks the canonical interchange template — don't conflate the two.
 
-import {
-  isContingentStartSentinel,
-  isValidCalendarDate,
-} from "@vestlang/utils";
+import { isContingentStartSentinel } from "@vestlang/core";
+import { isValidCalendarDate } from "@vestlang/utils";
 import type {
   Amount,
   ChainedSchedule,

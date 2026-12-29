@@ -16,14 +16,8 @@ import { normalizeProgram } from "@vestlang/normalizer";
 import { floorSharesAt } from "@vestlang/primitives";
 import type { Fraction, OCFDate } from "@vestlang/types";
 import type { EvaluatedSchedule, Installment } from "@vestlang/types";
-import {
-  CONTINGENT_START_SENTINEL,
-  fracSum,
-  bigCmp,
-  BIG_ONE,
-  toBigRational,
-  ZERO,
-} from "@vestlang/utils";
+import { CONTINGENT_START_SENTINEL } from "@vestlang/core";
+import { fracSum, bigCmp, BIG_ONE, toBigRational, ZERO } from "@vestlang/utils";
 import { evaluateProgram } from "../src/evaluate";
 import { evaluateProgramAsOf } from "../src/asof";
 import type { VestedResult } from "../src/asof";

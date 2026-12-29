@@ -14,8 +14,10 @@ import type {
   ResolvedInstallment,
   VestingDayOfMonth,
 } from "@vestlang/types";
-import { compileToInstallments } from "@vestlang/core";
-import { CONTINGENT_START_SENTINEL } from "@vestlang/utils";
+import {
+  CONTINGENT_START_SENTINEL,
+  compileToInstallments,
+} from "@vestlang/core";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
 import { evaluateProgram } from "../src/evaluate";

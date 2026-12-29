@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { SourceMap } from "@vestlang/types";
-import { CONTINGENT_START_SENTINEL } from "@vestlang/utils";
+import { CONTINGENT_START_SENTINEL } from "@vestlang/core";
 import { mkTemplate } from "./helpers";
 import {
   assertSavePartition,

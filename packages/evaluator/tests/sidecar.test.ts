@@ -9,10 +9,10 @@
 import { describe, it, expect } from "vitest";
 import type { Amount, AsOfContextInput, Statement } from "@vestlang/types";
 import {
+  CONTINGENT_START_SENTINEL,
   assertValidVestingScheduleTemplate,
   compileToInstallments,
 } from "@vestlang/core";
-import { CONTINGENT_START_SENTINEL } from "@vestlang/utils";
 import { evaluateStatement } from "../src/evaluate";
 import {
   VESTLANG_SIDECAR_NAMESPACE,

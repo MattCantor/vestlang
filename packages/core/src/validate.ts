@@ -11,10 +11,7 @@
 // "inputs ok?" `valid`.
 
 import type { VestingRuntime, OCFVestingTermsV2 } from "@vestlang/types";
-import {
-  isContingentStartSentinel,
-  isValidCalendarDate,
-} from "@vestlang/utils";
+import { isValidCalendarDate } from "@vestlang/utils";
 
 import {
   TEMPLATE,
@@ -22,6 +19,7 @@ import {
   type ValidationError,
 } from "./canonical-schema";
 import { templateAllocation, type TemplateAllocation } from "./allocation";
+import { isContingentStartSentinel } from "./contingent-start";
 
 // One structural error: where in the template, and what is wrong. Declared next
 // to the zod schema that produces it; re-exported as part of core's API.

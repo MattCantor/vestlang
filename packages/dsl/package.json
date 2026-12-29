@@ -19,6 +19,7 @@
     "test": "vitest"
   },
   "dependencies": {
+    "@vestlang/core": "workspace:*",
     "@vestlang/types": "workspace:*",
     "@vestlang/utils": "workspace:*"
   },

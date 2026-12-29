@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { compile, compileToInstallments } from "../src/compile";
 import { addPeriod } from "@vestlang/primitives";
-import { CONTINGENT_START_SENTINEL, fractionToNumeric } from "@vestlang/utils";
+import { CONTINGENT_START_SENTINEL } from "../src/contingent-start";
+import { fractionToNumeric } from "@vestlang/utils";
 import type {
   VestingRuntime,
   OCFVestingScheduleSegment,

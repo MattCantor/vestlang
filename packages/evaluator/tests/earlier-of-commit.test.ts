@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, it, expect } from "vitest";
-import { CONTINGENT_START_SENTINEL } from "@vestlang/utils";
+import { CONTINGENT_START_SENTINEL } from "@vestlang/core";
 import type { AsOfContextInput, Blocker } from "@vestlang/types";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";

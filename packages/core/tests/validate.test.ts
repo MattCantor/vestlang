@@ -7,7 +7,7 @@ import {
   assertValidVestingRuntime,
 } from "../src/validate";
 import { MAX_INSTALLMENTS } from "@vestlang/primitives";
-import { CONTINGENT_START_SENTINEL } from "@vestlang/utils";
+import { CONTINGENT_START_SENTINEL } from "../src/contingent-start";
 import type { VestingRuntime } from "@vestlang/types";
 import { mkTemplate, template } from "./helpers";
 

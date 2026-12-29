@@ -4,9 +4,8 @@
 // produces for the same schedule — that equivalence is what these tests pin.
 
 import { describe, it, expect } from "vitest";
-import { compile } from "@vestlang/core";
+import { CONTINGENT_START_SENTINEL, compile } from "@vestlang/core";
 import { addPeriod } from "@vestlang/primitives";
-import { CONTINGENT_START_SENTINEL } from "@vestlang/utils";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
 import type {
