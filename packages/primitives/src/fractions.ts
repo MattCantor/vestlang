@@ -17,7 +17,7 @@ export interface Fraction {
 /**
  * An exact fraction held in BigInt. Multiplying a statement's share by its cliff
  * percentage, when both use all ten decimal places, gives components past 2^53,
- * where a plain number starts rounding. Every operation below returns its result
+ * where a plain number starts rounding. The arithmetic below returns every result
  * reduced, so the components can't grow without bound over a long schedule.
  * Denominators are always positive; a negative value carries its sign on the
  * numerator.
