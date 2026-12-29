@@ -17,6 +17,7 @@ export {
   foldSameDateInstallments,
   type CoalesceRow,
 } from "./coalesce.js";
+export { findingsFromTemplateAllocation } from "./allocation-findings.js";
 export { MAX_EVENTS } from "./limits.js";
 
 // Persistence / sidecar — consumed by @vestlang/pipeline (persist/rehydrate

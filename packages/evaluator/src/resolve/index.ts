@@ -22,12 +22,8 @@ import {
 } from "@vestlang/primitives";
 import { expandTemplateToRawEvents } from "@vestlang/core";
 import { programInstallmentTotal } from "@vestlang/walk";
-import {
-  allocationFindingsFromFractions,
-  analyzePrecision,
-  lt,
-  numericToFraction,
-} from "@vestlang/utils";
+import { analyzePrecision, lt, numericToFraction } from "@vestlang/utils";
+import { allocationFindingsFromFractions } from "../allocation-findings.js";
 import { createEvaluationContext } from "../utils.js";
 import { makeResolvedInstallment } from "../interpret/makeTranches.js";
 import { eventCaseFindings } from "./event-case.js";

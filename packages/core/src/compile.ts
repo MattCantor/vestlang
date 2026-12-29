@@ -189,9 +189,9 @@ const compileRaw = (
  * `compile` does not certify allocatability — pair it with
  * `validateTemplateAllocatable`. There is no allocatability check here: an
  * over-allocating template (statements summing past 100%) compiles to an
- * over-vesting installment stream with no finding, warning, or throw — the
+ * over-vesting installment stream with no warning or throw — the
  * allocator over-vests by design and doesn't clamp. Run
- * `validateTemplateAllocatable` / `templateAllocationFindings` first if you need
+ * `validateTemplateAllocatable` / `templateAllocation` first if you need
  * to know whether the template fits the grant.
  */
 export const compileToInstallments = (
@@ -207,9 +207,9 @@ export const compileToInstallments = (
  * `compile` does not certify allocatability — pair it with
  * `validateTemplateAllocatable`. Same caveat as `compileToInstallments`: this
  * validates structure and runtime but not allocatability, so an over-allocating
- * template silently compiles to an over-vesting stream (no finding/warning/throw).
+ * template silently compiles to an over-vesting stream (no warning, no throw).
  * A consumer that wants to refuse an over-100% template must call
- * `validateTemplateAllocatable` / `templateAllocationFindings` before compiling.
+ * `validateTemplateAllocatable` / `templateAllocation` before compiling.
  */
 export const compile = (
   template: OCFVestingTermsV2,

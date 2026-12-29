@@ -1,8 +1,7 @@
-// The over/under-allocation rule, given the raw share-of-grant fractions. The
-// single home for "does this schedule allocate the whole grant?" — both the live
-// resolution path (`allocationFindings`, in @vestlang/evaluator) and the
-// template/persisted-template re-check (`templateAllocationFindings`, in
-// @vestlang/core) run their fractions through here, so the two can't drift on
+// Vestlang's policy on a schedule that doesn't allocate exactly the whole grant.
+// Two paths reach it: a live resolution, which still holds each statement's exact
+// fraction, and a stored template, for which @vestlang/core reports only the
+// total. Both end in `allocationFindingsFromFractions`, so they can't drift on
 // where the boundary sits or what the finding looks like.
 //
 // Over the grant is an error — a grant can never vest more than 100% of itself.
@@ -10,11 +9,16 @@
 // thing to write, just usually worth a heads-up.
 //
 // The `["Program"]` path is the AST node-path the resolution-path callers want;
-// it's inert for the template path (the template carries no AST), but harmless
-// there since downstream formatting reads only kind/sum/severity.
+// it's inert for a stored template (which carries no AST), but harmless there
+// since downstream formatting reads only kind/sum/severity.
 
+import type { TemplateAllocation } from "@vestlang/core";
 import type { Finding, Fraction } from "@vestlang/types";
-import { classifyAllocation, fracSum } from "./fractions.js";
+import {
+  classifyAllocation,
+  fracSum,
+  numericToFraction,
+} from "@vestlang/utils";
 
 export const allocationFindingsFromFractions = (
   fractions: Fraction[],
@@ -39,3 +43,18 @@ export const allocationFindingsFromFractions = (
   }
   return [];
 };
+
+/**
+ * The findings for a stored template, from the allocation `templateAllocation`
+ * reported. Works from the total rather than the reported status, to keep the
+ * verdict in the one function above. Throws if the total is too large to hold as a
+ * `Fraction`.
+ */
+export const findingsFromTemplateAllocation = (
+  allocation: TemplateAllocation,
+  totalShares: number,
+): Finding[] =>
+  allocationFindingsFromFractions(
+    [numericToFraction(allocation.total)],
+    totalShares,
+  );

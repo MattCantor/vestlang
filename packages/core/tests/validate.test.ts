@@ -435,9 +435,9 @@ describe("validateStatement — percentage bounds", () => {
     expect(result.structurallyValid).toBe(true);
   });
 
-  // Over-allocation is the evaluator's finding to raise, not the validator's to
+  // Over-allocation is `templateAllocation`'s to report, not the validator's to
   // reject — a single clause above 1 stays structurally valid here.
-  it("accepts a statement percentage above 1 (over-allocation is a finding)", () => {
+  it("accepts a statement percentage above 1 (over-allocation is a separate check)", () => {
     const result = validateVestingScheduleTemplate(
       withStatementPercentage("1.5"),
     );
@@ -657,92 +657,61 @@ describe("validateVestingRuntime — edge branches", () => {
   });
 });
 
-// #418 — validateTemplateAllocatable: structure + allocatability in one verdict.
-// The seam is that validateVestingScheduleTemplate is structural-only and never
-// bounds the share-of-grant, so a 150% template reads structurally valid; this
-// combined function is the one whose `valid` means "safe to allocate."
-describe("validateTemplateAllocatable (#418)", () => {
-  it("flags an over-allocating template as invalid (the seam: structural validator still passes it)", () => {
-    // Two statements each at 0.75 sum to 150% over the grant.
+// The structural validator never bounds a share of the grant, so a 150% template
+// reads as structurally valid. This combined check is the one whose `valid` means
+// "safe to allocate." toStrictEqual throughout: it fails on a stray key even when
+// that key's value is undefined.
+describe("validateTemplateAllocatable", () => {
+  it("calls an over-allocating template well-formed but not valid", () => {
     const t = template("0.75", "0.75");
-
-    const result = validateTemplateAllocatable(t, 4800);
-    expect(result.valid).toBe(false);
-    expect(result.errors).toEqual([]);
-    expect(result.findings).toEqual([
-      {
-        kind: "over-allocation",
-        severity: "error",
-        sum: { numerator: 3, denominator: 2 },
-        path: ["Program"],
-      },
-    ]);
-
-    // The seam, on the SAME object: the structural validator says the shape is
-    // well-formed (it never bounds the share), yet the allocatability check above
-    // flags it. The structural result has no `valid` to misread — only
-    // `structurallyValid`.
+    expect(validateTemplateAllocatable(t)).toStrictEqual({
+      structurallyValid: true,
+      valid: false,
+      allocation: { total: "1.5", status: "over" },
+    });
+    // The structural validator passes the very same template.
     expect(validateVestingScheduleTemplate(t).structurallyValid).toBe(true);
   });
 
-  it("warns but stays valid on an under-allocating template (a warning does not flip valid)", () => {
-    // 1/2 + 1/4 = 3/4 < 100% — legal to leave shares unvested.
-    const result = validateTemplateAllocatable(template("0.5", "0.25"), 4800);
-    expect(result.valid).toBe(true);
-    expect(result.errors).toEqual([]);
-    expect(result.findings).toEqual([
+  it("stays valid on an under-allocating template (legal: shares go unvested)", () => {
+    expect(validateTemplateAllocatable(template("0.5", "0.25"))).toStrictEqual({
+      structurallyValid: true,
+      valid: true,
+      allocation: { total: "0.75", status: "under" },
+    });
+  });
+
+  it("is valid at exactly 100%", () => {
+    expect(validateTemplateAllocatable(template("0.75", "0.25"))).toStrictEqual(
       {
-        kind: "under-allocation",
-        severity: "warning",
-        sum: { numerator: 3, denominator: 4 },
-        path: ["Program"],
+        structurallyValid: true,
+        valid: true,
+        allocation: { total: "1", status: "exact" },
       },
-    ]);
+    );
   });
 
-  it("is valid with no allocation findings at exactly 100%", () => {
-    const result = validateTemplateAllocatable(template("0.75", "0.25"), 4800);
-    expect(result.valid).toBe(true);
-    expect(result.errors).toEqual([]);
-    expect(result.findings).toEqual([]);
-  });
-
-  it("is invalid with structural errors on a structurally-invalid template", () => {
-    // Empty id and empty statements array — both structural failures.
-    const result = validateTemplateAllocatable(mkTemplate("", []), 4800);
-    expect(result.valid).toBe(false);
-    expect(result.errors.length).toBeGreaterThan(0);
-  });
-
-  it("does not propagate the throwing parse on an oversized Numeric percentage", () => {
-    // "99999999999999999999" matches the OCF Numeric grammar but reduces past
-    // MAX_SAFE, so SHARE_OF_GRANT rejects it (structurally invalid) and that is
-    // exactly the input on which templateAllocationFindings' throwing
-    // numericToFraction would throw. The short-circuit must absorb it.
-    const t = template("99999999999999999999");
-
-    let result!: ReturnType<typeof validateTemplateAllocatable>;
-    expect(() => {
-      result = validateTemplateAllocatable(t, 4800);
-    }).not.toThrow();
-    expect(result.valid).toBe(false);
-    expect(result.errors.length).toBeGreaterThan(0);
-    expect(result.findings).toEqual([]);
-  });
-
-  it("flags an over-allocating template at a zero-share grant", () => {
-    // Over-allocation is grant-independent, so a 150% template is invalid here
-    // just as it is against a real grant — the share count doesn't rescue it.
-    const result = validateTemplateAllocatable(template("0.75", "0.75"), 0);
-    expect(result.valid).toBe(false);
-    expect(result.errors).toEqual([]);
-    expect(result.findings).toEqual([
-      {
-        kind: "over-allocation",
-        severity: "error",
-        sum: { numerator: 3, denominator: 2 },
-        path: ["Program"],
-      },
-    ]);
+  // The bad percentages are the ones a sum would choke on, so these also show that
+  // a malformed template is reported rather than thrown.
+  it.each([
+    ["an empty id", mkTemplate("", template("1").statements), "id"],
+    [
+      "a percentage that is not a Numeric",
+      template("1/3"),
+      "statements[0].percentage",
+    ],
+    [
+      "a percentage too large to represent",
+      template("99999999999999999999"),
+      "statements[0].percentage",
+    ],
+    ["a negative percentage", template("-0.5"), "statements[0].percentage"],
+  ])("reports %s as an error, with no allocation", (_, t, path) => {
+    const result = validateTemplateAllocatable(t);
+    expect(result).toStrictEqual({
+      structurallyValid: false,
+      valid: false,
+      errors: [{ path, message: expect.any(String) }],
+    });
   });
 });

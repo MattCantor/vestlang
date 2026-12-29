@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { allocationFindingsFromFractions } from "../src/findings";
+import { allocationFindingsFromFractions } from "../src/allocation-findings";
 import type { Fraction } from "@vestlang/types";
 
 const f = (numerator: number, denominator: number): Fraction => ({
