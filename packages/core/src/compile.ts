@@ -21,13 +21,11 @@ import {
   addPeriod,
   allocateEvents,
   expandStatementGrid,
-  MILESTONE_GRID,
-  scheduleOf,
-  statementAnchors,
   type CliffInput,
   type RawEvent,
 } from "@vestlang/primitives";
 import { CONTINGENT_START_SENTINEL, numericToFraction } from "@vestlang/utils";
+import { MILESTONE_GRID, scheduleOf, statementAnchors } from "./anchors";
 import {
   assertValidVestingRuntime,
   assertValidVestingScheduleTemplate,

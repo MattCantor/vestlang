@@ -42,7 +42,7 @@ import type {
 } from "@vestlang/types";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
-import { statementAnchors } from "@vestlang/primitives";
+import { statementAnchors } from "@vestlang/core";
 import { CONTINGENT_START_SENTINEL } from "@vestlang/utils";
 import { eventBaseId, referencesVestingStart } from "@vestlang/walk";
 import { createEvaluationContext } from "../utils.js";

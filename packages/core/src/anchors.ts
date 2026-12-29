@@ -12,7 +12,7 @@ import type {
   OCFDate,
   VestingDayOfMonth,
 } from "@vestlang/types";
-import { advanceCursor } from "./dates.js";
+import { advanceCursor } from "@vestlang/primitives";
 
 // A pure milestone carries no time grid in storage, so it folds on a degenerate
 // one-lump grid — a single installment at `anchor + 0`. `period_type` is inert at
