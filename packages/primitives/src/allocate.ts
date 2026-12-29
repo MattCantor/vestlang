@@ -11,21 +11,21 @@
 // The old `Math.floor((i+1)/n · q)` becomes the exact `floor(q · (i+1)/n)` in
 // BigInt (floorSharesAt).
 
-import type { BigRational } from "@vestlang/utils";
+import type { BigRational } from "./fractions.js";
 
 const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
 
 /**
  * floor(totalShares × cumulative), where `cumulative` is a BigInt-exact rational.
  * The kernel's cumulative reaches here without ever narrowing to a Number
- * `Fraction` (the narrowing is exactly what overflowed — see @vestlang/utils'
- * BigRational note): the exact rational's sole sink is this floor, which bounds
+ * `Fraction` (the narrowing is exactly what overflowed — see the note on
+ * `BigRational`): the exact rational's sole sink is this floor, which bounds
  * only the quotient. The Number() cast at the end is exact because both ends are
  * enforced, not assumed: totalShares must be a safe integer, and a quotient past
- * Number.MAX_SAFE_INTEGER is refused loudly — the same policy utils' toFraction
- * applies — rather than silently rounded. Note the cumulative itself may exceed
- * 1: an over-allocating template compiles under an error finding, so the dated
- * path legitimately asks for more than the grant, and the bound has to sit on the
+ * Number.MAX_SAFE_INTEGER is refused loudly — the same policy `numericToFraction`
+ * applies — rather than silently rounded. Note the cumulative itself may exceed 1:
+ * an over-allocating template compiles under an error finding, so the dated path
+ * legitimately asks for more than the grant, and the bound has to sit on the
  * quotient, not the fraction.
  */
 export const floorSharesAt = (

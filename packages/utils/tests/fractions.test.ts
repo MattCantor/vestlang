@@ -5,7 +5,6 @@ import {
   classifyAllocation,
   formatPct,
   bigCmp,
-  bigSub,
   toBigRational,
 } from "../src/fractions";
 import type { Fraction } from "@vestlang/types";
@@ -99,24 +98,6 @@ describe("bigCmp", () => {
     const big = Number.MAX_SAFE_INTEGER; // 2^53 − 1
     expect(bigCmp(br(1, big), br(1, big - 1))).toBe(-1);
     expect(bigCmp(br(1, big - 1), br(1, big))).toBe(1);
-  });
-});
-
-describe("bigSub", () => {
-  it("subtracts to a reduced positive result", () => {
-    expect(bigSub(br(3, 4), br(1, 4))).toEqual({
-      numerator: 1n,
-      denominator: 2n,
-    });
-  });
-
-  it("goes negative when the subtrahend is larger, carrying the sign on the numerator", () => {
-    // 1/4 − 1/2 = −1/4. The reduction runs the GCD over a negative numerator, so
-    // the sign rides the numerator and the denominator stays positive.
-    expect(bigSub(br(1, 4), br(1, 2))).toEqual({
-      numerator: -1n,
-      denominator: 4n,
-    });
   });
 });
 

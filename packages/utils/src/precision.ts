@@ -19,8 +19,8 @@
 // Everything on the value path runs in BigInt. Share counts reach ~3e10 and the
 // products run larger still, well past the range where `number` rounds.
 //
-// The OCF grammar and its parse/render primitives live in `numeric.ts` (the one
-// home for what a Numeric is); this file imports them.
+// The decimal parse and render helpers live in `numeric.ts`; this file imports
+// them.
 
 import type { Fraction } from "@vestlang/types";
 import { parseDecimal, renderFixed } from "./numeric.js";

@@ -29,10 +29,11 @@ export interface Selector<T, K extends string = string> {
 export type { OCFDate, OCFNumeric } from "@open-captable/ocf-types";
 
 // The OCF `Numeric` grammar as a value. OCF ships only types, so the pattern its
-// schema declares is restated here and shared by everything that has to agree on
-// it: the boundary validator, the template zod schema, the parse/render helpers,
-// the precision analyzer. A string so a zod `.regex()` and a fresh `RegExp` can
-// both consume it.
+// schema declares is restated here, for the parse/render helpers and precision
+// analyzer in @vestlang/utils and the tools' description of a stored template. The
+// engine states the same pattern for itself in @vestlang/primitives, and a test in
+// the evaluator holds the two equal. A string so a JSON schema's `pattern` and a
+// fresh `RegExp` can both consume it.
 export const NUMERIC_PATTERN_SOURCE = "^[+-]?[0-9]+(\\.[0-9]{1,10})?$";
 
 // The same grammar as a ready-to-use RegExp.

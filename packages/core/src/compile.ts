@@ -21,10 +21,10 @@ import {
   addPeriod,
   allocateEvents,
   expandStatementGrid,
+  numericToFraction,
   type CliffInput,
   type RawEvent,
 } from "@vestlang/primitives";
-import { numericToFraction } from "@vestlang/utils";
 import { MILESTONE_GRID, scheduleOf, statementAnchors } from "./anchors";
 import { CONTINGENT_START_SENTINEL } from "./contingent-start";
 import {

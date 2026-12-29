@@ -9,12 +9,10 @@
 // what lets both engines call them.
 
 import type {
-  Fraction,
   OCFDate,
   OCFPeriodType,
   VestingDayOfMonth,
 } from "@vestlang/types";
-import type { BigRational } from "@vestlang/utils";
 import {
   bigAdd,
   bigMul,
@@ -23,7 +21,9 @@ import {
   BIG_ONE,
   BIG_ZERO,
   toBigRational,
-} from "@vestlang/utils";
+  type BigRational,
+  type Fraction,
+} from "./fractions.js";
 import { addPeriod, gt } from "./dates.js";
 import { allocateExact } from "./allocate.js";
 import {

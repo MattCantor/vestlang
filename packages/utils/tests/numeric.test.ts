@@ -3,50 +3,67 @@ import {
   apportionStored,
   fractionToNumeric,
   isNumeric,
-  numericToFraction,
-  tryNumericToFraction,
+  parseDecimal,
   validateNumeric,
   renderFixed,
 } from "../src/numeric";
 import type { Fraction, OCFNumeric } from "@vestlang/types";
 import { analyzePrecision } from "../src/precision";
 
-// The OCF Numeric boundary: parse a stored decimal to its exact rational on the
-// way in, render an exact rational onto the ten-place storage grid on the way out.
+// The OCF Numeric boundary: split a decimal into its exact parts on the way in,
+// render an exact rational onto the ten-place storage grid on the way out.
 
-describe("numericToFraction — parse the OCF grammar to the exact rational", () => {
-  it("parses integers and decimals to their exact reduced fraction", () => {
-    expect(numericToFraction("3")).toEqual({ numerator: 3, denominator: 1 });
-    expect(numericToFraction("0.3333")).toEqual({
-      numerator: 3333,
-      denominator: 10000,
+describe("parseDecimal — split a Numeric into its exact parts", () => {
+  it("reads the digits as one integer over ten to the number of places", () => {
+    expect(parseDecimal("3")).toEqual({
+      places: 0,
+      scaledValue: 3n,
+      scale: 1n,
     });
-    expect(numericToFraction("0.321")).toEqual({
-      numerator: 321,
-      denominator: 1000,
+    expect(parseDecimal("0.3333")).toEqual({
+      places: 4,
+      scaledValue: 3333n,
+      scale: 10000n,
     });
-    expect(numericToFraction("1.00")).toEqual({
-      numerator: 1,
-      denominator: 1,
+    expect(parseDecimal("0.321")).toEqual({
+      places: 3,
+      scaledValue: 321n,
+      scale: 1000n,
     });
-    expect(numericToFraction("-0.5")).toEqual({
-      numerator: -1,
-      denominator: 2,
+    // The places are the ones written, so trailing zeros count.
+    expect(parseDecimal("1.00")).toEqual({
+      places: 2,
+      scaledValue: 100n,
+      scale: 100n,
+    });
+    expect(parseDecimal("-0.5")).toEqual({
+      places: 1,
+      scaledValue: -5n,
+      scale: 10n,
     });
   });
 
   it("reads the grammar's permissive forms canonically rather than rejecting them", () => {
-    // The OCF pattern admits a leading +, leading zeros, and a signed zero; we
-    // parse each to its value (the persist regex agrees they are well-formed).
-    expect(numericToFraction("+3")).toEqual({ numerator: 3, denominator: 1 });
-    expect(numericToFraction("01")).toEqual({ numerator: 1, denominator: 1 });
-    expect(numericToFraction("-0")).toEqual({ numerator: 0, denominator: 1 });
+    // The OCF pattern admits a leading +, leading zeros, and a signed zero.
+    expect(parseDecimal("+3").scaledValue).toBe(3n);
+    expect(parseDecimal("01").scaledValue).toBe(1n);
+    expect(parseDecimal("-0").scaledValue).toBe(0n);
   });
 
-  it("rejects forms outside the OCF grammar", () => {
-    expect(() => numericToFraction("1e-05")).toThrow(); // scientific notation
-    expect(() => numericToFraction(".5")).toThrow(); // leading dot
-    expect(() => numericToFraction("0.12345678901")).toThrow(); // >10 dp
+  it("stays exact past Number.MAX_SAFE_INTEGER", () => {
+    expect(parseDecimal("99999999999999999999").scaledValue).toBe(
+      99999999999999999999n,
+    );
+  });
+
+  it.each([
+    ["1e-05"], // scientific notation
+    [".5"], // leading dot
+    ["0.12345678901"], // >10 dp
+  ])("rejects %j, which is outside the OCF grammar", (value) => {
+    expect(() => parseDecimal(value)).toThrow(
+      new Error(`expected an OCF Numeric string (got "${value}")`),
+    );
   });
 });
 
@@ -106,7 +123,11 @@ describe("fractionToNumeric — render an exact rational to a Numeric", () => {
       { numerator: 3, denominator: 8 },
       { numerator: 7, denominator: 20 },
     ]) {
-      expect(numericToFraction(fractionToNumeric(f))).toEqual(f);
+      const { scaledValue, scale } = parseDecimal(fractionToNumeric(f));
+      // Equal as values: a/b = c/d exactly when a·d = c·b.
+      expect(scaledValue * BigInt(f.denominator)).toBe(
+        BigInt(f.numerator) * scale,
+      );
     }
   });
 });
@@ -125,39 +146,6 @@ describe("isNumeric / validateNumeric — the boundary guard", () => {
   it("validateNumeric returns the string when valid, throws when not", () => {
     expect(validateNumeric("0.5")).toBe("0.5");
     expect(() => validateNumeric("1e-5")).toThrow();
-  });
-});
-
-describe("the MAX_SAFE_INTEGER ceiling", () => {
-  // Grammar-valid but too big to hold exactly as a number-based Fraction.
-  const oversized = "99999999999999999999" as OCFNumeric;
-
-  it("numericToFraction throws rather than rounding past MAX_SAFE", () => {
-    expect(() => numericToFraction(oversized)).toThrow(/MAX_SAFE/);
-  });
-
-  it("tryNumericToFraction returns null where numericToFraction throws", () => {
-    expect(tryNumericToFraction(oversized)).toBeNull();
-  });
-
-  it("allows a value reducing to exactly MAX_SAFE — the ceiling is inclusive", () => {
-    const atCeiling: OCFNumeric = String(Number.MAX_SAFE_INTEGER); // 2^53 − 1
-    const exact = { numerator: Number.MAX_SAFE_INTEGER, denominator: 1 };
-    expect(numericToFraction(atCeiling)).toEqual(exact);
-    expect(tryNumericToFraction(atCeiling)).toEqual(exact);
-  });
-});
-
-describe("tryNumericToFraction — graceful refusal", () => {
-  it("returns the exact fraction for a well-formed value", () => {
-    expect(tryNumericToFraction("0.25")).toEqual({
-      numerator: 1,
-      denominator: 4,
-    });
-  });
-
-  it("returns null for a string outside the grammar instead of throwing", () => {
-    expect(tryNumericToFraction("1e-5")).toBeNull();
   });
 });
 
@@ -187,27 +175,22 @@ describe("apportionStored — schedule-whole share lowering", () => {
     denominator,
   });
 
-  // The total parsed back from the stored set, as an exact rational over 10^10.
-  const sumStored = (stored: OCFNumeric[]): Fraction =>
-    stored.reduce<Fraction>(
-      (acc, n) => {
-        const fr = numericToFraction(n);
-        return {
-          numerator:
-            acc.numerator * fr.denominator + fr.numerator * acc.denominator,
-          denominator: acc.denominator * fr.denominator,
-        };
-      },
-      { numerator: 0, denominator: 1 },
-    );
+  // How many 10^-10 units make a whole grant.
+  const WHOLE = 10n ** 10n;
+
+  // The total parsed back from the stored set, in those units.
+  const sumStored = (stored: OCFNumeric[]): bigint =>
+    stored.reduce((sum, n) => {
+      const { scaledValue, scale } = parseDecimal(n);
+      return sum + scaledValue * (WHOLE / scale);
+    }, 0n);
 
   it("three exact thirds store a set that sums to exactly 1", () => {
     const stored = apportionStored([f(1, 3), f(1, 3), f(1, 3)]);
     // Only the running totals are rounded up, so the first boundary carries the
     // extra ulp and the individual shares behind it read a hair low.
     expect(stored).toEqual(["0.3333333334", "0.3333333333", "0.3333333333"]);
-    const total = sumStored(stored);
-    expect(total.numerator).toBe(total.denominator); // exactly 1
+    expect(sumStored(stored)).toBe(WHOLE); // exactly 1
   });
 
   it("rounds each running boundary up, so a partial schedule still gains the ulp", () => {
@@ -235,8 +218,7 @@ describe("apportionStored — schedule-whole share lowering", () => {
 
   it("sevenths keep the whole grant too", () => {
     const stored = apportionStored([f(1, 7), f(2, 7), f(4, 7)]);
-    const total = sumStored(stored);
-    expect(total.numerator).toBe(total.denominator); // sums to exactly 1
+    expect(sumStored(stored)).toBe(WHOLE); // sums to exactly 1
   });
 
   it("under-summing literal decimals are stored faithfully — nothing invented", () => {
@@ -259,7 +241,7 @@ describe("apportionStored — schedule-whole share lowering", () => {
     // The cap applies to every boundary, not just the last: capping only the last
     // would leave the second statement holding a negative share.
     for (const s of stored)
-      expect(numericToFraction(s).numerator).toBeGreaterThanOrEqual(0);
+      expect(parseDecimal(s).scaledValue).toBeGreaterThanOrEqual(0n);
   });
 
   it("over-summing shares are stored as-is (the persist gate refuses, not this helper)", () => {
@@ -280,7 +262,7 @@ describe("apportionStored — schedule-whole share lowering", () => {
     ];
     for (const set of sets) {
       for (const s of apportionStored(set)) {
-        expect(numericToFraction(s).numerator).toBeGreaterThanOrEqual(0);
+        expect(parseDecimal(s).scaledValue).toBeGreaterThanOrEqual(0n);
       }
     }
   });

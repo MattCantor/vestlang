@@ -1,18 +1,17 @@
-// Exact-rational arithmetic for the canonical `Fraction`.
+// Exact-rational arithmetic for the linter, the evaluator and the findings they
+// report.
 //
-// Core computes shares-of-grant in exact rational so a schedule telescopes to the
-// total without float drift. All the arithmetic lives in one place: the BigInt
-// `BigRational` family below (`bigMul`/`bigAdd`/`bigSub`/`bigCmp`, reduced after
-// every step). The Number-backed `Fraction` ops are that same arithmetic with a
-// narrowing tail — run it in BigInt, then `narrow` the result back to a Fraction.
+// All the arithmetic lives in one place: the BigInt `BigRational` family below
+// (`bigAdd`/`bigCmp`). The Number-backed `Fraction` ops are that same arithmetic
+// with a narrowing tail — run it in BigInt, then `narrow` the result back to a
+// Fraction.
 //
 // Narrowing is where the danger sits, so it happens in exactly one place. At
 // extreme grant sizes a numerator or denominator runs past 2^53, where a Number
 // silently rounds and a whole share can vanish or double. `narrow` refuses such a
 // value loudly rather than hand back a rounded fraction that lies about what it
-// carries. The BigInt family never narrows: the kernel and allocator carry a
-// `BigRational` end to end and only collapse to an integer at the share floor,
-// the one legitimate place an exact rational becomes a Number.
+// carries. The BigInt family never narrows, so a caller that keeps a running total
+// as a `BigRational` can't hit that refusal partway through.
 
 import type { Fraction } from "@vestlang/types";
 
@@ -25,25 +24,18 @@ const bigGcd = (a: bigint, b: bigint): bigint => {
   return x || 1n;
 };
 
-// A BigInt-backed exact rational. The kernel's internal share math multiplies a
-// statement's share of the grant by its cliff percentage, and when both sit on
-// the 10-place grid the product's components run past 2^53 —
+// A BigInt-backed exact rational, for sums whose components can run past 2^53 —
 // exactly where the Number-backed `Fraction` (its guard `narrow`) has to refuse
-// them. So the kernel carries its fractionOfGrant and its running cumulative as
-// `BigRational` end to end and only narrows to a share count at the integer
-// floor, never back to a Number `Fraction`. Kept reduced after every operation so
-// operands can't grow unbounded across a long cumulative chain. Denominators here
-// are always positive (every operand widens from a validated positive-denominator
-// Fraction, and product/sum of positives stays positive).
+// them. `bigAdd` returns its result reduced, so operands can't grow unbounded
+// across a long cumulative chain. Denominators here are always positive (every
+// operand widens from a validated positive-denominator Fraction, and a sum of
+// positives stays positive).
 export interface BigRational {
   numerator: bigint;
   denominator: bigint;
 }
 
-export const bigReduce = (
-  numerator: bigint,
-  denominator: bigint,
-): BigRational => {
+const bigReduce = (numerator: bigint, denominator: bigint): BigRational => {
   const g = bigGcd(numerator, denominator);
   return { numerator: numerator / g, denominator: denominator / g };
 };
@@ -53,21 +45,11 @@ export const toBigRational = (f: Fraction): BigRational => ({
   denominator: BigInt(f.denominator),
 });
 
-export const BIG_ZERO: BigRational = { numerator: 0n, denominator: 1n };
 export const BIG_ONE: BigRational = { numerator: 1n, denominator: 1n };
-
-export const bigMul = (a: BigRational, b: BigRational): BigRational =>
-  bigReduce(a.numerator * b.numerator, a.denominator * b.denominator);
 
 export const bigAdd = (a: BigRational, b: BigRational): BigRational =>
   bigReduce(
     a.numerator * b.denominator + b.numerator * a.denominator,
-    a.denominator * b.denominator,
-  );
-
-export const bigSub = (a: BigRational, b: BigRational): BigRational =>
-  bigReduce(
-    a.numerator * b.denominator - b.numerator * a.denominator,
     a.denominator * b.denominator,
   );
 

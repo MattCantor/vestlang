@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import type { Fraction, OCFDate } from "@vestlang/types";
-import type { BigRational } from "@vestlang/utils";
+import type { OCFDate } from "@vestlang/types";
+import type { BigRational, Fraction } from "../src/fractions";
 import {
   allocateEvents,
   allocateWithProvenance,

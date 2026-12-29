@@ -18,12 +18,15 @@
 import * as z from "zod/mini";
 
 import {
-  NUMERIC_PATTERN_SOURCE,
   PERIOD_TYPE_VALUES,
   VESTING_DAY_OF_MONTH_VALUES,
 } from "@vestlang/types";
-import { tryNumericToFraction } from "@vestlang/utils";
-import { installmentCapMessage, MAX_INSTALLMENTS } from "@vestlang/primitives";
+import {
+  installmentCapMessage,
+  MAX_INSTALLMENTS,
+  NUMERIC_PATTERN_SOURCE,
+  tryNumericToFraction,
+} from "@vestlang/primitives";
 
 /* ------------------------------------------------------------------ *
  * The ValidationError shape core hands back. Declared here, next to the adapter

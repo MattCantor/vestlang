@@ -4,9 +4,9 @@ import { defineConfig } from "tsdown";
 // ships dual CJS/ESM so an external CommonJS consumer (OCF-Tools) can `require()`
 // it while this ESM-first repo `import`s it natively. Core ships no runtime
 // dependencies: its internal runtime deps — `@vestlang/primitives` (the engine
-// substrate) and `@vestlang/utils` (fraction math, reached transitively) — are
-// *bundled in* rather than shipped, along with `zod`, a devDependency that only
-// the template schema (`src/canonical-schema.ts`) uses.
+// substrate) and `@vestlang/utils` (the calendar-date check and the exhaustiveness
+// guard) — are *bundled in* rather than shipped, along with `zod`, a devDependency
+// that only the template schema (`src/canonical-schema.ts`) uses.
 //
 // tsdown, not tsup (#542): tsup's declaration bundler (rollup-plugin-dts)
 // mis-resolved zod v4's declaration layout — zod's `.d.cts` files re-export via

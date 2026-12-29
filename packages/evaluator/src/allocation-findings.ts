@@ -14,11 +14,8 @@
 
 import type { TemplateAllocation } from "@vestlang/core";
 import type { Finding, Fraction } from "@vestlang/types";
-import {
-  classifyAllocation,
-  fracSum,
-  numericToFraction,
-} from "@vestlang/utils";
+import { numericToFraction } from "@vestlang/primitives";
+import { classifyAllocation, fracSum } from "@vestlang/utils";
 
 export const allocationFindingsFromFractions = (
   fractions: Fraction[],

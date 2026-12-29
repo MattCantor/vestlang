@@ -19,10 +19,11 @@ import {
   allocateWithProvenance,
   installmentCapMessage,
   MAX_INSTALLMENTS,
+  numericToFraction,
 } from "@vestlang/primitives";
 import { expandTemplateToRawEvents } from "@vestlang/core";
 import { programInstallmentTotal } from "@vestlang/walk";
-import { analyzePrecision, lt, numericToFraction } from "@vestlang/utils";
+import { analyzePrecision, lt } from "@vestlang/utils";
 import { allocationFindingsFromFractions } from "../allocation-findings.js";
 import { createEvaluationContext } from "../utils.js";
 import { makeResolvedInstallment } from "../interpret/makeTranches.js";
