@@ -22,12 +22,8 @@ import type {
   OCFDate,
 } from "@vestlang/types";
 import { stringifyVestingNodeExpr } from "@vestlang/render";
-import {
-  CONTINGENT_START_SENTINEL,
-  apportionStored,
-  eq,
-  laterOf as laterOfDates,
-} from "@vestlang/utils";
+import { CONTINGENT_START_SENTINEL } from "@vestlang/core";
+import { apportionStored, eq, laterOf as laterOfDates } from "@vestlang/utils";
 import type {
   OCFVestingScheduleCliff,
   Fraction,

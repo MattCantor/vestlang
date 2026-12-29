@@ -24,8 +24,9 @@ import {
   type CliffInput,
   type RawEvent,
 } from "@vestlang/primitives";
-import { CONTINGENT_START_SENTINEL, numericToFraction } from "@vestlang/utils";
+import { numericToFraction } from "@vestlang/utils";
 import { MILESTONE_GRID, scheduleOf, statementAnchors } from "./anchors";
+import { CONTINGENT_START_SENTINEL } from "./contingent-start";
 import {
   assertValidVestingRuntime,
   assertValidVestingScheduleTemplate,

@@ -357,7 +357,7 @@ describe("year range — the 0001 and 9999 endpoints are representable", () => {
 
   it("cannot step the sentinel date forward — it overflows the range", () => {
     // Load-bearing for contingent-start storage: the sentinel (9999-12-31, defined
-    // in @vestlang/utils) must be real but unsteppable, so a real run off it fails
+    // in @vestlang/core) must be real but unsteppable, so a real run off it fails
     // visibly rather than silently producing dates.
     expect(() => addDays("9999-12-31", 1)).toThrow(/representable range/);
     expect(() => addPeriod("9999-12-31", 1, "MONTHS")).toThrow(

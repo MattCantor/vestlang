@@ -1,8 +1,6 @@
 {{
-  import {
-    isContingentStartSentinel,
-    isValidCalendarDate,
-  } from "@vestlang/utils";
+  import { isContingentStartSentinel } from "@vestlang/core";
+  import { isValidCalendarDate } from "@vestlang/utils";
 }}
 
 {

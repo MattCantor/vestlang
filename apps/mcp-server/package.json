@@ -51,12 +51,12 @@
     "zod": "^4.0"
   },
   "devDependencies": {
+    "@vestlang/core": "workspace:*",
     "@vestlang/evaluator": "workspace:*",
     "@vestlang/pipeline": "workspace:*",
     "@vestlang/primitives": "workspace:*",
     "@vestlang/tools": "workspace:*",
     "@vestlang/types": "workspace:*",
-    "@vestlang/utils": "workspace:*",
     "@vestlang/vestlang": "workspace:*",
     "rimraf": "^6.0.1",
     "tsdown": "^0.22.8",

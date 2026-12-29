@@ -7,10 +7,8 @@ import {
   AsOfContext,
   AsOfContextInput,
 } from "@vestlang/types";
-import {
-  isContingentStartSentinel,
-  isValidCalendarDate,
-} from "@vestlang/utils";
+import { isContingentStartSentinel } from "@vestlang/core";
+import { isValidCalendarDate } from "@vestlang/utils";
 import { MAX_EVENTS, eventsCapMessage } from "./limits.js";
 
 // One builder over both context flavors: hand it a structure (no-`asOf`) input

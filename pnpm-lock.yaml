@@ -143,6 +143,9 @@ importers:
         specifier: ^4.0
         version: 4.3.5
     devDependencies:
+      '@vestlang/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@vestlang/evaluator':
         specifier: workspace:*
         version: link:../../packages/evaluator
@@ -158,9 +161,6 @@ importers:
       '@vestlang/types':
         specifier: workspace:*
         version: link:../../packages/types
-      '@vestlang/utils':
-        specifier: workspace:*
-        version: link:../../packages/utils
       '@vestlang/vestlang':
         specifier: workspace:*
         version: link:../../packages/vestlang
@@ -277,6 +277,9 @@ importers:
 
   packages/dsl:
     dependencies:
+      '@vestlang/core':
+        specifier: workspace:*
+        version: link:../core
       '@vestlang/types':
         specifier: workspace:*
         version: link:../types
@@ -553,6 +556,9 @@ importers:
 
   packages/render:
     dependencies:
+      '@vestlang/core':
+        specifier: workspace:*
+        version: link:../core
       '@vestlang/types':
         specifier: workspace:*
         version: link:../types

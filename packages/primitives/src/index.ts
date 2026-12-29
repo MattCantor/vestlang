@@ -3,7 +3,7 @@
 // on: policy-aware date math, the exact-integer allocator, the grid kernel, the
 // anchor-date fold, and the installment cap. Pure substrate — no compiler, no
 // resolution.
-// Fraction arithmetic and the contingent-start sentinel live in `@vestlang/utils`.
+// Fraction arithmetic lives in `@vestlang/utils`.
 
 // Named rather than `export *`: dates.ts also holds plain comparisons that only
 // the engine's own modules use. Front-end code gets those from `@vestlang/utils`.

@@ -12,8 +12,10 @@
 // storable verdict already discards.
 
 import { describe, it, expect } from "vitest";
-import { CONTINGENT_START_SENTINEL } from "@vestlang/utils";
-import { assertValidVestingScheduleTemplate } from "@vestlang/core";
+import {
+  CONTINGENT_START_SENTINEL,
+  assertValidVestingScheduleTemplate,
+} from "@vestlang/core";
 import type {
   Amount,
   ResolutionContextInput,

@@ -16,8 +16,10 @@ import type {
   Statement,
 } from "@vestlang/types";
 import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/types";
-import { compileToInstallments } from "@vestlang/core";
-import { CONTINGENT_START_SENTINEL } from "@vestlang/utils";
+import {
+  CONTINGENT_START_SENTINEL,
+  compileToInstallments,
+} from "@vestlang/core";
 import { stringifyVestingNodeExpr } from "@vestlang/render";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";

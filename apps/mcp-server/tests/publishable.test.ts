@@ -60,12 +60,12 @@ describe("the published manifest", () => {
     // build the dist that tsdown reads.
     const dev = manifest.devDependencies ?? {};
     for (const name of [
+      "@vestlang/core",
       "@vestlang/evaluator",
       "@vestlang/pipeline",
       "@vestlang/primitives",
       "@vestlang/tools",
       "@vestlang/types",
-      "@vestlang/utils",
     ]) {
       expect(dev[name], name).toBe("workspace:*");
     }

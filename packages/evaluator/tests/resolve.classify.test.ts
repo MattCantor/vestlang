@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { compile } from "@vestlang/core";
-import { CONTINGENT_START_SENTINEL } from "@vestlang/utils";
+import { CONTINGENT_START_SENTINEL, compile } from "@vestlang/core";
 import type {
   Amount,
   Blocker,
