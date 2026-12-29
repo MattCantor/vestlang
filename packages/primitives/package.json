@@ -22,8 +22,7 @@
   },
   "dependencies": {
     "@vestlang/types": "workspace:*",
-    "@vestlang/utils": "workspace:*",
-    "zod": "^4.0"
+    "@vestlang/utils": "workspace:*"
   },
   "devDependencies": {
     "@stryker-mutator/core": "^9.6.1",

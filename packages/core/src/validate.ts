@@ -1,7 +1,7 @@
 // Structural + runtime validation for the canonical vesting IR.
 //
 // The template structure is no longer hand-checked here: the shape and its rules
-// live once in `@vestlang/primitives`' Zod schema. This file parses a template
+// live once in the Zod schema in `canonical-schema.ts`. This file parses a template
 // against that schema and maps the result back to a structural verdict
 // (`structurallyValid` + `errors[]`) — zod stays an implementation detail behind
 // that surface. The structural verdict deliberately carries no `valid` field, so
@@ -19,12 +19,12 @@ import {
   isContingentStartSentinel,
   isValidCalendarDate,
 } from "@vestlang/utils";
+
 import {
   TEMPLATE,
   zodIssuesToValidationErrors,
   type ValidationError,
-} from "@vestlang/primitives";
-
+} from "./canonical-schema";
 import { templateAllocationFindings } from "./findings";
 
 // One structural error: where in the template, and what is wrong. Declared next
