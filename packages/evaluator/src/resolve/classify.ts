@@ -23,11 +23,11 @@ import {
   addPeriod,
   allocateWithProvenance,
   expandStatementGrid,
+  numericToFraction,
   type AllocationContribution,
   type CliffInput,
   type RawEvent,
 } from "@vestlang/primitives";
-import { numericToFraction } from "@vestlang/utils";
 import { coalesceAtGrantDate, type CoalesceRow } from "../coalesce.js";
 import { makeResolvedInstallment } from "../interpret/makeTranches.js";
 import {

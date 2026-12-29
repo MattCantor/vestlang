@@ -8,7 +8,9 @@
     "src/dates.ts",
     "src/kernel.ts",
     "src/fold.ts",
-    "src/limits.ts"
+    "src/limits.ts",
+    "src/fractions.ts",
+    "src/numeric.ts"
   ],
   "coverageAnalysis": "perTest",
   "concurrency": 4,

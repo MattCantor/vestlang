@@ -1,7 +1,7 @@
 // How much of the grant a stored template hands out.
 
 import type { OCFNumeric, OCFVestingTermsV2 } from "@vestlang/types";
-import { GRID, parseDecimal, renderGridUnits } from "@vestlang/utils";
+import { sumShares } from "@vestlang/primitives";
 
 export interface TemplateAllocation {
   /** Sum of the statements' shares of the grant, as an exact OCF Numeric. */
@@ -25,25 +25,5 @@ export interface TemplateAllocation {
  */
 export const templateAllocation = (
   template: OCFVestingTermsV2,
-): TemplateAllocation => {
-  // A Numeric has at most ten decimal places, so each share is a whole number of
-  // grid units. BigInt keeps the sum exact however large the shares are.
-  const units = template.statements.reduce(
-    (sum, s) => sum + shareUnits(s.percentage),
-    0n,
-  );
-  return {
-    total: renderGridUnits(units),
-    status: units > GRID ? "over" : units < GRID ? "under" : "exact",
-  };
-};
-
-const shareUnits = (percentage: OCFNumeric): bigint => {
-  const { scaledValue, scale } = parseDecimal(percentage);
-  if (scaledValue < 0n) {
-    throw new Error(
-      `expected a non-negative share of the grant (got "${percentage}")`,
-    );
-  }
-  return scaledValue * (GRID / scale);
-};
+): TemplateAllocation =>
+  sumShares(template.statements.map((s) => s.percentage));
