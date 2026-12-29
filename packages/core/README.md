@@ -6,9 +6,10 @@ storable data.
 
 Given a canonical schedule template and its runtime inputs (start anchor, share
 count, fired events), core compiles it, validates its structure, and reports
-template-space diagnostics. It is the piece that makes a canonical template
-_interoperable_: without an agreed compiler, two systems reading the same
-template can disagree on rounding, day-of-month, cliff, and re-anchoring.
+whether it allocates more than, less than or exactly the whole grant. It is the
+piece that makes a canonical template _interoperable_: without an agreed
+compiler, two systems reading the same template can disagree on rounding,
+day-of-month, cliff, and re-anchoring.
 
 ```bash
 npm install @vestlang/core

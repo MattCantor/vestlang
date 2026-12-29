@@ -1,5 +1,4 @@
-// #431 (AC1 / AC6) — the structural verdict is structurally unusable as an
-// allocatability claim. The structural result has NO `valid` field: a careless
+// The structural verdict can't be used as an allocatability claim. The structural result has NO `valid` field: a careless
 // consumer can't read shape-validity as "safe to allocate." The type-level
 // guards below are checked by `tsc -p tsconfig.lint.json` (the root `typecheck`,
 // which pulls in `tests`); the runtime guard runs under vitest.
@@ -15,7 +14,9 @@ import {
   validateVestingScheduleTemplate,
   validateVestingRuntime,
   validateTemplateAllocatable,
+  type ValidationError,
 } from "../src/validate";
+import type { TemplateAllocation } from "../src/allocation";
 import type { VestingRuntime } from "@vestlang/types";
 import { template as buildTemplate } from "./helpers";
 
@@ -24,7 +25,7 @@ const template = buildTemplate("0.75", "0.75");
 
 const runtime: VestingRuntime = { startDate: "2024-01-01" };
 
-describe("structural verdict has no `valid` field (#431 AC1/AC6)", () => {
+describe("structural verdict has no `valid` field", () => {
   it("exposes structurallyValid + allocation, not valid (type-level)", () => {
     const result = validateVestingScheduleTemplate(template);
 
@@ -58,9 +59,29 @@ describe("structural verdict has no `valid` field (#431 AC1/AC6)", () => {
     expect(runtimeResult).toHaveProperty("valid");
 
     // The allocatable checker's `valid` is the one that DOES mean "safe to
-    // allocate" — it survives, finding-derived.
-    const allocResult = validateTemplateAllocatable(template, 4800);
+    // allocate."
+    const allocResult = validateTemplateAllocatable(template);
     expectTypeOf(allocResult.valid).toEqualTypeOf<boolean>();
     expect(allocResult).toHaveProperty("valid");
+  });
+});
+
+describe("the allocatable verdict narrows on structurallyValid", () => {
+  type Verdict = ReturnType<typeof validateTemplateAllocatable>;
+  type Malformed = Extract<Verdict, { structurallyValid: false }>;
+  type WellFormed = Extract<Verdict, { structurallyValid: true }>;
+
+  it("gives a malformed template errors and no allocation", () => {
+    expectTypeOf<Malformed["errors"]>().toEqualTypeOf<ValidationError[]>();
+    expectTypeOf<Malformed["valid"]>().toEqualTypeOf<false>();
+    expectTypeOf<Malformed>().not.toHaveProperty("allocation");
+  });
+
+  it("gives a well-formed template an allocation and no errors", () => {
+    expectTypeOf<
+      WellFormed["allocation"]
+    >().toEqualTypeOf<TemplateAllocation>();
+    expectTypeOf<WellFormed["valid"]>().toEqualTypeOf<boolean>();
+    expectTypeOf<WellFormed>().not.toHaveProperty("errors");
   });
 });

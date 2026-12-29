@@ -8,7 +8,6 @@
     "src/numeric.ts",
     "src/fractions.ts",
     "src/dates.ts",
-    "src/findings.ts",
     "src/stable-key.ts",
     "src/display.ts"
   ],

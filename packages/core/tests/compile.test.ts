@@ -470,9 +470,9 @@ describe("compile — fixed cliff honors its percentage at the left edge", () =>
 });
 
 // R2-B23: an over-1 statement percentage is deliberately valid template input
-// (over-allocation is a finding's job, not the validator's). Output stays
-// uncapped at sane sizes; where the quotient would no longer cast exactly, the
-// kernel refuses loudly instead of rounding per-installment amounts.
+// (over-allocation is `templateAllocation`'s to report, not the validator's).
+// Output stays uncapped at sane sizes; where the quotient would no longer cast
+// exactly, the kernel refuses loudly instead of rounding per-installment amounts.
 describe("compile — over-allocated template hits the kernel's cast bound (R2-B23)", () => {
   const template = mkTemplate("t1", [
     {

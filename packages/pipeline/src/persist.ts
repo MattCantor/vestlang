@@ -18,6 +18,7 @@
 
 import {
   evaluateProgram,
+  findingsFromTemplateAllocation,
   toPersisted,
   rehydratePersisted,
   fromSidecar,
@@ -28,10 +29,7 @@ import {
   type PersistedArtifact,
 } from "@vestlang/evaluator";
 import { errorDiagnostics, lintText } from "@vestlang/linter";
-import {
-  compileToInstallments,
-  templateAllocationFindings,
-} from "@vestlang/core";
+import { compileToInstallments, templateAllocation } from "@vestlang/core";
 import type {
   DeadBlocker,
   Finding,
@@ -295,16 +293,22 @@ export function runRehydrate(input: RehydrateInput): RehydrateResult {
   // to a projection that vests more than the whole grant. Re-check the stored
   // template's allocation up front, mirroring persist's #226 store-time gate, so the
   // over-vesting stream never materializes. The check reads the template alone
-  // (firing-independent), so it runs before any witness re-resolution. Sharing the
-  // evaluator's primitive keeps this rule and persist's in lockstep.
-  // Summing the stored percentages parses each Numeric back to a fraction, which
-  // throws on a well-formed but oversized one (past MAX_SAFE) on a hand-edited or
-  // foreign artifact. Catch it here and refuse structurally rather than letting it
-  // surface as an uncaught protocol error.
+  // (firing-independent), so it runs before any witness re-resolution. The
+  // evaluator turns the total into findings by the same rule persist's gate reads,
+  // which keeps the two in lockstep.
+  //
+  // Nothing here has checked the template's structure, so a hand-edited or foreign
+  // artifact can make either call throw: the sum on a malformed or negative
+  // percentage, the findings on a total too large to hold as a fraction. Catch it
+  // and refuse structurally rather than letting it surface as an uncaught protocol
+  // error.
   let allocationErrors;
   try {
     allocationErrors = errorFindings(
-      templateAllocationFindings(input.artifact.template, input.grant_quantity),
+      findingsFromTemplateAllocation(
+        templateAllocation(input.artifact.template),
+        input.grant_quantity,
+      ),
     );
   } catch {
     return {

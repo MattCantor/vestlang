@@ -4,6 +4,7 @@
   "plugins": ["@stryker-mutator/vitest-runner"],
   "testRunner": "vitest",
   "mutate": [
+    "src/allocation-findings.ts",
     "src/coalesce.ts",
     "src/limits.ts",
     "src/resolve/lower.ts",

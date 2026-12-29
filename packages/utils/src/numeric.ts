@@ -87,9 +87,11 @@ export const renderFixed = (numerator: bigint, places: number): string => {
 const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
 const MAX_PLACES = 10;
 
-// The grid every stored `Numeric` lives on: one value is an integer count of
-// 10^-MAX_PLACES units.
-const GRID = 10n ** BigInt(MAX_PLACES);
+/**
+ * The grid every stored `Numeric` lives on: one value is an integer count of
+ * 10^-MAX_PLACES units, so this is how many units make 1.
+ */
+export const GRID = 10n ** BigInt(MAX_PLACES);
 
 /**
  * Parse a stored `Numeric` to its exact rational value, reduced to a
@@ -165,11 +167,16 @@ const ceilGridUnits = (num: bigint, den: bigint): bigint => {
   return scaled % den === 0n ? whole : whole + 1n;
 };
 
-// Render an integer count of 10^-10 units as a minimal Numeric. The trailing-zero
-// trim has to run after the rounding, not before it: 0.12345678995 rounds to
-// 1234567900 units, which is "0.12345679". The decimal point stops the trim from
-// eating an integer's own zeros ("20.0000000000" → "20").
-const renderGridUnits = (units: bigint): OCFNumeric =>
+/**
+ * Render an integer count of 10^-10 units as a minimal Numeric. Only defined for a
+ * non-negative count; it does not check, so a caller that could hold a negative
+ * one has to refuse it first.
+ *
+ * The trailing-zero trim has to run after the rounding, not before it:
+ * 0.12345678995 rounds to 1234567900 units, which is "0.12345679". The decimal
+ * point stops the trim from eating an integer's own zeros ("20.0000000000" → "20").
+ */
+export const renderGridUnits = (units: bigint): OCFNumeric =>
   renderFixed(units, MAX_PLACES).replace(/0+$/, "").replace(/\.$/, "");
 
 // The producers only ever hold a non-negative share, so anything else is a bug.

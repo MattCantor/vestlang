@@ -10,11 +10,7 @@
 // cross-checks against the template) and stays hand-rolled here, keeping its own
 // "inputs ok?" `valid`.
 
-import type {
-  Finding,
-  VestingRuntime,
-  OCFVestingTermsV2,
-} from "@vestlang/types";
+import type { VestingRuntime, OCFVestingTermsV2 } from "@vestlang/types";
 import {
   isContingentStartSentinel,
   isValidCalendarDate,
@@ -25,7 +21,7 @@ import {
   zodIssuesToValidationErrors,
   type ValidationError,
 } from "./canonical-schema";
-import { templateAllocationFindings } from "./findings";
+import { templateAllocation, type TemplateAllocation } from "./allocation";
 
 // One structural error: where in the template, and what is wrong. Declared next
 // to the zod schema that produces it; re-exported as part of core's API.
@@ -57,16 +53,18 @@ export interface RuntimeValidationResult {
 }
 
 /**
- * The combined verdict from `validateTemplateAllocatable`: the structural
- * `errors` and the allocation `findings` side by side, plus a single `valid`
- * that already folds both in. Reuses the existing `ValidationError` and the
- * shared `Finding` rather than minting parallel shapes.
+ * The combined verdict from `validateTemplateAllocatable`: a malformed
+ * template has `errors` and no allocation to speak of; a well-formed one has an
+ * `allocation` and no errors. `valid` is on both arms, so a caller who only wants
+ * the yes/no needn't narrow first.
  */
-export interface AllocatableValidationResult {
-  valid: boolean;
-  errors: ValidationError[];
-  findings: Finding[];
-}
+export type AllocatableValidationResult =
+  | { structurallyValid: false; valid: false; errors: ValidationError[] }
+  | {
+      structurallyValid: true;
+      valid: boolean;
+      allocation: TemplateAllocation;
+    };
 
 /**
  * Structural validation for a canonical OCFVestingTermsV2. Returns a
@@ -81,7 +79,7 @@ export interface AllocatableValidationResult {
  * `Numeric`), so two statements summing to 150% are well-formed. Naming the
  * field `structurallyValid` (and tagging `allocation: "not-checked"`) stops a
  * caller reading shape-validity as "safe to allocate." Over-allocation is a
- * *separate* check — `templateAllocationFindings`, or the combined
+ * *separate* check — `templateAllocation`, or the combined
  * `validateTemplateAllocatable` that runs both passes and whose `valid` does
  * mean "fits the grant."
  */
@@ -100,54 +98,27 @@ export const validateVestingScheduleTemplate = (
  * Structure *and* allocatability in one verdict — the function to call when
  * `valid` needs to mean "safe to allocate." This is the allocatability checker:
  * `compile` / `compileToInstallments` do NOT certify allocatability (they
- * compile an over-allocating template to an over-vesting stream with no
- * finding), so pair the compile with this check whenever the answer matters.
- * The structural validator's `structurallyValid` answers shape only — it never
- * bounds the share. Runs `validateVestingScheduleTemplate` for the shape, then
- * `templateAllocationFindings` for the over/under-allocation sum, and combines
- * them:
- *   - `errors`   — the structural ValidationError[].
- *   - `findings` — the allocation Finding[] (over-allocation = error,
- *                  under-allocation = warning, none at exactly 100%). Over fires
- *                  even at 0 shares — a grant-independent ratio — while under
- *                  stays silent there (nothing left to leave unvested).
- *   - `valid`    — structurally valid AND no error-severity finding. We key on
- *                  `severity === "error"`, not on `kind === "over-allocation"`,
- *                  so any future error-level finding blocks without an
- *                  enumeration change. (This is pipeline's `errorFindings`
- *                  rationale; it can't be imported here — pipeline depends on
- *                  core — so the one-line filter is reimplemented inline.) An
- *                  over-allocation flips `valid` false; an under-allocation, a
- *                  legal warning, leaves it true.
+ * compile an over-allocating template to an over-vesting stream without
+ * complaint), so pair the compile with this check whenever the answer matters.
  *
- * Advisory, not throwing — the over-allocation surfaces as a finding, so a
- * caller decides what to do with it.
+ * `valid` means well-formed and not over 100% of the grant. Under-allocating is
+ * legal (it leaves shares unvested), so it stays valid; read `allocation.status`
+ * to tell it from an exact fit.
  *
- * Throw-guard: `templateAllocationFindings` parses each percentage with the
- * *throwing* `numericToFraction`, which throws on a malformed or oversized
- * (past MAX_SAFE) Numeric, and whose `.map` throws on a non-array `statements`.
- * Those are exactly the structurally-invalid inputs: `SHARE_OF_GRANT` accepts a
- * percentage iff the non-throwing parse succeeds, so a structurally *valid*
- * template can never make the throwing parse throw. We therefore short-circuit
- * on structural invalidity — return early with `findings: []`, letting the
- * structural errors carry the verdict — and never run the findings pass on an
- * input that could throw.
+ * Advisory, never throwing, so it is safe on an unchecked template:
+ * `templateAllocation` throws only on inputs the structural pass rejects, and is
+ * not reached for those.
  */
 export const validateTemplateAllocatable = (
   template: OCFVestingTermsV2,
-  totalShares: number,
 ): AllocatableValidationResult => {
-  const structural = validateVestingScheduleTemplate(template);
-  if (!structural.structurallyValid) {
-    // Invalid shape is the only input that makes templateAllocationFindings
-    // throw (oversized/malformed percentage, non-array statements), so skip it
-    // entirely — the structural errors already carry the verdict.
-    return { valid: false, errors: structural.errors, findings: [] };
+  const { structurallyValid, errors } =
+    validateVestingScheduleTemplate(template);
+  if (!structurallyValid) {
+    return { structurallyValid, valid: false, errors };
   }
-
-  const findings = templateAllocationFindings(template, totalShares);
-  const hasError = findings.some((f) => f.severity === "error");
-  return { valid: !hasError, errors: structural.errors, findings };
+  const allocation = templateAllocation(template);
+  return { structurallyValid, valid: allocation.status !== "over", allocation };
 };
 
 /**
@@ -283,7 +254,7 @@ const formatErrors = (errors: ValidationError[]): string =>
  *
  * Same caveat as `validateVestingScheduleTemplate`: this asserts *structure*
  * only. It does not throw on an over-allocating template — two statements
- * summing to 150% pass this assertion. Allocatability is `templateAllocationFindings`
+ * summing to 150% pass this assertion. Allocatability is `templateAllocation`
  * / `validateTemplateAllocatable`, not the structural assert.
  */
 export const assertValidVestingScheduleTemplate = (

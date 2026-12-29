@@ -64,8 +64,8 @@ const PERIOD_TYPE = z.enum([...PERIOD_TYPE_VALUES], {
 // but not the value: an oversized-but-well-formed Numeric (one that can't round-
 // trip through a JS number) must be refused, and a negative share makes the
 // allocator emit negative installments. So parse non-throwingly and branch on the
-// result. The upper bound is deliberately *not* checked — a clause over 1 is the
-// evaluator's over-allocation finding, not a hard validator error.
+// result. The upper bound is deliberately *not* checked — a share over 1 is
+// well-formed, and `templateAllocation` is what reports the template as over.
 const SHARE_OF_GRANT = z
   .string({ error: "must be an OCF Numeric string" })
   .check(
