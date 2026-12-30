@@ -1,4 +1,4 @@
-// `@vestlang/primitives` — the shared engine substrate both the reference
+// `@vestlang/vesting-math` — the shared engine substrate both the reference
 // compiler (`@vestlang/core`) and the resolution side (`@vestlang/evaluator`) sit
 // on: policy-aware date math, the check that a date is real, the exact-integer
 // allocator, the grid kernel, the exact fractions shares are computed in, reading

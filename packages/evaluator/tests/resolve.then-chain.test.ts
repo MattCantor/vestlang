@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from "vitest";
 import { CONTINGENT_START_SENTINEL, compile } from "@vestlang/core";
-import { addPeriod } from "@vestlang/primitives";
+import { addPeriod } from "@vestlang/vesting-math";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
 import type {

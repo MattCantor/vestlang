@@ -1,7 +1,7 @@
 import {
   DEFAULT_VESTING_DAY_OF_MONTH,
   MAX_INSTALLMENTS,
-} from "@vestlang/primitives";
+} from "@vestlang/vesting-math";
 import { stringify } from "@vestlang/render";
 import type { Program } from "@vestlang/types";
 import { analyze } from "./analytic/index.js";

@@ -21,7 +21,7 @@
   "dependencies": {
     "@open-captable/ocf-types": "^1.2.1",
     "@vestlang/core": "workspace:*",
-    "@vestlang/primitives": "workspace:*"
+    "@vestlang/vesting-math": "workspace:*"
   },
   "devDependencies": {
     "tsdown": "^0.22.8",

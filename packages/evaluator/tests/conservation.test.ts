@@ -13,7 +13,7 @@
 import { describe, it, expect } from "vitest";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
-import { floorSharesAt } from "@vestlang/primitives";
+import { floorSharesAt } from "@vestlang/vesting-math";
 import type { Fraction, OCFDate } from "@vestlang/types";
 import type { EvaluatedSchedule, Installment } from "@vestlang/types";
 import { CONTINGENT_START_SENTINEL } from "@vestlang/core";

@@ -26,8 +26,8 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 const GUARDED: GuardedPackage[] = [
   {
-    name: "@vestlang/primitives",
-    dir: "packages/primitives",
+    name: "@vestlang/vesting-math",
+    dir: "packages/vesting-math",
     sourceDirs: ["src"],
     artifact: "server",
   },
@@ -60,12 +60,12 @@ const SKILL_SOURCES = [
 describe("findChangesetGuardViolations", () => {
   it("flags a guarded engine src change with no mcp-server changeset", () => {
     const violations = findChangesetGuardViolations({
-      changedFiles: ["packages/primitives/src/allocate.ts"],
+      changedFiles: ["packages/vesting-math/src/allocate.ts"],
       guarded: GUARDED,
       changesetNames: new Set(),
     });
     expect(violations).toHaveLength(1);
-    expect(violations[0].package).toBe("@vestlang/primitives");
+    expect(violations[0].package).toBe("@vestlang/vesting-math");
   });
 
   it("flags mcp-server's own src change with no mcp-server changeset", () => {
@@ -79,18 +79,18 @@ describe("findChangesetGuardViolations", () => {
 
   it("still flags when a changeset names only other packages", () => {
     const violations = findChangesetGuardViolations({
-      changedFiles: ["packages/primitives/src/allocate.ts"],
+      changedFiles: ["packages/vesting-math/src/allocate.ts"],
       guarded: GUARDED,
       changesetNames: new Set(["@vestlang/vestlang", "@vestlang/core"]),
     });
     expect(violations).toHaveLength(1);
-    expect(violations[0].package).toBe("@vestlang/primitives");
+    expect(violations[0].package).toBe("@vestlang/vesting-math");
   });
 
   it("passes once a changeset names mcp-server", () => {
     const violations = findChangesetGuardViolations({
       changedFiles: [
-        "packages/primitives/src/allocate.ts",
+        "packages/vesting-math/src/allocate.ts",
         "apps/mcp-server/src/index.ts",
       ],
       guarded: GUARDED,
@@ -117,9 +117,9 @@ describe("findChangesetGuardViolations", () => {
     [
       "a guarded package's non-src files",
       [
-        "packages/primitives/README.md",
-        "packages/primitives/package.json",
-        "packages/primitives/tests/allocate.test.ts",
+        "packages/vesting-math/README.md",
+        "packages/vesting-math/package.json",
+        "packages/vesting-math/tests/allocate.test.ts",
       ],
     ],
     [
@@ -228,12 +228,12 @@ describe("runGuard through the real seams", () => {
         repoRoot,
         changesetDir,
         gitCwd: repoRoot,
-        spawn: cannedGit("packages/primitives/src/allocate.ts\n"),
+        spawn: cannedGit("packages/vesting-math/src/allocate.ts\n"),
         env: {},
       });
 
       expect(outcome.ok).toBe(false);
-      expect(outcome.message).toContain("@vestlang/primitives");
+      expect(outcome.message).toContain("@vestlang/vesting-math");
     });
   });
 
@@ -247,7 +247,7 @@ describe("runGuard through the real seams", () => {
         repoRoot,
         changesetDir,
         gitCwd: repoRoot,
-        spawn: cannedGit("packages/primitives/src/allocate.ts\n"),
+        spawn: cannedGit("packages/vesting-math/src/allocate.ts\n"),
         env: {},
       });
       expect(outcome.ok).toBe(true);
@@ -286,7 +286,7 @@ describe("runGuard through the real seams", () => {
   });
 
   it("blames only the server for an engine change", () => {
-    const report = reportFor("packages/primitives/src/allocate.ts");
+    const report = reportFor("packages/vesting-math/src/allocate.ts");
     expect(report).toMatch(ENGINE_REASON);
     expect(report).toMatch(STALE_SERVER);
     expect(report).not.toMatch(/skill/i);
@@ -294,7 +294,7 @@ describe("runGuard through the real seams", () => {
 
   it("gives both reasons when the engine and the skill changed", () => {
     const report = reportFor(
-      "packages/primitives/src/allocate.ts",
+      "packages/vesting-math/src/allocate.ts",
       "apps/skill/skill/SKILL.md",
     );
     expect(report).toMatch(/bundled engine src and skill source changed/i);
@@ -333,14 +333,14 @@ describe("runGuard through the real seams", () => {
         repoRoot,
         changesetDir,
         gitCwd: repoRoot,
-        spawn: cannedGit("packages/primitives/src/allocate.ts\n"),
+        spawn: cannedGit("packages/vesting-math/src/allocate.ts\n"),
         argv: [],
         env: {},
         log: () => {},
         logError: (message) => (reported = message),
       });
       expect(code).toBe(1);
-      expect(reported).toContain("@vestlang/primitives");
+      expect(reported).toContain("@vestlang/vesting-math");
     });
   });
 
@@ -374,7 +374,7 @@ describe("runGuard through the real seams", () => {
         repoRoot,
         changesetDir,
         gitCwd: repoRoot,
-        spawn: cannedGit("packages/primitives/src/allocate.ts\n"),
+        spawn: cannedGit("packages/vesting-math/src/allocate.ts\n"),
         argv: [],
         env: {},
         log: () => {},

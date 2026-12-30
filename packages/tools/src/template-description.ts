@@ -9,7 +9,7 @@
 // typecheck time (tests/template-description.types.test.ts). Where the notes say
 // what a value does, they follow the engine.
 
-import { MAX_INSTALLMENTS } from "@vestlang/primitives";
+import { MAX_INSTALLMENTS } from "@vestlang/vesting-math";
 import {
   NUMERIC_PATTERN_SOURCE,
   PERIOD_TYPE_VALUES,

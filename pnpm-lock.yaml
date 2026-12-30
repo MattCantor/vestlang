@@ -152,15 +152,15 @@ importers:
       '@vestlang/pipeline':
         specifier: workspace:*
         version: link:../../packages/pipeline
-      '@vestlang/primitives':
-        specifier: workspace:*
-        version: link:../../packages/primitives
       '@vestlang/tools':
         specifier: workspace:*
         version: link:../../packages/tools
       '@vestlang/types':
         specifier: workspace:*
         version: link:../../packages/types
+      '@vestlang/vesting-math':
+        specifier: workspace:*
+        version: link:../../packages/vesting-math
       '@vestlang/vestlang':
         specifier: workspace:*
         version: link:../../packages/vestlang
@@ -212,15 +212,15 @@ importers:
 
   packages/conditions:
     dependencies:
-      '@vestlang/primitives':
-        specifier: workspace:*
-        version: link:../primitives
       '@vestlang/types':
         specifier: workspace:*
         version: link:../types
       '@vestlang/utils':
         specifier: workspace:*
         version: link:../utils
+      '@vestlang/vesting-math':
+        specifier: workspace:*
+        version: link:../vesting-math
     devDependencies:
       '@stryker-mutator/core':
         specifier: ^9.6.1
@@ -250,9 +250,9 @@ importers:
       '@stryker-mutator/vitest-runner':
         specifier: ^9.6.1
         version: 9.6.1(@stryker-mutator/core@9.6.1(@types/node@24.5.2))(vitest@3.2.4(@types/debug@4.1.12)(@types/node@24.5.2)(jiti@2.7.0)(lightningcss@1.30.2)(terser@5.44.0)(tsx@4.20.5)(yaml@2.9.0))
-      '@vestlang/primitives':
+      '@vestlang/vesting-math':
         specifier: workspace:*
-        version: link:../primitives
+        version: link:../vesting-math
       rimraf:
         specifier: ^6.0.1
         version: 6.0.1
@@ -305,9 +305,6 @@ importers:
       '@vestlang/normalizer':
         specifier: workspace:*
         version: link:../normalizer
-      '@vestlang/primitives':
-        specifier: workspace:*
-        version: link:../primitives
       '@vestlang/render':
         specifier: workspace:*
         version: link:../render
@@ -317,6 +314,9 @@ importers:
       '@vestlang/utils':
         specifier: workspace:*
         version: link:../utils
+      '@vestlang/vesting-math':
+        specifier: workspace:*
+        version: link:../vesting-math
       '@vestlang/walk':
         specifier: workspace:*
         version: link:../walk
@@ -348,9 +348,6 @@ importers:
       '@vestlang/normalizer':
         specifier: workspace:*
         version: link:../normalizer
-      '@vestlang/primitives':
-        specifier: workspace:*
-        version: link:../primitives
       '@vestlang/render':
         specifier: workspace:*
         version: link:../render
@@ -360,6 +357,9 @@ importers:
       '@vestlang/utils':
         specifier: workspace:*
         version: link:../utils
+      '@vestlang/vesting-math':
+        specifier: workspace:*
+        version: link:../vesting-math
     devDependencies:
       rimraf:
         specifier: ^6.0.1
@@ -382,15 +382,15 @@ importers:
       '@vestlang/normalizer':
         specifier: workspace:*
         version: link:../normalizer
-      '@vestlang/primitives':
-        specifier: workspace:*
-        version: link:../primitives
       '@vestlang/types':
         specifier: workspace:*
         version: link:../types
       '@vestlang/utils':
         specifier: workspace:*
         version: link:../utils
+      '@vestlang/vesting-math':
+        specifier: workspace:*
+        version: link:../vesting-math
       '@vestlang/walk':
         specifier: workspace:*
         version: link:../walk
@@ -454,9 +454,9 @@ importers:
         specifier: workspace:*
         version: link:../utils
     devDependencies:
-      '@vestlang/primitives':
+      '@vestlang/vesting-math':
         specifier: workspace:*
-        version: link:../primitives
+        version: link:../vesting-math
       rimraf:
         specifier: ^6.0.1
         version: 6.0.1
@@ -485,28 +485,6 @@ importers:
       prettier:
         specifier: ^3.6.2
         version: 3.6.2
-      rimraf:
-        specifier: ^6.0.1
-        version: 6.0.1
-      typescript:
-        specifier: ^5.9.2
-        version: 5.9.2
-      vitest:
-        specifier: ^3.2.4
-        version: 3.2.4(@types/debug@4.1.12)(@types/node@24.5.2)(jiti@2.7.0)(lightningcss@1.30.2)(terser@5.44.0)(tsx@4.20.5)(yaml@2.9.0)
-
-  packages/primitives:
-    dependencies:
-      '@open-captable/ocf-types':
-        specifier: ^1.2.1
-        version: 1.2.1
-    devDependencies:
-      '@stryker-mutator/core':
-        specifier: ^9.6.1
-        version: 9.6.1(@types/node@24.5.2)
-      '@stryker-mutator/vitest-runner':
-        specifier: ^9.6.1
-        version: 9.6.1(@stryker-mutator/core@9.6.1(@types/node@24.5.2))(vitest@3.2.4(@types/debug@4.1.12)(@types/node@24.5.2)(jiti@2.7.0)(lightningcss@1.30.2)(terser@5.44.0)(tsx@4.20.5)(yaml@2.9.0))
       rimraf:
         specifier: ^6.0.1
         version: 6.0.1
@@ -602,9 +580,6 @@ importers:
       '@vestlang/pipeline':
         specifier: workspace:*
         version: link:../pipeline
-      '@vestlang/primitives':
-        specifier: workspace:*
-        version: link:../primitives
       '@vestlang/render':
         specifier: workspace:*
         version: link:../render
@@ -614,6 +589,9 @@ importers:
       '@vestlang/utils':
         specifier: workspace:*
         version: link:../utils
+      '@vestlang/vesting-math':
+        specifier: workspace:*
+        version: link:../vesting-math
       zod:
         specifier: ^4.0
         version: 4.3.5
@@ -636,9 +614,9 @@ importers:
       '@vestlang/core':
         specifier: workspace:*
         version: link:../core
-      '@vestlang/primitives':
+      '@vestlang/vesting-math':
         specifier: workspace:*
-        version: link:../primitives
+        version: link:../vesting-math
     devDependencies:
       tsdown:
         specifier: ^0.22.8
@@ -652,6 +630,28 @@ importers:
       '@vestlang/types':
         specifier: workspace:*
         version: link:../types
+    devDependencies:
+      '@stryker-mutator/core':
+        specifier: ^9.6.1
+        version: 9.6.1(@types/node@24.5.2)
+      '@stryker-mutator/vitest-runner':
+        specifier: ^9.6.1
+        version: 9.6.1(@stryker-mutator/core@9.6.1(@types/node@24.5.2))(vitest@3.2.4(@types/debug@4.1.12)(@types/node@24.5.2)(jiti@2.7.0)(lightningcss@1.30.2)(terser@5.44.0)(tsx@4.20.5)(yaml@2.9.0))
+      rimraf:
+        specifier: ^6.0.1
+        version: 6.0.1
+      typescript:
+        specifier: ^5.9.2
+        version: 5.9.2
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.4(@types/debug@4.1.12)(@types/node@24.5.2)(jiti@2.7.0)(lightningcss@1.30.2)(terser@5.44.0)(tsx@4.20.5)(yaml@2.9.0)
+
+  packages/vesting-math:
+    dependencies:
+      '@open-captable/ocf-types':
+        specifier: ^1.2.1
+        version: 1.2.1
     devDependencies:
       '@stryker-mutator/core':
         specifier: ^9.6.1

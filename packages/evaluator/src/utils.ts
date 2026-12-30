@@ -7,7 +7,7 @@ import {
   AsOfContextInput,
 } from "@vestlang/types";
 import { isContingentStartSentinel } from "@vestlang/core";
-import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/primitives";
+import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/vesting-math";
 import { isValidCalendarDate } from "@vestlang/utils";
 import { MAX_EVENTS, eventsCapMessage } from "./limits.js";
 

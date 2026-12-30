@@ -1,10 +1,10 @@
 // The canonical compile: a template, a per-grant runtime, and a total share
 // count become exact integer installments.
 //
-// The engine is vestlang's own. The allocator, date math, and fold are all
-// vestlang primitives; this file adds the orchestration that walks the canonical
-// IR, with the cliff applied by date rather than by occurrence index (see
-// expandAnchored).
+// The engine is vestlang's own. The allocator, date math, and fold all come
+// from `@vestlang/vesting-math`; this file adds the orchestration that walks the
+// canonical IR, with the cliff applied by date rather than by occurrence index
+// (see expandAnchored).
 //
 // One engine, two output shapes:
 //   compile(...)             -> { date, amount: string }[]  (OCF-native)
@@ -22,7 +22,7 @@ import {
   numericToFraction,
   type CliffInput,
   type RawEvent,
-} from "@vestlang/primitives";
+} from "@vestlang/vesting-math";
 import { MILESTONE_GRID, scheduleOf, statementAnchors } from "./anchors";
 import { CONTINGENT_START_SENTINEL } from "./contingent-start";
 import {

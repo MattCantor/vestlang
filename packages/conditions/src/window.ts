@@ -14,7 +14,7 @@
 // the gated node impossible).
 
 import type { Condition, OCFDate, VestingNode } from "@vestlang/types";
-import { addDays } from "@vestlang/primitives";
+import { addDays } from "@vestlang/vesting-math";
 import { assertNever, lt } from "@vestlang/utils";
 import { satisfiesRelation } from "./relation.js";
 

@@ -7,7 +7,7 @@
 // import cycle. It sits here, in a package both already depend on, so both can
 // speak it.
 
-import type { Fraction } from "@vestlang/primitives";
+import type { Fraction } from "@vestlang/vesting-math";
 import type { OCFNumeric } from "./helpers.js";
 
 // How a diagnostic addresses the node it's about: a field name ("expr",

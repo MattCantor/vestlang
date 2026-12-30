@@ -27,7 +27,7 @@ import {
   type AllocationContribution,
   type CliffInput,
   type RawEvent,
-} from "@vestlang/primitives";
+} from "@vestlang/vesting-math";
 import { coalesceAtGrantDate, type CoalesceRow } from "../coalesce.js";
 import { makeResolvedInstallment } from "../interpret/makeTranches.js";
 import {

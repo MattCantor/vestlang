@@ -39,7 +39,7 @@ import { RUNTIME_BASE_KEYS } from "@vestlang/types";
 import {
   advanceCursor,
   DEFAULT_VESTING_DAY_OF_MONTH,
-} from "@vestlang/primitives";
+} from "@vestlang/vesting-math";
 import {
   eventBaseId,
   isGatedNode,

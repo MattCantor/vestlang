@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { MAX_EVENTS } from "@vestlang/evaluator";
-import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/primitives";
+import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/vesting-math";
 import { VESTING_DAY_OF_MONTH_VALUES } from "@vestlang/types";
 import { ISO_DATE } from "./iso-date.js";
 

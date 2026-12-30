@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { TEMPLATE, zodIssuesToValidationErrors } from "../src/canonical-schema";
-import { installmentCapMessage, MAX_INSTALLMENTS } from "@vestlang/primitives";
+import {
+  installmentCapMessage,
+  MAX_INSTALLMENTS,
+} from "@vestlang/vesting-math";
 
 // Run a template through the shared schema and the adapter, the way core does.
 const validate = (t: unknown) => {

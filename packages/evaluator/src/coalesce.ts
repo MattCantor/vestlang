@@ -8,7 +8,7 @@ import type {
   ResolvedInstallment,
   ScheduledFold,
 } from "@vestlang/types";
-import { byDateOrderOccurrence } from "@vestlang/primitives";
+import { byDateOrderOccurrence } from "@vestlang/vesting-math";
 import { eq, gt, lt } from "@vestlang/utils";
 
 // A row in the display-coalescing pass: a date and the integer it carries, plus

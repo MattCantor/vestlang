@@ -15,7 +15,7 @@
 
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
-import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/primitives";
+import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/vesting-math";
 import { stringify } from "@vestlang/render";
 import type {
   OCFDate,

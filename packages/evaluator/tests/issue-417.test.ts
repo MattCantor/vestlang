@@ -20,7 +20,7 @@ import type {
   VestingPeriod,
 } from "@vestlang/types";
 import type { VestingRuntime } from "@vestlang/core";
-import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/primitives";
+import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/vesting-math";
 import { toStoredTerms, resolveStorable } from "../src/resolve/storable";
 import {
   makeSingletonSchedule,

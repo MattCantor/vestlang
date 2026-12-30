@@ -14,7 +14,7 @@ import {
   allocateVector,
   foldToGrantDate,
   gridDate,
-} from "@vestlang/primitives";
+} from "@vestlang/vesting-math";
 import { assertNever, fracSum } from "@vestlang/utils";
 import { claimAllocator } from "../claims.js";
 import {

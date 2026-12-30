@@ -11,7 +11,7 @@
 // "inputs ok?" `valid`.
 
 import type { OCFVestingTermsV2 } from "@open-captable/ocf-types";
-import { isValidCalendarDate } from "@vestlang/primitives";
+import { isValidCalendarDate } from "@vestlang/vesting-math";
 
 import {
   TEMPLATE,

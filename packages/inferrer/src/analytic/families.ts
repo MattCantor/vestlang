@@ -34,7 +34,7 @@ import {
   addDays,
   addMonthsRule,
   DEFAULT_VESTING_DAY_OF_MONTH,
-} from "@vestlang/primitives";
+} from "@vestlang/vesting-math";
 import { daysBetween } from "@vestlang/utils";
 import type { OCFDate, VestingDayOfMonth } from "@vestlang/types";
 import type { Candidate } from "./emit.js";

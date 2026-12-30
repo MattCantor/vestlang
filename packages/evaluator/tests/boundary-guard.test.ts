@@ -13,7 +13,7 @@ import {
   evaluateProgramAsOf,
   resolveVestingStart,
 } from "../src/index.js";
-import { installmentCapMessage } from "@vestlang/primitives";
+import { installmentCapMessage } from "@vestlang/vesting-math";
 
 // #335 / #355 — the evaluator's structural boundary guard. A hand-built Program
 // (or bare start node) reaching the published evaluate surface bypasses the front

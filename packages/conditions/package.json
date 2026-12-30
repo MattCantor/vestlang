@@ -20,9 +20,9 @@
     "clean": "rimraf dist"
   },
   "dependencies": {
-    "@vestlang/primitives": "workspace:*",
     "@vestlang/types": "workspace:*",
-    "@vestlang/utils": "workspace:*"
+    "@vestlang/utils": "workspace:*",
+    "@vestlang/vesting-math": "workspace:*"
   },
   "devDependencies": {
     "@stryker-mutator/core": "^9.6.1",

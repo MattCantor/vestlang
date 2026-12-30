@@ -1,11 +1,11 @@
 // Vestlang checks the dates it is given with `@vestlang/utils`, and the compiler's
-// validator checks the dates in a runtime with `@vestlang/primitives`. The two
+// validator checks the dates in a runtime with `@vestlang/vesting-math`. The two
 // packages each have their own `isValidCalendarDate`, and a date one accepted and
 // the other refused would get through one door and be turned away at the next, so
 // they have to agree. Which answer is right is tested in each package.
 
 import { describe, it, expect } from "vitest";
-import { isValidCalendarDate as engineAccepts } from "@vestlang/primitives";
+import { isValidCalendarDate as engineAccepts } from "@vestlang/vesting-math";
 import { isValidCalendarDate as vestlangAccepts } from "@vestlang/utils";
 
 describe("the two calendar-date checks agree", () => {

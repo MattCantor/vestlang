@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { compile, compileToInstallments } from "../src/compile";
-import { addPeriod } from "@vestlang/primitives";
+import { addPeriod } from "@vestlang/vesting-math";
 import { CONTINGENT_START_SENTINEL } from "../src/contingent-start";
 import type { OCFVestingScheduleSegment } from "@open-captable/ocf-types";
 import type { OCFVestingStatement, VestingRuntime } from "../src/types";

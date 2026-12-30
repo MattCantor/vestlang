@@ -7,7 +7,7 @@
 // month stepping goes through the engine's own `addMonthsRule` so a candidate
 // grid is validated against exactly the dates the evaluator would place.
 
-import { addMonthsRule } from "@vestlang/primitives";
+import { addMonthsRule } from "@vestlang/vesting-math";
 import type { OCFDate, VestingDayOfMonth } from "@vestlang/types";
 
 export interface Row {

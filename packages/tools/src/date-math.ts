@@ -2,7 +2,7 @@ import {
   addDays,
   addMonthsRule,
   addPeriod as addPeriodCore,
-} from "@vestlang/primitives";
+} from "@vestlang/vesting-math";
 import type { OCFDate, VestingDayOfMonth } from "@vestlang/types";
 import { daysBetween, gt, lt } from "@vestlang/utils";
 
