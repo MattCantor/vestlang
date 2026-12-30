@@ -14,8 +14,8 @@ import {
 // are asserted byte-for-byte — they are NOT regenerated from the refactored code.
 // The pending / contingent-start rows are pinned in their FULL UNRESOLVED shape
 // (state + amount + symbolicDate, no `date`), which a date+amount-only literal
-// could not pin. The persist/rehydrate `projection` (the one byte-sensitive
-// `compileToInstallments` consumer outside the assemble chokepoint) is captured too.
+// could not pin. The rehydrate `projection`, which the pipeline compiles itself
+// rather than reading off an evaluation, is captured too.
 //
 // Two goldens are DELIBERATELY not byte-identical to that origin/main capture, each
 // flagged inline: the carve-out that surfaces a dropped-share bug, and the

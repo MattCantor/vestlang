@@ -30,7 +30,6 @@ export { MAX_INSTALLMENTS } from "./limits.js";
 
 // Exported for the compiler, `@vestlang/core`. Vestlang imports some of these too,
 // but only in tests that check its own copy against the engine's.
-export { allocateEvents } from "./kernel.js";
 export {
   NUMERIC_PATTERN_SOURCE,
   sumShares,

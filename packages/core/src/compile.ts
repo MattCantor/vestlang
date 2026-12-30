@@ -6,9 +6,11 @@
 // canonical IR, with the cliff applied by date rather than by occurrence index
 // (see expandAnchored).
 //
-// One engine, two output shapes:
-//   compile(...)             -> { date, amount: string }[]  (OCF-native)
-//   compileToInstallments(…) -> { date, amount: number }[]  (consumed by extended)
+// Two entry points over one calculation:
+//   compileWithProvenance(…) -> numeric installments, plus which statement each
+//                               piece of them came from
+//   compile(…)               -> the same installments in OCF's shape, with each
+//                               amount as a decimal string
 
 import type {
   OCFDate,
@@ -17,7 +19,7 @@ import type {
 } from "@open-captable/ocf-types";
 import {
   addPeriod,
-  allocateEvents,
+  allocateWithProvenance,
   expandStatementGrid,
   numericToFraction,
   type CliffInput,
@@ -31,10 +33,71 @@ import {
 } from "./validate";
 import type { OCFVestingStatement, VestingRuntime } from "./types";
 
-/** Numeric installment — for extended's downstream rendering. */
+/**
+ * One vesting installment: a date and the whole number of shares that vest on it.
+ *
+ * Everything scheduled before the grant date is combined into a single installment
+ * on the grant date. Apart from that, installments are not merged by date, so two
+ * statements that vest on the same day can give two installments with that date.
+ */
 export interface CompiledInstallment {
+  /** The date the shares vest. */
   date: OCFDate;
+  /** Whole shares, as a number. */
   amount: number;
+}
+
+/**
+ * The shares one statement of the template vests at one point in its schedule.
+ * Contributions are never merged, whether across statements or within one, so each
+ * can be traced to the statement it came from even where several of them make up a
+ * single installment.
+ */
+export interface CompiledContribution {
+  /**
+   * The date the shares vest. This is `scheduledDate`, unless that falls before the
+   * grant date, in which case it is the grant date.
+   */
+  date: OCFDate;
+  /**
+   * The date the template's schedule puts the shares on, before the grant date is
+   * taken into account. For shares held back by a cliff or an event, it is the date
+   * they are released.
+   */
+  scheduledDate: OCFDate;
+  /** The `order` of the statement the shares come from. */
+  statementOrder: number;
+  /**
+   * Which installment of the statement's schedule this is, counting from 1. It is 0
+   * for the lump released on a cliff date, or when an event fires after holding
+   * installments back. The installments that follow a lump keep their own positions,
+   * so after a 12-month cliff on a monthly schedule the next row is 13.
+   *
+   * A milestone, meaning a statement with an event condition and no schedule, gives
+   * a single row: 0 if its event fired after the statement's start, 1 if it fired on
+   * or before it.
+   *
+   * Positions can have gaps, because an installment that rounds to zero whole shares
+   * has no row.
+   */
+  occurrence: number;
+  /** Whole shares, as a number. */
+  amount: number;
+}
+
+/** What `compileWithProvenance` returns: one vesting schedule, seen two ways. */
+export interface CompiledWithProvenance {
+  /** The schedule itself, in date order. */
+  installments: CompiledInstallment[];
+  /**
+   * The same shares broken down by the statement they came from. The amounts add up
+   * to the same total as the installments'.
+   *
+   * Rows are sorted by scheduled date, then statement order, then occurrence. They
+   * are not grouped by statement: where two statements overlap, their rows
+   * interleave.
+   */
+  contributions: CompiledContribution[];
 }
 
 /**
@@ -108,16 +171,11 @@ const expandAnchored = (
 };
 
 /**
- * Expand a template + runtime to the raw fraction-events the allocator consumes —
- * the front half of `compile`, split out so the evaluator can run its own
- * provenance-carrying allocate over the same expansion (one allocation algorithm
- * feeds the public compile path and the eval-time breakdown). It RETAINS the full
- * compile-path validation: the safe-integer guard plus both `assertValid*` checks,
- * so no caller gets a silently-unvalidated expansion. The output is a pre-allocation
- * `RawEvent[]` carrying the `statementOrder` core already stamps — categorically not
- * an installment and not attribution.
+ * Check the share count, the template and the runtime, in that order, then lay every
+ * statement out as dated fractions of the grant. Turning those into whole shares is
+ * the allocator's job.
  */
-export const expandTemplateToRawEvents = (
+const expandTemplate = (
   template: OCFVestingTermsV2,
   totalShares: number,
   runtime: VestingRuntime,
@@ -167,56 +225,48 @@ export const expandTemplateToRawEvents = (
 };
 
 /**
- * Core compile, numeric. Expands every statement onto the shared grid, then hands
- * the whole event stream to the kernel's allocator, which orders it and turns the
- * fractions into exact integer shares (with the grant-date fold applied).
+ * Compile a template for one grant, and report which statement each piece of the
+ * result came from. `installments` is the vesting schedule, with amounts as numbers;
+ * `contributions` breaks the same shares down by statement.
+ *
+ * Both lists are empty while `runtime.startDate` is CONTINGENT_START_SENTINEL, since
+ * a grant whose vesting start isn't known yet has no dates to vest on.
+ *
+ * Throws if `totalShares` is not a non-negative safe integer, if the template or the
+ * runtime is invalid, or if a cliff releases less than 100% of its statement with no
+ * installment after it to carry the rest. It does not check that the template fits
+ * the grant: one whose statements add up to more than 100% compiles, without a
+ * warning, to a schedule that vests more than `totalShares`. To refuse such a
+ * template, call `validateTemplateAllocatable` or `templateAllocation` first.
  */
-const compileRaw = (
+export const compileWithProvenance = (
   template: OCFVestingTermsV2,
   totalShares: number,
   runtime: VestingRuntime,
-): CompiledInstallment[] =>
-  allocateEvents(
-    expandTemplateToRawEvents(template, totalShares, runtime),
+): CompiledWithProvenance =>
+  allocateWithProvenance(
+    expandTemplate(template, totalShares, runtime),
     totalShares,
     runtime.grantDate,
   );
 
 /**
- * Compile to numeric installments ({ date, amount: number }), for extended's
- * downstream rendering.
+ * Compile a template for one grant to OCF vesting events (`OCFVesting`: a date and a
+ * decimal-string amount), the shape OCF-Tools consumes directly. These are the
+ * installments `compileWithProvenance` returns, with each amount written as a string.
  *
- * `compile` does not certify allocatability — pair it with
- * `validateTemplateAllocatable`. There is no allocatability check here: an
- * over-allocating template (statements summing past 100%) compiles to an
- * over-vesting installment stream with no warning or throw — the
- * allocator over-vests by design and doesn't clamp. Run
- * `validateTemplateAllocatable` / `templateAllocation` first if you need
- * to know whether the template fits the grant.
- */
-export const compileToInstallments = (
-  template: OCFVestingTermsV2,
-  totalShares: number,
-  runtime: VestingRuntime,
-): CompiledInstallment[] => compileRaw(template, totalShares, runtime);
-
-/**
- * Compile to OCF vesting events (`OCFVesting`: a date and a decimal-string
- * amount), the shape OCF-Tools consumes directly.
- *
- * `compile` does not certify allocatability — pair it with
- * `validateTemplateAllocatable`. Same caveat as `compileToInstallments`: this
- * validates structure and runtime but not allocatability, so an over-allocating
- * template silently compiles to an over-vesting stream (no warning, no throw).
- * A consumer that wants to refuse an over-100% template must call
- * `validateTemplateAllocatable` / `templateAllocation` before compiling.
+ * Throws if `totalShares` is not a non-negative safe integer, if the template or the
+ * runtime is invalid, or if a cliff releases less than 100% of its statement with no
+ * installment after it to carry the rest. It does not check that the template fits
+ * the grant: one whose statements add up to more than 100% compiles, without a
+ * warning, to a schedule that vests more than `totalShares`. To refuse such a
+ * template, call `validateTemplateAllocatable` or `templateAllocation` first.
  */
 export const compile = (
   template: OCFVestingTermsV2,
   totalShares: number,
   runtime: VestingRuntime,
 ): OCFVesting[] =>
-  compileRaw(template, totalShares, runtime).map((e) => ({
-    date: e.date,
-    amount: String(e.amount),
-  }));
+  compileWithProvenance(template, totalShares, runtime).installments.map(
+    ({ date, amount }) => ({ date, amount: String(amount) }),
+  );

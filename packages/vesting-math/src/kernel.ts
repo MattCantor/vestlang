@@ -4,8 +4,8 @@
 //
 // expandGrid lays out a statement's vesting dates and assigns each the fraction of
 // the grant it carries, applying the cliff by calendar date rather than by
-// counting occurrences. allocateEvents turns a bag of those fractional events into
-// exact integer share counts. Neither knows where its input came from — that's
+// counting occurrences. allocateWithProvenance turns a bag of those fractional events
+// into exact integer share counts. Neither knows where its input came from — that's
 // what lets both engines call them.
 
 import type {
@@ -259,8 +259,9 @@ export interface AllocationContribution {
 
 /**
  * The headline allocation paired with its per-event provenance. `installments` is
- * byte-for-byte `allocateEvents(...)`; `contributions` is the same surviving rows
- * un-merged, each tagged with its source statement.
+ * the dated share counts, with anything before the grant date folded onto it;
+ * `contributions` is the same surviving rows un-merged, each tagged with its source
+ * statement.
  */
 export interface ProvenancedAllocation {
   installments: { date: OCFDate; amount: number }[];
@@ -325,14 +326,3 @@ export const allocateWithProvenance = (
     contributions,
   };
 };
-
-/**
- * The headline-only allocation (no provenance). A thin wrapper over
- * `allocateWithProvenance` so the two can't drift; its bytes are unchanged.
- */
-export const allocateEvents = (
-  events: RawEvent[],
-  totalShares: number,
-  grantDate?: OCFDate,
-): { date: OCFDate; amount: number }[] =>
-  allocateWithProvenance(events, totalShares, grantDate).installments;

@@ -11,7 +11,7 @@ import type { Amount, AsOfContextInput, Statement } from "@vestlang/types";
 import {
   CONTINGENT_START_SENTINEL,
   assertValidVestingScheduleTemplate,
-  compileToInstallments,
+  compileWithProvenance,
 } from "@vestlang/core";
 import { evaluateStatement } from "../src/evaluate";
 import {
@@ -136,11 +136,11 @@ describe("sidecar — round-trips through JSON + rehydration with the recipe pre
     expect(result.dead).toEqual([]);
 
     // The frozen template + re-derived runtime compiles to the full schedule.
-    const installments = compileToInstallments(
+    const installments = compileWithProvenance(
       reread.template,
       4800,
       result.runtime,
-    );
+    ).installments;
     expect(installments).toHaveLength(48);
     expect(sum(installments)).toBe(4800);
 

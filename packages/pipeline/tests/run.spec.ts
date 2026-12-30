@@ -353,7 +353,7 @@ describe("runEvaluate — breakdown is a partition of the headline (#442)", () =
 
   // AC12: a clause that rounds entirely to zero still yields one breakdown entry
   // (installments: []), not a missing entry — the seed-over-the-whole-program
-  // invariant against allocateEvents dropping amount===0 rows.
+  // invariant against the allocator dropping amount===0 rows.
   it("AC12: a zero-rounding clause keeps an empty entry; sum still ties", () => {
     // 1 share over two clauses: the single-cumulative allocator gives the share to
     // the second clause (the first event rounds to 0 and drops), so the first

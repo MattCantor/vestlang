@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { compile, compileToInstallments } from "../src/compile";
+import { compile, compileWithProvenance } from "../src/compile";
 import { addPeriod } from "@vestlang/vesting-math";
 import { CONTINGENT_START_SENTINEL } from "../src/contingent-start";
 import type { OCFVestingScheduleSegment } from "@open-captable/ocf-types";
 import type { OCFVestingStatement, VestingRuntime } from "../src/types";
 import { mkTemplate, template } from "./helpers";
 
-// Conformance suite for the canonical-IR compile (`compile` / `compileToInstallments`).
+// Conformance suite for the canonical-IR compile (`compile` / `compileWithProvenance`).
 
 const sumAmounts = (events: { amount: string }[]): number =>
   events.reduce((acc, e) => acc + Number(e.amount), 0);
@@ -726,11 +726,11 @@ describe("compile — contingent-start sentinel skip (AC 10)", () => {
     // here would mean the sentinel leaked onto the grid. The empty result is the
     // proof it was skipped before any stepping.
     expect(
-      compileToInstallments(monthly48, 100_000, {
+      compileWithProvenance(monthly48, 100_000, {
         startDate: CONTINGENT_START_SENTINEL,
         grantDate: "2025-01-01",
       }),
-    ).toEqual([]);
+    ).toEqual({ installments: [], contributions: [] });
     // Direct guard, pinned beside the skip: stepping the sentinel forward by even
     // one period throws, so the empty projection above is the skip working — not a
     // coincidence that survives if the date-range overflow guard is ever loosened.
@@ -766,8 +766,12 @@ describe("compile — dual emit + runtime conventions (core additions)", () => {
     },
   ]);
 
-  it("compileToInstallments returns numeric amounts; compile returns strings", () => {
-    const nums = compileToInstallments(monthly12, 1200, startJan2025);
+  it("compileWithProvenance returns numeric amounts; compile returns strings", () => {
+    const nums = compileWithProvenance(
+      monthly12,
+      1200,
+      startJan2025,
+    ).installments;
     const strs = compile(monthly12, 1200, startJan2025);
     expect(typeof nums[0].amount).toBe("number");
     expect(typeof strs[0].amount).toBe("string");
@@ -789,6 +793,129 @@ describe("compile — dual emit + runtime conventions (core additions)", () => {
       vestingDayOfMonth: "FIRST_DAY_OF_MONTH",
     });
     expect(firstOfMonth[0].date).toBe("2025-02-01");
+  });
+});
+
+describe("compileWithProvenance — contributions", () => {
+  it("keeps each statement's rows apart where the grant date merges the installments", () => {
+    // Statement 1 is 400 shares over Feb–May: the cliff releases half on Mar 1, and
+    // Apr 1 and May 1 split the rest. Statement 2 starts on May 1 and spreads 600
+    // shares over Jun–Aug. Everything through Jun 1 is before the Jun 15 grant date.
+    const chain = mkTemplate("chain", [
+      {
+        order: 1,
+        schedule: {
+          occurrences: 4,
+          period: 1,
+          period_type: "MONTHS",
+          cliff: { length: 2, period_type: "MONTHS", percentage: "0.5" },
+        },
+        percentage: "0.4",
+      },
+      {
+        order: 2,
+        schedule: { occurrences: 3, period: 1, period_type: "MONTHS" },
+        percentage: "0.6",
+      },
+    ]);
+    const { installments, contributions } = compileWithProvenance(chain, 1000, {
+      startDate: "2025-01-01",
+      grantDate: "2025-06-15",
+    });
+
+    expect(contributions).toEqual([
+      {
+        date: "2025-06-15",
+        scheduledDate: "2025-03-01",
+        statementOrder: 1,
+        occurrence: 0,
+        amount: 200,
+      },
+      {
+        date: "2025-06-15",
+        scheduledDate: "2025-04-01",
+        statementOrder: 1,
+        occurrence: 3,
+        amount: 100,
+      },
+      {
+        date: "2025-06-15",
+        scheduledDate: "2025-05-01",
+        statementOrder: 1,
+        occurrence: 4,
+        amount: 100,
+      },
+      {
+        date: "2025-06-15",
+        scheduledDate: "2025-06-01",
+        statementOrder: 2,
+        occurrence: 1,
+        amount: 200,
+      },
+      {
+        date: "2025-07-01",
+        scheduledDate: "2025-07-01",
+        statementOrder: 2,
+        occurrence: 2,
+        amount: 200,
+      },
+      {
+        date: "2025-08-01",
+        scheduledDate: "2025-08-01",
+        statementOrder: 2,
+        occurrence: 3,
+        amount: 200,
+      },
+    ]);
+    expect(installments).toEqual([
+      { date: "2025-06-15", amount: 600 },
+      { date: "2025-07-01", amount: 200 },
+      { date: "2025-08-01", amount: 200 },
+    ]);
+
+    const total = (rows: { amount: number }[]): number =>
+      rows.reduce((sum, row) => sum + row.amount, 0);
+    expect(total(contributions)).toBe(1000);
+    expect(total(installments)).toBe(1000);
+  });
+});
+
+describe("compileWithProvenance — order of checks", () => {
+  // Two statements can't share an order, so this template is invalid.
+  const statement: OCFVestingStatement = {
+    order: 1,
+    schedule: { occurrences: 1, period: 1, period_type: "MONTHS" },
+    percentage: "0.5",
+  };
+  const invalidTemplate = mkTemplate("duplicate-order", [statement, statement]);
+
+  const messageFrom = (run: () => unknown): string => {
+    try {
+      run();
+    } catch (error) {
+      return (error as Error).message;
+    }
+    throw new Error("expected a throw");
+  };
+
+  it("reports a bad share count before an invalid template", () => {
+    expect(
+      messageFrom(() =>
+        compileWithProvenance(invalidTemplate, -1, startJan2025),
+      ),
+    ).toBe("totalShares must be a non-negative safe integer (got -1)");
+  });
+
+  it("reports an invalid template before an invalid runtime", () => {
+    expect(
+      messageFrom(() =>
+        compileWithProvenance(invalidTemplate, 1000, {
+          startDate: "2025-02-31",
+        }),
+      ),
+    ).toBe(
+      "Invalid VestingScheduleTemplate:\n  - statements: duplicate order 1 at indices [0, 1]",
+    );
   });
 });
 
@@ -1065,7 +1192,7 @@ describe("compile — statement ordering and the zero-share boundary", () => {
   });
 });
 
-// #431 — `compile` / `compileToInstallments` are byte-identical and do NOT clamp.
+// `compile` and `compileWithProvenance` give the same amounts and do NOT clamp.
 // The retype of the structural verdict (and the docstring nudges toward
 // `validateTemplateAllocatable`) must not move the compiled stream. These pins are
 // hand-written literals, not snapshots: a snapshot's first run would write-and-pass
@@ -1083,7 +1210,8 @@ describe("compile — byte-identical output and no over-allocation clamp (#431)"
 
   it("100% template — pinned CompiledInstallment[] (number amounts)", () => {
     expect(
-      compileToInstallments(template("0.75", "0.25"), totalShares, runtime),
+      compileWithProvenance(template("0.75", "0.25"), totalShares, runtime)
+        .installments,
     ).toEqual([
       { date: "2025-01-01", amount: 3600 },
       { date: "2026-01-01", amount: 1200 },
@@ -1099,7 +1227,9 @@ describe("compile — byte-identical output and no over-allocation clamp (#431)"
       { date: "2025-01-01", amount: "3600" },
       { date: "2026-01-01", amount: "3600" },
     ]);
-    expect(compileToInstallments(t150, totalShares, runtime)).toEqual([
+    expect(
+      compileWithProvenance(t150, totalShares, runtime).installments,
+    ).toEqual([
       { date: "2025-01-01", amount: 3600 },
       { date: "2026-01-01", amount: 3600 },
     ]);

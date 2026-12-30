@@ -30,8 +30,9 @@ import {
 } from "@vestlang/evaluator";
 import { errorDiagnostics, lintText } from "@vestlang/linter";
 import {
-  compileToInstallments,
+  compileWithProvenance,
   templateAllocation,
+  type CompiledInstallment,
   type EventFiring,
   type VestingRuntime,
 } from "@vestlang/core";
@@ -229,7 +230,7 @@ export interface RehydrateOutput {
   start_to_apply: StartToApply | null;
   pending: UnresolvedBlocker[];
   dead: DeadBlocker[];
-  projection: ReturnType<typeof compileToInstallments>;
+  projection: CompiledInstallment[];
 }
 
 // Mirrors PersistResult: a clean success or a structured refusal. Refusals all
@@ -421,11 +422,11 @@ export function runRehydrate(input: RehydrateInput): RehydrateResult {
   // start already substituted into startDate; an unresolved one keeps the sentinel,
   // so the compiler's sentinel-skip yields an empty projection), with the supplied
   // grant quantity as the total to allocate.
-  const projection = compileToInstallments(
+  const projection = compileWithProvenance(
     input.artifact.template,
     input.grant_quantity,
     result.runtime,
-  );
+  ).installments;
 
   // The evaluator already split its blockers by verdict: contradictions (the start
   // gate's event fired outside its window) in `dead` — stop waiting; the genuinely

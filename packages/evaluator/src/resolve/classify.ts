@@ -138,8 +138,8 @@ const expandResolution = (
  * partition is built from: expand each to dated fraction-events and hand the lot
  * to the kernel's provenance-carrying allocator, which orders them, turns the
  * fractions into exact integer shares, and folds anything pre-grant onto the grant
- * date. `installments` is byte-identical to the old `allocateEvents` path;
- * `contributions` is the same surviving rows keyed by program order.
+ * date. `installments` is the dated tranches; `contributions` is the same shares
+ * un-merged, keyed by program order.
  */
 const allocateResolutions = (
   dated: OrderedResolution[],

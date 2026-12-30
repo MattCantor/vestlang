@@ -22,7 +22,7 @@ import type {
   UnresolvedBlocker,
   DeadBlocker,
 } from "@vestlang/types";
-import type { compileToInstallments } from "@vestlang/core";
+import type { CompiledInstallment } from "@vestlang/core";
 
 type PersistOk = {
   artifact: PersistedArtifact;
@@ -47,7 +47,7 @@ describe("the three orchestrator results are Result<T> (AC#1)", () => {
     expectTypeOf<RehydrateResult>().toEqualTypeOf<Result<RehydrateOutput>>();
     // Sanity: RehydrateOutput is still its full success shape.
     expectTypeOf<RehydrateOutput["projection"]>().toEqualTypeOf<
-      ReturnType<typeof compileToInstallments>
+      CompiledInstallment[]
     >();
   });
 

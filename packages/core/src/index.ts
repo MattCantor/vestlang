@@ -31,20 +31,20 @@ export {
   type ValidationError,
 } from "./validate";
 export { templateAllocation, type TemplateAllocation } from "./allocation";
-export { compile } from "./compile";
+export {
+  compile,
+  compileWithProvenance,
+  type CompiledContribution,
+  type CompiledInstallment,
+  type CompiledWithProvenance,
+} from "./compile";
 export { statementAnchors, type StatementAnchor } from "./anchors";
 export {
   CONTINGENT_START_SENTINEL,
   isContingentStartSentinel,
 } from "./contingent-start";
 
-// Exported only because vestlang's evaluator and pipeline use them, in their code
-// or their tests.
-// `compile` runs the same template check and event expansion itself, so a caller
-// outside this repository can use that instead.
+// Exported only because vestlang's evaluator uses it. Compiling runs this check, and
+// `validateVestingScheduleTemplate` reports the same problems without throwing, so a
+// caller outside this repository doesn't need it.
 export { assertValidVestingScheduleTemplate } from "./validate";
-export {
-  compileToInstallments,
-  expandTemplateToRawEvents,
-  type CompiledInstallment,
-} from "./compile";
