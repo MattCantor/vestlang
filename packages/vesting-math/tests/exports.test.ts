@@ -68,8 +68,10 @@ const loadIndex = (): { checker: ts.TypeChecker; index: ts.SourceFile } => {
   return { checker: program.getTypeChecker(), index };
 };
 
-// Every re-export is an alias; what it points at says whether it is a value.
+// Every re-export is an alias; what it points at says whether it is a value. A
+// value re-exported with `type` is gone at runtime, so it counts as a type here.
 const isValue = (checker: ts.TypeChecker, symbol: ts.Symbol): boolean => {
+  if (symbol.declarations?.some(ts.isTypeOnlyExportDeclaration)) return false;
   const target =
     symbol.flags & ts.SymbolFlags.Alias
       ? checker.getAliasedSymbol(symbol)

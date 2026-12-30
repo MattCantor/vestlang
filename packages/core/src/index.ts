@@ -38,7 +38,8 @@ export {
   isContingentStartSentinel,
 } from "./contingent-start";
 
-// Exported only because vestlang's evaluator uses them, in its code or its tests.
+// Exported only because vestlang's evaluator and pipeline use them, in their code
+// or their tests.
 // `compile` runs the same template check and event expansion itself, so a caller
 // outside this repository can use that instead.
 export { assertValidVestingScheduleTemplate } from "./validate";
