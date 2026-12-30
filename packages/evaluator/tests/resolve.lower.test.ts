@@ -353,10 +353,9 @@ describe("disclosuresOf — the shared committed-disclosure read (#368)", () => 
   });
 });
 
-// The producer carries the day-of-month onto each OCF segment, mirroring the
-// grant-level runtime stamp: a non-default policy is stamped, the default omitted
-// (an absent field already reads as the default). It's gated to MONTHS/YEARS — OCF
-// gives the field meaning only there.
+// The producer carries the day-of-month onto each OCF segment: a non-default policy
+// is stamped, the default omitted (an absent field already reads as the default).
+// It's gated to MONTHS/YEARS — OCF gives the field meaning only there.
 describe("lowering stamps the day-of-month onto the produced segments", () => {
   const dayCtx = (
     vesting_day_of_month: VestingDayOfMonth,
