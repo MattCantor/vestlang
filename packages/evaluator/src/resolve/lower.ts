@@ -48,6 +48,7 @@ import {
 } from "@vestlang/walk";
 import { evaluateScheduleExpr } from "../interpret/selectors.js";
 import { amountToFraction } from "../claims.js";
+import { effectiveDayOfMonth } from "../interpret/time.js";
 import { isPickedCommitted, isPickedResolved } from "../interpret/utils.js";
 import { lowerCliff, lowerDeferredCliff, type LoweredCliff } from "./cliff.js";
 import { SYNTHETIC_START_EVENT_ID, syntheticEventId } from "./synthetic.js";
@@ -933,6 +934,7 @@ export const buildTemplate = (
     ) {
       statements.push({ order: i + 1, percentage, event_condition });
     } else {
+      const segmentDom = effectiveDayOfMonth(ctx.vesting_day_of_month, type);
       statements.push({
         order: i + 1,
         percentage,
@@ -940,18 +942,12 @@ export const buildTemplate = (
           occurrences,
           period: length,
           period_type: type,
-          // OCF places the day-of-month policy on the segment, so stamp it there
-          // for a faithful template — but only where it carries meaning. The field
-          // is meaningful only on a month/year cadence; a DAYS grid steps by raw
-          // days and ignores it on read, so emitting it there would write an
-          // OCF-inert field a vestlang-blind reader can't act on (keep the
-          // period_type gate). YEARS never reaches here — the DSL desugars a year to
-          // 12 months upstream, so `type` is DAYS or MONTHS — leaving MONTHS as the
-          // one cadence to stamp. And, mirroring the runtime stamp below, the default
-          // is omitted — an absent field already reads as the default.
-          ...(ctx.vesting_day_of_month !== DEFAULT_VESTING_DAY_OF_MONTH &&
-          type === "MONTHS"
-            ? { vesting_day_of_month: ctx.vesting_day_of_month }
+          // The schedule is the only place a saved grant records the day-of-month
+          // policy. It's written on a month-stepped one alone, since the policy has no
+          // bearing on a schedule that steps in days. The default is left out: a
+          // schedule without the field reads as the default.
+          ...(segmentDom !== DEFAULT_VESTING_DAY_OF_MONTH
+            ? { vesting_day_of_month: segmentDom }
             : {}),
           ...(cliff ? { cliff } : {}),
         },
@@ -971,8 +967,6 @@ export const buildTemplate = (
   // editor back to wire the new field a source and a guard below.
   const START_DATE = "startDate" satisfies keyof typeof RUNTIME_BASE_KEYS;
   const GRANT_DATE = "grantDate" satisfies keyof typeof RUNTIME_BASE_KEYS;
-  const DAY_OF_MONTH =
-    "vestingDayOfMonth" satisfies keyof typeof RUNTIME_BASE_KEYS;
   const runtime: VestingRuntime = {
     ...(startDate !== undefined ? { [START_DATE]: startDate } : {}),
     // The resolution-mode condition firings (empty firing-blind, which keeps the
@@ -983,9 +977,6 @@ export const buildTemplate = (
     // Grant-date implicit cliff: amounts scheduled before the grant existed fold
     // onto grantDate. Core's compile applies this when runtime.grantDate is set.
     ...(ctx.grantDate ? { [GRANT_DATE]: ctx.grantDate } : {}),
-    ...(ctx.vesting_day_of_month !== DEFAULT_VESTING_DAY_OF_MONTH
-      ? { [DAY_OF_MONTH]: ctx.vesting_day_of_month }
-      : {}),
   };
 
   return {

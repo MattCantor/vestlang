@@ -34,13 +34,13 @@ import {
   templateAllocation,
   type CompiledInstallment,
   type EventFiring,
-  type VestingRuntime,
 } from "@vestlang/core";
 import type {
   DeadBlocker,
   Finding,
   OCFDate,
   UnresolvedBlocker,
+  VestingDayOfMonth,
 } from "@vestlang/types";
 import { parseToProgram, toEvaluationError, type Result } from "./parse.js";
 import { buildContext } from "./context.js";
@@ -55,7 +55,7 @@ export interface PersistInput {
   grant_date: OCFDate;
   grant_quantity: number;
   events?: Record<string, OCFDate>;
-  vesting_day_of_month?: VestingRuntime["vestingDayOfMonth"];
+  vesting_day_of_month?: VestingDayOfMonth;
 }
 
 // The success arm's blockers, split to match the evaluate/rehydrate shape. They

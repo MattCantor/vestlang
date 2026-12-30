@@ -57,7 +57,6 @@ const _periodValuesCoverOCF: PeriodValuesCoverOCF = true;
 export const RUNTIME_BASE_KEYS = {
   startDate: true,
   grantDate: true,
-  vestingDayOfMonth: true,
 } satisfies Record<keyof RuntimeBase, true>;
 
 // What a *stored* artifact's runtime holds. A persisted artifact is firing-

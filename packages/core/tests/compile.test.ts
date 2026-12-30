@@ -448,6 +448,7 @@ describe("compile — fixed cliff honors its percentage at the left edge", () =>
           occurrences: 4,
           period: 1,
           period_type: "MONTHS",
+          vesting_day_of_month: "FIRST_DAY_OF_MONTH",
           cliff: {
             length: 0,
             period_type: "MONTHS",
@@ -457,12 +458,9 @@ describe("compile — fixed cliff honors its percentage at the left edge", () =>
         percentage: "1",
       },
     ]);
-    expect(() =>
-      compile(template, 400, {
-        startDate: "2025-01-15",
-        vestingDayOfMonth: "FIRST_DAY_OF_MONTH",
-      }),
-    ).toThrow(/falls before the statement's start/);
+    expect(() => compile(template, 400, { startDate: "2025-01-15" })).toThrow(
+      /falls before the statement's start/,
+    );
   });
 });
 
@@ -779,20 +777,6 @@ describe("compile — dual emit + runtime conventions (core additions)", () => {
       strs.map((e) => e.amount),
     );
     expect(nums.reduce((a, i) => a + i.amount, 0)).toBe(1200);
-  });
-
-  it("vestingDayOfMonth runtime convention shifts the day-of-month", () => {
-    // monthly12's segments carry no policy, so this also exercises the reader's
-    // fallback to the grant-level runtime value (and to the default when absent).
-    // Default policy preserves the start day (the 15th).
-    const def = compile(monthly12, 1200, { startDate: "2025-01-15" });
-    expect(def[0].date).toBe("2025-02-15");
-    // FIRST_DAY_OF_MONTH pins every installment to the 1st.
-    const firstOfMonth = compile(monthly12, 1200, {
-      startDate: "2025-01-15",
-      vestingDayOfMonth: "FIRST_DAY_OF_MONTH",
-    });
-    expect(firstOfMonth[0].date).toBe("2025-02-01");
   });
 });
 
@@ -1239,54 +1223,108 @@ describe("compile — byte-identical output and no over-allocation clamp (#431)"
 });
 
 // The day-of-month policy lives on each OCF segment, and the compiler reads it
-// there. These fixtures are *ingested* templates whose segment policy differs from
-// the runtime value, so each test fails if the reader fell back to the runtime
-// value or the canonical default instead of honoring the segment.
+// there. A segment that leaves it out, or that steps in days, gets the default.
 describe("compile — per-segment day-of-month policy", () => {
-  it("the segment's policy drives its grid over both the runtime value and the default", () => {
+  it("the segment's policy drives its grid, and the default applies without one", () => {
     // A mid-month start (the 15th) under a FIRST_DAY_OF_MONTH segment: every
-    // installment snaps to the 1st. A segment-blind reader would land on the 15th
-    // (the default / runtime value), so landing on the 1st is what shows the
-    // segment was honored.
-    const template = mkTemplate("first-of-month", [
-      {
-        order: 1,
-        schedule: {
-          occurrences: 3,
-          period: 1,
-          period_type: "MONTHS",
-          vesting_day_of_month: "FIRST_DAY_OF_MONTH",
-        },
-        percentage: "1",
-      },
-    ]);
+    // installment snaps to the 1st. Without the policy they keep the start's day.
+    const datesUnder = (policy: {
+      vesting_day_of_month?: "FIRST_DAY_OF_MONTH";
+    }) =>
+      compile(
+        mkTemplate("first-of-month", [
+          {
+            order: 1,
+            schedule: {
+              occurrences: 3,
+              period: 1,
+              period_type: "MONTHS",
+              ...policy,
+            },
+            percentage: "1",
+          },
+        ]),
+        300,
+        { startDate: "2025-01-15" },
+      ).map((e) => e.date);
 
-    // Runtime carries no day-of-month at all (would default to the start day, the 15th).
-    const noRuntimeDom = compile(template, 300, { startDate: "2025-01-15" });
-    expect(noRuntimeDom.map((e) => e.date)).toEqual([
+    expect(datesUnder({ vesting_day_of_month: "FIRST_DAY_OF_MONTH" })).toEqual([
       "2025-02-01",
       "2025-03-01",
       "2025-04-01",
     ]);
+    expect(datesUnder({})).toEqual(["2025-02-15", "2025-03-15", "2025-04-15"]);
+  });
 
-    // Runtime carries a *different* non-default policy (month-end) — the segment
-    // still wins, so the dates don't move.
-    const conflictingRuntimeDom = compile(template, 300, {
-      startDate: "2025-01-15",
-      vestingDayOfMonth: "LAST_DAY_OF_MONTH",
+  describe("a two-month cliff from 2025-01-15 under LAST_DAY_OF_MONTH", () => {
+    const rowsFor = (
+      schedule: Omit<OCFVestingScheduleSegment, "cliff">,
+      percentage: string,
+    ) =>
+      compile(
+        mkTemplate("cliff", [
+          {
+            order: 1,
+            schedule: {
+              ...schedule,
+              cliff: { length: 2, period_type: "MONTHS", percentage },
+            },
+            percentage: "1",
+          },
+        ]),
+        400,
+        { startDate: "2025-01-15" },
+      );
+    const lastDay = { vesting_day_of_month: "LAST_DAY_OF_MONTH" } as const;
+
+    it("keeps the start's day on a schedule in days", () => {
+      const days = { occurrences: 4, period: 30, period_type: "DAYS" } as const;
+      const rows = [
+        { date: "2025-03-15", amount: "100" },
+        { date: "2025-03-16", amount: "100" },
+        { date: "2025-04-15", amount: "100" },
+        { date: "2025-05-15", amount: "100" },
+      ];
+      expect(rowsFor(days, "0.25")).toEqual(rows);
+      expect(rowsFor({ ...days, ...lastDay }, "0.25")).toEqual(rows);
     });
-    expect(conflictingRuntimeDom.map((e) => e.date)).toEqual([
-      "2025-02-01",
-      "2025-03-01",
-      "2025-04-01",
-    ]);
+
+    it("moves to the month's end on a schedule in months", () => {
+      const months = {
+        occurrences: 4,
+        period: 1,
+        period_type: "MONTHS",
+      } as const;
+      expect(rowsFor(months, "0.5")).toEqual([
+        { date: "2025-03-15", amount: "200" },
+        { date: "2025-04-15", amount: "100" },
+        { date: "2025-05-15", amount: "100" },
+      ]);
+      expect(rowsFor({ ...months, ...lastDay }, "0.5")).toEqual([
+        { date: "2025-03-31", amount: "200" },
+        { date: "2025-04-30", amount: "100" },
+        { date: "2025-05-31", amount: "100" },
+      ]);
+    });
+
+    it("moves to the month's end on a schedule in years", () => {
+      const years = {
+        occurrences: 2,
+        period: 1,
+        period_type: "YEARS",
+      } as const;
+      expect(rowsFor({ ...years, ...lastDay }, "0.5")).toEqual([
+        { date: "2025-03-31", amount: "200" },
+        { date: "2026-01-31", amount: "100" },
+        { date: "2027-01-31", amount: "100" },
+      ]);
+    });
   });
 
   it("two segments with different policies each honor their own", () => {
     // Segment 1 snaps to the 1st, segment 2 to the month-end, chained off a
-    // mid-month start. The runtime carries a *third* policy (start-day-minus-one),
-    // so neither segment's landing day can have come from the runtime. If one
-    // policy drove both, the two segments would share a landing day.
+    // mid-month start. If one policy drove both, the two segments would share a
+    // landing day.
     const template = mkTemplate("two-policies", [
       {
         order: 1,
@@ -1310,10 +1348,7 @@ describe("compile — per-segment day-of-month policy", () => {
       },
     ]);
 
-    const events = compile(template, 1000, {
-      startDate: "2025-01-15",
-      vestingDayOfMonth: "VESTING_START_DAY_MINUS_ONE",
-    });
+    const events = compile(template, 1000, { startDate: "2025-01-15" });
     // Segment 1 (the 1st) then segment 2 (the month-end), chaining off the handoff
     // anchor segment 1's policy produced (2025-03-01).
     expect(events.map((e) => e.date)).toEqual([
@@ -1330,8 +1365,7 @@ describe("compile — per-segment day-of-month policy", () => {
     // LAST_DAY_OF_MONTH, so off a 2025-01-15 start it ends on 2025-02-28, and the
     // DAYS segment's +30 lands on 2025-03-30. Under the default policy segment 1
     // would end on 2025-02-15 and the DAYS installment on 2025-03-17 — so 2025-03-30
-    // proves the handoff used segment 1's own policy. The runtime carries no
-    // day-of-month, so a segment-blind handoff would take the default and miss.
+    // proves the handoff used segment 1's own policy.
     const template = mkTemplate("days-off-months", [
       {
         order: 1,

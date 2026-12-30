@@ -647,7 +647,7 @@ describe("mcp-server / persistence tool pair", () => {
 
   it("exact start, projection grid snaps under the stored day-of-month rule", async () => {
     const client = await connectClient();
-    // Persist under LAST_DAY_OF_MONTH — non-default, so the rule is frozen into the runtime.
+    // Persist under LAST_DAY_OF_MONTH — non-default, so the rule is stored on the schedule.
     const persisted = await persistOk(client, {
       dsl: OFFSET_SYNTHETIC_DSL,
       grant_date: "2025-01-01",
@@ -679,17 +679,20 @@ describe("mcp-server / persistence tool pair", () => {
 
   it("default-rule agreement: start and projection share the firing-date origin", async () => {
     const client = await connectClient();
-    // No vesting_day_of_month — the default rule, so runtime.vestingDayOfMonth is
-    // absent and rehydrate re-applies the same default the projection compiles under.
+    // No vesting_day_of_month — the default rule, so the stored schedule leaves the
+    // field out and the reload falls back to the same default.
     const persisted = await persistOk(client, {
       dsl: OFFSET_SYNTHETIC_DSL,
       grant_date: "2025-01-01",
       grant_quantity: 400,
     });
-    expect(
-      (persisted.artifact.runtime as { vestingDayOfMonth?: string })
-        .vestingDayOfMonth,
-    ).toBeUndefined();
+    expect(persisted.artifact.template.statements).toEqual([
+      {
+        order: 1,
+        percentage: "1",
+        schedule: { occurrences: 4, period: 1, period_type: "MONTHS" },
+      },
+    ]);
 
     const out = await rehydrate(client, {
       artifact: persisted.artifact,

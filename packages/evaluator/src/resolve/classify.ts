@@ -30,6 +30,7 @@ import {
 } from "@vestlang/vesting-math";
 import { coalesceAtGrantDate, type CoalesceRow } from "../coalesce.js";
 import { makeResolvedInstallment } from "../interpret/makeTranches.js";
+import { effectiveDayOfMonth } from "../interpret/time.js";
 import {
   unresolvedInstallments,
   isDated,
@@ -77,7 +78,7 @@ const expandResolution = (
   // pending-tail, so the role check is total here.)
   const origin = r.chain.role === "tail" ? r.chain.origin : anchor;
   const { type, length: period, occurrences } = r.periodicity;
-  const dom = ctx.vesting_day_of_month;
+  const dom = effectiveDayOfMonth(ctx.vesting_day_of_month, type);
 
   // Map the lowered cliff state onto the firing-blind CliffInput; the shared helper
   // owns the arm decision, the proportional fold, and the kernel call.

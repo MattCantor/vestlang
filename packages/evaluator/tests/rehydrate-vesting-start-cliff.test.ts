@@ -116,14 +116,81 @@ describe("reloading a held cliff measured from vestingStart", () => {
     expect(projected).toEqual(direct);
   });
 
-  it("snaps the cliff to the stored day-of-month policy", () => {
-    const { result, projected, direct } = reload(
-      DAY_GRID,
+  // Saved under a month-end policy with the ipo still to come, reloaded once it has
+  // fired. The policy is stored on month-stepped segments only, so that is the one
+  // case where the cliff moves to the month's end.
+  it.each([
+    {
+      shape: "a day-count grid",
+      dsl: DAY_GRID,
+      rows: [
+        { date: "2025-03-15", amount: 100 },
+        { date: "2025-03-16", amount: 100 },
+        { date: "2025-04-15", amount: 100 },
+        { date: "2025-05-15", amount: 100 },
+      ],
+    },
+    {
+      shape: "a milestone with no schedule",
+      dsl: "VEST FROM DATE 2025-01-15 CLIFF vestingStart + 2 months AFTER EVENT ipo",
+      rows: [{ date: "2025-03-15", amount: 400 }],
+    },
+    {
+      shape: "a monthly grid",
+      dsl: MONTH_GRID,
+      rows: [
+        { date: "2025-03-31", amount: 200 },
+        { date: "2025-04-30", amount: 100 },
+        { date: "2025-05-31", amount: 100 },
+      ],
+    },
+  ])("reloads $shape saved under LAST_DAY_OF_MONTH", ({ dsl, rows }) => {
+    const { artifact, projected, direct } = reload(
+      dsl,
       { ipo: "2025-02-01" },
       "LAST_DAY_OF_MONTH",
     );
-    expect(firingOf(result, "evt:1")).toBe("2025-03-31");
-    expect(projected).toEqual(direct);
+    expect(artifact.runtime).toEqual({
+      startDate: "2025-01-15",
+      grantDate: "2025-01-15",
+    });
+    expect(projected).toEqual(rows);
+    expect(direct).toEqual(rows);
+  });
+
+  it("ignores a policy written onto a day-count segment", () => {
+    const artifact = persist(DAY_GRID, "LAST_DAY_OF_MONTH");
+    const [statement] = artifact.template.statements;
+    if (!("schedule" in statement)) throw new Error("expected a schedule");
+    const template = {
+      ...artifact.template,
+      statements: [
+        {
+          ...statement,
+          schedule: {
+            ...statement.schedule,
+            vesting_day_of_month: "LAST_DAY_OF_MONTH" as const,
+          },
+        },
+      ],
+    };
+    const result = rehydratePersisted(
+      { ...artifact, template },
+      ctx({ ipo: "2025-02-01" }),
+    );
+    expect(firingOf(result, "evt:1")).toBe("2025-03-15");
+    expect(
+      compileWithProvenance(template, SHARES, result.runtime).installments[0],
+    ).toEqual({ date: "2025-03-15", amount: 100 });
+  });
+
+  it("reads the policy from the artifact, not from the reloading caller", () => {
+    const artifact = persist(MONTH_GRID);
+    const result = rehydratePersisted(
+      artifact,
+      ctx({ ipo: "2025-02-01" }, "LAST_DAY_OF_MONTH"),
+    );
+    expect(firingOf(result, "evt:1")).toBe("2025-03-15");
   });
 
   it("measures a THEN tail's cliff from the tail's own start, not the grant's", () => {

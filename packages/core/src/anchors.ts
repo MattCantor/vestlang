@@ -33,38 +33,54 @@ export const scheduleOf = (
 ): OCFVestingScheduleSegment | undefined =>
   "schedule" in statement ? statement.schedule : undefined;
 
+// OCF gives the policy a meaning only on a schedule counted in months or years, so one
+// written onto a schedule counted in days has no effect, not even on that schedule's
+// cliff.
+const dayOfMonthOf = (
+  schedule: OCFVestingScheduleSegment | undefined,
+): OCFVestingDayOfMonthPolicy | undefined =>
+  schedule === undefined || schedule.period_type === "DAYS"
+    ? undefined
+    : schedule.vesting_day_of_month;
+
+/** One statement of a template, with the date it starts from. */
 export interface StatementAnchor {
   statement: OCFVestingStatement;
-  // The date this statement's grid (and any `vestingStart`-relative cliff) hangs off.
+  /** The date this statement starts from. Its schedule and its cliff count from here. */
   anchor: OCFDate;
-  // The day-of-month policy for this segment, or undefined for the canonical default.
+  /**
+   * Which day of the month this statement's dates land on, its cliff's included. It is
+   * the schedule's own `vesting_day_of_month`, where the schedule steps in months or
+   * years. It is undefined, meaning the default VESTING_START_DAY, where the schedule
+   * leaves the field out, where it steps in days, and for a milestone, which has no
+   * schedule.
+   */
   dom: OCFVestingDayOfMonthPolicy | undefined;
 }
 
 /**
- * Walk a template's statements in `order`, giving each its anchor. The head
- * anchors on `startDate`; each later statement anchors where the previous one's
- * grid ended (occurrences × period, a milestone stepping by zero).
+ * Find the date each statement of a template starts from, taking the statements in
+ * `order`. The first starts on `startDate`. Each later one starts where the schedule
+ * before it ended, and a milestone, which has no schedule, takes up no time.
  *
- * OCF carries the day-of-month policy per segment, so the segment's own value wins
- * and `runtimeDom` is the fallback. The handoff to the next anchor is stepped with
- * the producing segment's policy. That only matters for an ingested template whose
- * segments disagree; vestlang writes one policy on every segment.
+ * Each result also carries the day-of-month policy that applies to its statement, read
+ * from the statement's own schedule. The date a schedule ends on follows that
+ * schedule's policy, so statements with different policies can be chained.
  *
- * `startDate` must be a real date. A caller holding the contingent-start sentinel
- * has no anchors to walk and should not call this.
+ * `startDate` must be a real date. While a grant's start still waits on an event, its
+ * runtime holds CONTINGENT_START_SENTINEL instead; don't pass that here, as there are
+ * no dates to work out yet.
  */
 export const statementAnchors = (
   statements: readonly OCFVestingStatement[],
   startDate: OCFDate,
-  runtimeDom: OCFVestingDayOfMonthPolicy | undefined,
 ): StatementAnchor[] => {
   const ordered = [...statements].sort((a, b) => a.order - b.order);
   const out: StatementAnchor[] = [];
   let anchor = startDate;
   for (const statement of ordered) {
     const schedule = scheduleOf(statement);
-    const dom = schedule?.vesting_day_of_month ?? runtimeDom;
+    const dom = dayOfMonthOf(schedule);
     out.push({ statement, anchor, dom });
     const grid = schedule ?? MILESTONE_GRID;
     // The day comes from `startDate`, not from this anchor: a grant keeps one

@@ -39,6 +39,7 @@ import {
   makeDuration,
   makeVestingBaseGrantDate,
   mkTemplate,
+  scheduleOf,
 } from "./helpers";
 
 // Build a stored `template` artifact straight from DSL, the way persist does:
@@ -471,9 +472,8 @@ describe("rehydrate — namespace violation: a non-reserved sidecar key", () => 
   });
 });
 
-// The grant's frozen conventions — day-of-month and grant date — come from the
-// stored runtime, never the caller. The start is re-resolved under the stored rule
-// so it lands on the same grid the projection compiles under.
+// The grant's frozen conventions come from the artifact, never the caller: the
+// day-of-month policy from the stored schedule, the grant date from the stored runtime.
 
 describe("rehydrate — day-of-month sourced from the artifact, not the caller", () => {
   // `EVENT ipo + 1 month` is a contingent start; the offset steps EXACT (#253):
@@ -481,7 +481,7 @@ describe("rehydrate — day-of-month sourced from the artifact, not the caller",
   // The grid then re-snaps to the policy day from that start.
   const DSL = "VEST FROM EVENT ipo + 1 month OVER 4 MONTHS EVERY 1 MONTH";
 
-  it("re-resolves the start exact under the stored rule (2025-02-28), ignoring ctxInput", () => {
+  it("re-resolves the start exact and grids it under the stored rule (2025-02-28), ignoring ctxInput", () => {
     const { template, sourceMap, runtime } = storedFromDsl(
       DSL,
       ctxInput({
@@ -489,7 +489,9 @@ describe("rehydrate — day-of-month sourced from the artifact, not the caller",
         vesting_day_of_month: "LAST_DAY_OF_MONTH",
       }),
     );
-    expect(runtime.vestingDayOfMonth).toBe("LAST_DAY_OF_MONTH");
+    expect(scheduleOf(template.statements[0])?.vesting_day_of_month).toBe(
+      "LAST_DAY_OF_MONTH",
+    );
 
     const result = rehydrate(
       template,
@@ -506,8 +508,7 @@ describe("rehydrate — day-of-month sourced from the artifact, not the caller",
     expect(result.runtime.startDate).toBe("2025-02-28");
 
     // The grid re-snaps off the 2025-02-28 start to the stored LAST_DAY_OF_MONTH —
-    // proof the stored rule (not the caller's default) drove the runtime the grid
-    // compiles under.
+    // proof the stored rule (not the caller's default) drove the grid.
     const installments = compileWithProvenance(
       template,
       400,
@@ -548,7 +549,7 @@ describe("rehydrate — #253 round-trip consistency (exact start, re-snapped gri
     ]);
 
     // The persisted form: build the stored artifact with the IPO STILL unfired,
-    // then rehydrate once it fires. The stored runtime carries the frozen
+    // then rehydrate once it fires. The stored schedule carries the frozen
     // LAST_DAY_OF_MONTH.
     const { template, sourceMap, runtime } = storedFromDsl(
       DSL,
@@ -557,7 +558,9 @@ describe("rehydrate — #253 round-trip consistency (exact start, re-snapped gri
         vesting_day_of_month: "LAST_DAY_OF_MONTH",
       }),
     );
-    expect(runtime.vestingDayOfMonth).toBe("LAST_DAY_OF_MONTH");
+    expect(scheduleOf(template.statements[0])?.vesting_day_of_month).toBe(
+      "LAST_DAY_OF_MONTH",
+    );
 
     const rehydrated = rehydrate(
       template,

@@ -93,7 +93,7 @@ const SCHEDULE = {
       type: "string",
       enum: VESTING_DAY_OF_MONTH_VALUES,
       description:
-        "Optional. Which day of the month vesting dates fall on when counting in MONTHS or YEARS. If omitted, the artifact's runtime.vestingDayOfMonth applies, and VESTING_START_DAY if that is absent too.",
+        "Optional. Which day of the month vesting dates fall on when counting in MONTHS or YEARS. A cliff counted in MONTHS or YEARS follows it too. If omitted, VESTING_START_DAY applies. It has no effect on a schedule counted in DAYS, or on that schedule's cliff.",
     },
     cliff: CLIFF,
   },

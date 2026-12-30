@@ -25,7 +25,12 @@ import {
   type CliffInput,
   type RawEvent,
 } from "@vestlang/vesting-math";
-import { MILESTONE_GRID, scheduleOf, statementAnchors } from "./anchors";
+import {
+  MILESTONE_GRID,
+  scheduleOf,
+  statementAnchors,
+  type StatementAnchor,
+} from "./anchors";
 import { CONTINGENT_START_SENTINEL } from "./contingent-start";
 import {
   assertValidVestingRuntime,
@@ -116,7 +121,7 @@ export interface CompiledWithProvenance {
 const expandAnchored = (
   statement: OCFVestingStatement,
   anchor: OCFDate,
-  dom: VestingRuntime["vestingDayOfMonth"],
+  dom: StatementAnchor["dom"],
   firingFor: (eventId: string) => OCFDate | undefined,
   origin: OCFDate = anchor,
 ): RawEvent[] => {
@@ -215,7 +220,6 @@ const expandTemplate = (
   for (const { statement, anchor, dom } of statementAnchors(
     template.statements,
     origin,
-    runtime.vestingDayOfMonth,
   )) {
     rawEvents.push(
       ...expandAnchored(statement, anchor, dom, firingFor, origin),

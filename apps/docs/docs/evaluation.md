@@ -124,9 +124,33 @@ Because each tranche floors the running cumulative, an installment that the sche
 - **`events`** — the genuine named events the DSL references (e.g. `ipo`). A name absent from the map is treated as unfired, not as never-occurring.
 - **`grantQuantity`** — the share count the amounts allocate against.
 - **`asOf`** — the clock a scenario is read against; the MCP server and the skill runner default it to today. It's used to partition installments into vested / not-yet-vested ([`vestlang_evaluate_as_of`](./common_queries.md)); it does **not** decide whether a date is _known_ — a guaranteed-future literal date resolves like any other.
-- **`vesting_day_of_month`** — an optional OCF convention field, one of the four `OCFVestingDayOfMonthPolicy` values (`VESTING_START_DAY` [default], `FIRST_DAY_OF_MONTH`, `LAST_DAY_OF_MONTH`, `VESTING_START_DAY_MINUS_ONE`); there are no numeric day-of-month values. Allocation is always cumulative round-down — the interchange has no allocation field.
+- **`vesting_day_of_month`** — an optional OCF convention field, one of the four `OCFVestingDayOfMonthPolicy` values (`VESTING_START_DAY` [default], `FIRST_DAY_OF_MONTH`, `LAST_DAY_OF_MONTH`, `VESTING_START_DAY_MINUS_ONE`); there are no numeric day-of-month values. It reaches some schedules and not others: see [What the day-of-month policy applies to](#what-the-day-of-month-policy-applies-to). Allocation is always cumulative round-down — the interchange has no allocation field.
 
 All dates are `OCFDate` — an ISO `YYYY-MM-DD` string.
+
+### What the day-of-month policy applies to
+
+The policy decides which day of the month installments land on when a schedule steps in months or years. A cliff counted in months from the vesting start, as in `CLIFF 2 months`, follows it too on such a schedule.
+
+It has no effect on:
+
+- a schedule that steps in days, or that schedule's cliff, even when the cliff is counted in months;
+- a statement with no `OVER`/`EVERY`, which vests in a single lump, or that statement's cliff;
+- an offset added to a start, a date or an event, such as `FROM … + 2 months` or `CLIFF EVENT ipo + 2 months`.
+
+In those cases a month count keeps the day it started from, or the month's last day when the month is too short. Each statement in a chain is judged by its own schedule.
+
+So programs that look alike can land on different days. With 400 shares and a start of 2025-01-15:
+
+| Program | Default | LAST_DAY_OF_MONTH |
+|---|---|---|
+| `VEST FROM DATE 2025-01-15 + 2 months` | 2025-03-15 | 2025-03-15 |
+| `VEST FROM DATE 2025-01-15 CLIFF 2 months` | 2025-03-15 | 2025-03-15 |
+| `VEST FROM DATE 2025-01-15 OVER 2 months EVERY 2 months` | 2025-03-15 | 2025-03-31 |
+| `VEST FROM DATE 2025-01-15 OVER 120 days EVERY 30 days CLIFF 2 months` | cliff 2025-03-15 | cliff 2025-03-15 |
+| `VEST FROM DATE 2025-01-15 OVER 4 months EVERY 1 month CLIFF 2 months` | cliff 2025-03-15 | cliff 2025-03-31 |
+
+The first three each vest everything at once. To put a single lump on a policy day, write it as a one-step monthly schedule, as in the third row.
 
 ## Worked verdicts
 

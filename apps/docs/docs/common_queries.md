@@ -224,3 +224,7 @@ result comes from `LAST_DAY_OF_MONTH` or from `VESTING_START_DAY` clamping a lat
 start day down to the month's last day.
 
 Example: `date=2026-02-15, rule=LAST_DAY_OF_MONTH` → `2026-02-28`.
+
+The tool applies the rule to any date you give it. In a vesting program the rule
+only reaches schedules that step in months or years: see
+[What the day-of-month policy applies to](./evaluation.md#what-the-day-of-month-policy-applies-to).
