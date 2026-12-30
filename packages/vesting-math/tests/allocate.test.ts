@@ -99,8 +99,8 @@ describe("cumulativeRoundDown — enforced cast bounds", () => {
   });
 
   it("refuses a quotient past MAX_SAFE_INTEGER instead of letting Number() round", () => {
-    // The finding's example: floor(9007199254740990 × 3/2) = 13510798882111485,
-    // odd and above 2^53 — Number() would round it to an even neighbor.
+    // floor(9007199254740990 × 3/2) = 13510798882111485 is odd and above 2^53, so
+    // Number() would round it to an even neighbor.
     const run = () =>
       cumulativeRoundDown(9_007_199_254_740_990, {
         numerator: 3n,

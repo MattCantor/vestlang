@@ -52,10 +52,10 @@ export function evaluateProgramWithRecovery(
   // below in place, recovery only runs on valid events-only programs, whose
   // inferred re-eval quantity is ≤ grant ≤ MAX_SAFE and so cannot overflow — so
   // this catch has no reachable trigger through the DSL surface and isn't
-  // unit-tested. It's belt-and-suspenders against future inferrer edge cases or other unknown throw
-  // sources, kept for the same reason clauseBreakdown keeps its blanket catch
-  // (pipeline/run.ts): a recovery hiccup should degrade to "no rescue," never sink
-  // a primary collapse that already succeeded.
+  // unit-tested. It's belt-and-suspenders against future inferrer edge cases or
+  // other unknown throw sources, kept for the same reason clauseBreakdown keeps its
+  // blanket catch (pipeline/run.ts): a recovery hiccup should degrade to "no
+  // rescue," never sink a primary collapse that already succeeded.
   try {
     // Anything that already fits a template (or can't resolve yet) leaves here
     // untouched — no inference cost on the common path. The guard also narrows the
