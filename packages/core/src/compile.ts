@@ -123,7 +123,7 @@ export const expandTemplateToRawEvents = (
   runtime: VestingRuntime,
 ): RawEvent[] => {
   // Safe-integer, not merely integer: Number.isInteger(2 ** 53 + 2) is true,
-  // but the allocator's Number cast needs MAX_SAFE (see floorSharesAt).
+  // but the allocator's Number cast needs MAX_SAFE (see cumulativeRoundDown).
   if (!Number.isSafeInteger(totalShares) || totalShares < 0) {
     throw new Error(
       `totalShares must be a non-negative safe integer (got ${totalShares})`,

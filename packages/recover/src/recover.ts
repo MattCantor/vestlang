@@ -46,13 +46,13 @@ export function evaluateProgramWithRecovery(
   const noRescue: RecoveryOutcome = { rescued: false, schedule, contributions };
 
   // Everything below the primary collapse is the recovery detour. The primary
-  // stays outside the try so a genuine collapse failure — notably the #276
-  // floorSharesAt refusal on an unrepresentable quotient — still surfaces; only
-  // the detour degrades to noRescue. With the error-finding guard below in place,
-  // recovery only runs on valid events-only programs, whose inferred re-eval
-  // quantity is ≤ grant ≤ MAX_SAFE and so cannot overflow — so this catch has no
-  // reachable trigger through the DSL surface and isn't unit-tested. It's
-  // belt-and-suspenders against future inferrer edge cases or other unknown throw
+  // stays outside the try so a genuine collapse failure — notably
+  // cumulativeRoundDown refusing a share total too large to hold exactly — still
+  // surfaces; only the detour degrades to noRescue. With the error-finding guard
+  // below in place, recovery only runs on valid events-only programs, whose
+  // inferred re-eval quantity is ≤ grant ≤ MAX_SAFE and so cannot overflow — so
+  // this catch has no reachable trigger through the DSL surface and isn't
+  // unit-tested. It's belt-and-suspenders against future inferrer edge cases or other unknown throw
   // sources, kept for the same reason clauseBreakdown keeps its blanket catch
   // (pipeline/run.ts): a recovery hiccup should degrade to "no rescue," never sink
   // a primary collapse that already succeeded.

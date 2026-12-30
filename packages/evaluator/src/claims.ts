@@ -4,7 +4,7 @@
 
 import type { Amount, Fraction } from "@vestlang/types";
 import type { BigRational } from "@vestlang/utils";
-import { floorSharesAt } from "@vestlang/vesting-math";
+import { cumulativeRoundDown } from "@vestlang/vesting-math";
 import {
   BIG_ONE,
   bigAdd,
@@ -18,7 +18,7 @@ import {
  *  A zero-share grant has nothing for a QUANTITY to claim, so it lowers to 0
  *  (vests nothing) rather than the degenerate `v/0`. That fraction is invalid
  *  (validate rejects denominator < 1) and would otherwise crash downstream — the
- *  template validator or `floorSharesAt`. PORTION amounts carry their own
+ *  template validator or `cumulativeRoundDown`. PORTION amounts carry their own
  *  denominator and never touch the grant count, so they're left alone. */
 export const amountToFraction = (a: Amount, totalShares: number): Fraction =>
   a.type === "QUANTITY"
@@ -29,16 +29,17 @@ export const amountToFraction = (a: Amount, totalShares: number): Fraction =>
 
 // floor(grant × cumulative), capped at the grant. Claims feed surfaces with no
 // findings channel, so an over-allocating author must not read back more shares
-// than the grant holds; the over-allocation finding owns the excess. Comparing against one first is the cap itself, not a
-// workaround — floorSharesAt accepts an over-1 cumulative (it enforces its cast
-// bound on the quotient), but a claim never wants the over-grant number anyway.
+// than the grant holds; the over-allocation finding owns the excess. Comparing
+// against one first is the cap itself, not a workaround — cumulativeRoundDown
+// accepts an over-1 cumulative (it enforces its cast bound on the quotient), but a
+// claim never wants the over-grant number anyway.
 const sharesThrough = (
   grantQuantity: number,
   cumulative: BigRational,
 ): number =>
   bigCmp(cumulative, BIG_ONE) > 0
     ? grantQuantity
-    : floorSharesAt(grantQuantity, cumulative);
+    : cumulativeRoundDown(grantQuantity, cumulative);
 
 // The symbolic twin of allocateEvents' running cumulative: each draw adds one
 // statement's fraction and returns the whole shares that step uncovers. The

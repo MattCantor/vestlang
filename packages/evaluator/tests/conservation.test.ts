@@ -13,7 +13,7 @@
 import { describe, it, expect } from "vitest";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
-import { floorSharesAt } from "@vestlang/vesting-math";
+import { cumulativeRoundDown } from "@vestlang/vesting-math";
 import type { Fraction, OCFDate } from "@vestlang/types";
 import type { EvaluatedSchedule, Installment } from "@vestlang/types";
 import { CONTINGENT_START_SENTINEL } from "@vestlang/core";
@@ -357,7 +357,7 @@ function checkStream(
   );
   if (bigCmp(toBigRational(T), BIG_ONE) <= 0) {
     expect(resolved + symbolic, label).toBe(
-      floorSharesAt(grant, toBigRational(T)),
+      cumulativeRoundDown(grant, toBigRational(T)),
     );
   } else {
     expect(symbolic, label).toBe(Math.max(grant - resolved, 0));
@@ -457,7 +457,9 @@ function checkCell(
       r.unresolved;
 
     if (bigCmp(toBigRational(T), BIG_ONE) <= 0) {
-      expect(total, asOfLabel).toBe(floorSharesAt(grant, toBigRational(T)));
+      expect(total, asOfLabel).toBe(
+        cumulativeRoundDown(grant, toBigRational(T)),
+      );
     } else {
       // Over-allocation: the symbolic-and-impossible side claims exactly the gap
       // the dated tranches left to the grant.

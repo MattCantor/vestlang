@@ -82,7 +82,7 @@ const FRACTION_ERROR =
 const BASIS_ERROR =
   "analyzePrecision: basisScale numerator and denominator must be positive integers";
 
-// shareCount mirrors allocate.ts's floorSharesAt guard: a `number` must be a
+// shareCount mirrors allocate.ts's cumulativeRoundDown guard: a `number` must be a
 // safe integer (Number.isInteger would admit 2^53 + 2, which the BigInt cast
 // then can't represent exactly) and strictly positive; a `bigint` must be > 0n.
 const toShareCount = (shareCount: number | bigint): bigint => {
