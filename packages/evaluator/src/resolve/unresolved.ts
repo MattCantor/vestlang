@@ -6,6 +6,7 @@
 
 import type {
   Blocker,
+  Fraction,
   ResolutionContext,
   InstallmentSet,
 } from "@vestlang/types";
@@ -58,26 +59,34 @@ export const isDated = (r: StmtResolution): boolean =>
     r.cliff.state === "RESOLVED" ||
     (r.cliff.state === "EVENT_HELD" && r.cliff.firing !== undefined));
 
-// One claim per statement, drawn from a single program-wide cumulative so the
-// symbolic side telescopes the way the allocator does. Dated statements seed
-// the basis (the allocator already telescoped their tranches to
-// floor(grant × their summed fraction), wherever they sit in program order)
-// and get a 0 they never spend. Live pending statements draw next, in program
-// order; void portions draw last, so a dead clause can't deflate a live one's
-// claim. Per-statement splits are provisional — the eventual split depends on
-// firing dates — but the totals are exact.
+// One claim per statement, drawn from a single program-wide running total, so the
+// waiting shares pick up where the dated ones leave off. `fractions` holds each
+// statement's share of the grant, in the same order as `resolutions`, and has to be
+// the set of numbers the dated rows were sized from: the stored percentages for a
+// template, the exact fractions otherwise. The two differ by enough to move whole
+// shares on a large grant, and mixing them would make the dated and waiting rows
+// total more or less than the grant.
+//
+// Dated statements seed the running total, wherever they sit in program order (their
+// rows already add up to floor(grant × the sum of their fractions)), and get a 0 they
+// never spend. Live pending statements draw next, in program order; void portions
+// draw last, so a dead clause can't deflate a live one's claim. Per-statement splits
+// are provisional — the eventual split depends on firing dates — but the totals are
+// exact, up to the grant: claims stop there, so a program that allocates more than
+// the whole grant lists less waiting than firing would deliver.
 export const symbolicClaims = (
   resolutions: readonly StmtResolution[],
+  fractions: readonly Fraction[],
   grantQuantity: number,
 ): number[] => {
-  const basis = fracSum(resolutions.filter(isDated).map((r) => r.percentage));
+  const basis = fracSum(fractions.filter((_, i) => isDated(resolutions[i])));
   const draw = claimAllocator(grantQuantity, basis);
   const claims = new Array<number>(resolutions.length).fill(0);
   resolutions.forEach((r, i) => {
-    if (!isDated(r) && !isVoid(r)) claims[i] = draw(r.percentage);
+    if (!isDated(r) && !isVoid(r)) claims[i] = draw(fractions[i]);
   });
   resolutions.forEach((r, i) => {
-    if (isVoid(r)) claims[i] = draw(r.percentage);
+    if (isVoid(r)) claims[i] = draw(fractions[i]);
   });
   return claims;
 };

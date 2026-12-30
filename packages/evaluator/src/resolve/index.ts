@@ -34,12 +34,13 @@ import type {
 } from "./types.js";
 
 // The template arm's stored statement fractions, index-aligned to the resolutions.
-// A cliff's basis on this arm must be the *stored* statement decimal the realizer
-// multiplies by (`compile.ts`), not the exact internal fraction — the schedule-whole
-// apportionment stores each statement as a gap between two rounded running totals, so
-// the two diverge for multi-statement non-terminating schedules. `buildTemplate`
-// pushes exactly one statement per resolution in loop order (`order = i+1`), so a
-// plain map lines up with the resolutions without any realignment.
+// On this arm a cliff's basis and a waiting statement's claim both have to use the
+// *stored* statement decimal the realizer multiplies by (`compile.ts`), not the exact
+// internal fraction. The schedule-whole apportionment stores each statement as a gap
+// between two running totals rounded to ten places, so the two differ whenever a
+// share has no exact ten-place decimal. `buildTemplate` pushes exactly one statement
+// per resolution in loop order (`order = i+1`), so a plain map lines up with the
+// resolutions without any realignment.
 const storedStmtFractions = (template: OCFVestingTermsV2): Fraction[] =>
   template.statements.map((s) => numericToFraction(s.percentage));
 
@@ -98,16 +99,16 @@ export const resolveToCore = (
   // cliff by the *stored* statement decimal (`compile.ts`), the events realizer by the
   // exact `r.percentage` (`classify.ts`) — so on the template arm the guard's basis is
   // the stored, apportioned percentage, read off the built template by `order`.
-  const precision = cliffPrecisionFindings(resolutions, totalShares, {
-    materializeGate: !build.ok,
-    storedStmtFractions: build.ok
-      ? storedStmtFractions(build.template)
-      : undefined,
-  });
-
+  let precision: Finding[];
   let verdict: ResolveVerdict;
   let contributions: StatementContribution[];
   if (build.ok) {
+    const storedFractions = storedStmtFractions(build.template);
+    precision = cliffPrecisionFindings(resolutions, totalShares, {
+      materializeGate: false,
+      storedStmtFractions: storedFractions,
+    });
+
     // The compiler validates the template and the runtime, then returns two lists:
     // the installments, and the same shares by statement, which the breakdown
     // partition is built from.
@@ -127,8 +128,11 @@ export const resolveToCore = (
     // statements' slice of that partition, so we read it straight off rather than
     // re-running the producer. core.compile skips a contingent template (the
     // sentinel-skip), so these symbolic claims are what keep the held shares in the
-    // stream — and they telescope to the same total the allocator delivers.
-    const claims = symbolicClaims(resolutions, totalShares);
+    // stream. They are sized from the stored percentages, as the compiler's dated rows
+    // are, so dated plus waiting is the total the compiler delivers once every event
+    // has fired (up to the grant, where claims stop). How that total splits between
+    // statements is provisional: it depends on when the events fire.
+    const claims = symbolicClaims(resolutions, storedFractions, totalShares);
     contributions = buildStatementContributions(
       resolutions,
       alloc.contributions,
@@ -153,6 +157,10 @@ export const resolveToCore = (
       pendingInstallments,
     };
   } else {
+    precision = cliffPrecisionFindings(resolutions, totalShares, {
+      materializeGate: true,
+    });
+
     // Doesn't fit one template: classify into the non-template arms (events /
     // unresolved, or the all-void rollup to impossible). See `classify`.
     const classified = classify(build);
