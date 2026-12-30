@@ -128,6 +128,8 @@ It throws if:
 - `validateVestingScheduleTemplate` or `validateVestingRuntime` would report an error;
 - a cliff on a statement with no `event_condition` releases less than 100% of the
   statement and no installment falls after it to carry the rest;
+- a cliff on a statement with no `event_condition` falls before the statement's start,
+  which a zero-length cliff can do when `vesting_day_of_month` moves it to an earlier day;
 - a date would fall after the year 9999, or the shares vested would exceed
   `Number.MAX_SAFE_INTEGER`.
 
@@ -267,8 +269,9 @@ assert.deepEqual(validateVestingScheduleTemplate(template), {
 template is well formed and allocates no more than 100% of the grant. Allocating less is
 allowed. Problems with the template are returned, not thrown.
 
-A valid result doesn't rule out every error from `compile`. The runtime is not checked,
-and neither is whether an installment falls after a cliff to carry what the cliff leaves.
+A valid result doesn't rule out every error from `compile`. The runtime is not checked.
+Neither is whether a cliff falls before its statement's start, or whether an installment
+falls after a cliff to carry what the cliff leaves.
 
 ### `AllocatableValidationResult`
 

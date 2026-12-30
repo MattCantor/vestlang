@@ -68,9 +68,9 @@ The engine substitutes, and is itself two layers, the compiler and the math unde
 - **The compiler (`@vestlang/core`) *substitutes*.** Given a fixed, combinator-free template
   + runtime + share count, it plugs in the values and allocates exactly — deterministically,
   one template + runtime → one installment set. It never sees a combinator, a symbolic date,
-  or an "unresolved" state. Its template is the canonical interchange. It also validates templates and runtimes, defines the template
-  and runtime types, and defines the reserved start date that stands in while a vesting start
-  waits on an event.
+  or an "unresolved" state. Its template is the canonical interchange. It also validates
+  templates and runtimes, defines the template and runtime types, and defines the reserved
+  start date that stands in while a vesting start waits on an event.
 - **Vestlang *resolves*.** Everything to do with the DSL is here: parsing, resolving
   combinators and events, classifying, linting, and inferring a program from its
   installments. The resolving is done in `@vestlang/evaluator`. Combinators
