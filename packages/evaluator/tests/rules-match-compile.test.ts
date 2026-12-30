@@ -184,7 +184,11 @@ const compareBothWays = ({
   };
 };
 
-describe("a program that fits one template", () => {
+// The whole family is worked out once, on first use from inside a test, so its cost
+// and the code it exercises belong to these tests and not to loading the file.
+const TIMEOUT_MS = 60_000;
+
+const runFamily = () => {
   const cases = generateCases();
   const built = cases.flatMap((generated) => {
     const comparison = compareBothWays(generated);
@@ -192,52 +196,67 @@ describe("a program that fits one template", () => {
   });
   // Two empty lists always match, so a case with no rows shows nothing.
   const compared = built.filter(({ comparison }) => comparison.rowCount > 0);
+  return { cases, built, compared };
+};
+let family: ReturnType<typeof runFamily> | undefined;
+const theFamily = () => (family ??= runFamily());
 
-  it("gets the same rows from the compiler and from the evaluator's own rules", () => {
-    const mismatches = built.flatMap(({ generated, comparison }) =>
-      comparison.differences.length > 0
-        ? [
-            {
-              dsl: generated.dsl,
-              context: generated.context,
-              differences: comparison.differences,
-            },
-          ]
-        : [],
-    );
-    expect(
-      mismatches,
-      `${mismatches.length} of ${built.length} cases differ`,
-    ).toEqual([]);
-  });
+describe("a program that fits one template", () => {
+  it(
+    "gets the same rows from the compiler and from the evaluator's own rules",
+    () => {
+      const { built } = theFamily();
+      const mismatches = built.flatMap(({ generated, comparison }) =>
+        comparison.differences.length > 0
+          ? [
+              {
+                dsl: generated.dsl,
+                context: generated.context,
+                differences: comparison.differences,
+              },
+            ]
+          : [],
+      );
+      expect(
+        mismatches,
+        `${mismatches.length} of ${built.length} cases differ`,
+      ).toEqual([]);
+    },
+    TIMEOUT_MS,
+  );
 
   // Without these, a change that stopped most programs from fitting a template would
   // leave the comparison above passing with little or nothing in it.
-  it("is compared often enough, and in every kind of case", () => {
-    const axisCounts = (Object.keys(AXES) as AxisName[]).flatMap((axis) =>
-      AXES[axis].map((value) => ({
-        group: `${axis}: ${value}`,
-        count: compared.filter(({ generated }) =>
-          (generated.axes[axis] as readonly string[]).includes(value),
+  it(
+    "is compared often enough, and in every kind of case",
+    () => {
+      const { cases, built, compared } = theFamily();
+      const axisCounts = (Object.keys(AXES) as AxisName[]).flatMap((axis) =>
+        AXES[axis].map((value) => ({
+          group: `${axis}: ${value}`,
+          count: compared.filter(({ generated }) =>
+            (generated.axes[axis] as readonly string[]).includes(value),
+          ).length,
+        })),
+      );
+      const situationCounts = SITUATIONS.map((situation) => ({
+        group: situation,
+        count: compared.filter(({ comparison }) =>
+          comparison.situations.includes(situation),
         ).length,
-      })),
-    );
-    const situationCounts = SITUATIONS.map((situation) => ({
-      group: situation,
-      count: compared.filter(({ comparison }) =>
-        comparison.situations.includes(situation),
-      ).length,
-    }));
+      }));
 
-    expect(
-      compared.length,
-      `${cases.length} generated, ${cases.length - built.length} not a template, ` +
-        `${built.length - compared.length} with no rows`,
-    ).toBeGreaterThanOrEqual(MIN_COMPARED);
-    expect(
-      [...axisCounts, ...situationCounts].filter(
-        ({ count }) => count < MIN_PER_GROUP,
-      ),
-    ).toEqual([]);
-  });
+      expect(
+        compared.length,
+        `${cases.length} generated, ${cases.length - built.length} not a template, ` +
+          `${built.length - compared.length} with no rows`,
+      ).toBeGreaterThanOrEqual(MIN_COMPARED);
+      expect(
+        [...axisCounts, ...situationCounts].filter(
+          ({ count }) => count < MIN_PER_GROUP,
+        ),
+      ).toEqual([]);
+    },
+    TIMEOUT_MS,
+  );
 });
