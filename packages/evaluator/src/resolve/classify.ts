@@ -250,7 +250,11 @@ const eventsArm = (
   // MULTIPLE_START_ORIGINS, ahead of buildTemplate's cliff guard. It routes through
   // the symbolic branch, where its IMPOSSIBLE / held tranches ride into the headline
   // — the same rendering the unresolved arm gives a mixed program.
-  const claims = symbolicClaims(resolutions, ctx.grantQuantity);
+  const claims = symbolicClaims(
+    resolutions,
+    resolutions.map((r) => r.percentage),
+    ctx.grantQuantity,
+  );
   resolutions.forEach((r, i) => {
     // A committed floor's disclosures (via `disclosuresOf`) surface here regardless
     // of which branch the statement takes, or they'd vanish from resolvesTo.pending
@@ -302,7 +306,11 @@ const unresolvedArm = (
   // A pending tail comes back as a symbolic lump with its returned blockers
   // scoped so the head's aren't restated per tail.
   // Dated statements get a 0 claim they never use — the dated allocator sizes them.
-  const claims = symbolicClaims(resolutions, ctx.grantQuantity);
+  const claims = symbolicClaims(
+    resolutions,
+    resolutions.map((r) => r.percentage),
+    ctx.grantQuantity,
+  );
   resolutions.forEach((r, i) => {
     // unresolvedInstallments reads the cliff, not the committed start's absence
     // assumptions, so a committed floor's disclosures (via `disclosuresOf`) have
