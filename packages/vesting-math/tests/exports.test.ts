@@ -10,7 +10,6 @@ const VALUES = [
   "MAX_INSTALLMENTS",
   "NUMERIC_PATTERN_SOURCE",
   "addPeriod",
-  "allocateEvents",
   "allocateVector",
   "allocateWithProvenance",
   "cumulativeRoundDown",

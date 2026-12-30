@@ -16,12 +16,11 @@ import type {
   OCFVestingTermsV2,
 } from "@vestlang/types";
 import {
-  allocateWithProvenance,
   installmentCapMessage,
   MAX_INSTALLMENTS,
   numericToFraction,
 } from "@vestlang/vesting-math";
-import { expandTemplateToRawEvents } from "@vestlang/core";
+import { compileWithProvenance } from "@vestlang/core";
 import { programInstallmentTotal } from "@vestlang/walk";
 import { analyzePrecision, lt } from "@vestlang/utils";
 import { allocationFindingsFromFractions } from "../allocation-findings.js";
@@ -113,20 +112,13 @@ export const resolveToCore = (
   let verdict: ResolveVerdict;
   let contributions: StatementContribution[];
   if (build.ok) {
-    // Expand + allocate once off the shared core expansion (which retains the
-    // safe-integer guard and BOTH assertValid* checks — so the template/runtime is
-    // validated here, replacing the standalone assertValidVestingScheduleTemplate
-    // that used to sit on this line). `installments` is byte-identical to
-    // core.compile; `contributions` carries the per-event provenance the breakdown
+    // The compiler validates the template and the runtime, then returns two lists:
+    // the installments, and the same shares by statement, which the breakdown
     // partition is built from.
-    const alloc = allocateWithProvenance(
-      expandTemplateToRawEvents(
-        build.template,
-        build.totalShares,
-        build.runtime,
-      ),
+    const alloc = compileWithProvenance(
+      build.template,
       build.totalShares,
-      build.runtime.grantDate,
+      build.runtime,
     );
     const installments = alloc.installments.map((t) =>
       makeResolvedInstallment(t.date, t.amount),

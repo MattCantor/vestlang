@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import type { OCFDate } from "@open-captable/ocf-types";
 import type { BigRational, Fraction } from "../src/fractions";
 import {
-  allocateEvents,
   allocateWithProvenance,
   expandGrid,
   gridDate,
@@ -262,9 +261,12 @@ describe("expandGrid", () => {
         occurrence: 0,
       },
     ]);
-    expect(allocateEvents(events, 400).reduce((a, e) => a + e.amount, 0)).toBe(
-      400,
-    );
+    expect(
+      allocateWithProvenance(events, 400).installments.reduce(
+        (a, e) => a + e.amount,
+        0,
+      ),
+    ).toBe(400);
   });
 
   it("a fixed cliff dated before the anchor throws", () => {
@@ -304,14 +306,14 @@ describe("gridDate", () => {
   });
 });
 
-describe("allocateEvents", () => {
+describe("allocateWithProvenance installments", () => {
   it("telescopes a 25% cliff schedule to exactly the grant", () => {
     const events = grid(48, {
       kind: "fixed",
       date: "2026-01-01",
       percentage: frac(1, 4),
     });
-    const out = allocateEvents(events, 100000);
+    const out = allocateWithProvenance(events, 100000).installments;
     expect(out).toHaveLength(37);
     expect(out[0]).toEqual({ date: "2026-01-01", amount: 25000 });
     expect(out.reduce((a, e) => a + e.amount, 0)).toBe(100000);
@@ -323,7 +325,7 @@ describe("allocateEvents", () => {
       date: "2025-03-17",
       percentage: frac(1, 2),
     });
-    expect(allocateEvents(events, 400)).toEqual([
+    expect(allocateWithProvenance(events, 400).installments).toEqual([
       { date: "2025-03-17", amount: 200 },
       { date: "2025-04-01", amount: 100 },
       { date: "2025-05-01", amount: 100 },
@@ -333,7 +335,7 @@ describe("allocateEvents", () => {
   it("drops events that round to nothing", () => {
     // Four quarter-shares against a single share: only the final one clears zero.
     const events = grid(4, { kind: "none" });
-    expect(allocateEvents(events, 1)).toEqual([
+    expect(allocateWithProvenance(events, 1).installments).toEqual([
       { date: "2025-05-01", amount: 1 },
     ]);
   });
@@ -360,7 +362,9 @@ describe("allocateEvents", () => {
       },
     ];
     // Feb + Mar predate the 2025-03-15 grant and aggregate onto it; Apr passes through.
-    expect(allocateEvents(events, 300, "2025-03-15")).toEqual([
+    expect(
+      allocateWithProvenance(events, 300, "2025-03-15").installments,
+    ).toEqual([
       { date: "2025-03-15", amount: 200 },
       { date: "2025-04-01", amount: 100 },
     ]);
@@ -384,7 +388,7 @@ describe("allocateEvents", () => {
         occurrence: 1,
       },
     ];
-    const out = allocateEvents(events, 1000, "2025-02-01");
+    const out = allocateWithProvenance(events, 1000, "2025-02-01").installments;
     expect(out).toEqual([
       { date: "2025-02-01", amount: 500 },
       { date: "2025-02-01", amount: 500 },
@@ -422,7 +426,11 @@ describe("allocateEvents", () => {
         occurrence: 3,
       },
     ];
-    const out = allocateEvents(events, total, "2025-02-01");
+    const out = allocateWithProvenance(
+      events,
+      total,
+      "2025-02-01",
+    ).installments;
     const sum = out.reduce((a, e) => a + e.amount, 0);
     expect(sum).toBeLessThanOrEqual(total);
   });
@@ -433,7 +441,10 @@ describe("allocateEvents", () => {
   // a 123,456,789,012,345-share grant summed one share short.
   it("a near-2^50 grant over 48 months loses no share", () => {
     const total = 999_999_999_999_989;
-    const out = allocateEvents(grid(48, { kind: "none" }), total);
+    const out = allocateWithProvenance(
+      grid(48, { kind: "none" }),
+      total,
+    ).installments;
     expect(out).toHaveLength(48);
     expect(out[0].amount).toBeGreaterThan(0);
     expect(out.reduce((a, e) => a + e.amount, 0)).toBe(total);
@@ -441,7 +452,10 @@ describe("allocateEvents", () => {
 
   it("a 123456789012345-share grant over 37 months sums exactly", () => {
     const total = 123_456_789_012_345;
-    const out = allocateEvents(grid(37, { kind: "none" }), total);
+    const out = allocateWithProvenance(
+      grid(37, { kind: "none" }),
+      total,
+    ).installments;
     expect(out.reduce((a, e) => a + e.amount, 0)).toBe(total);
   });
 
@@ -473,7 +487,7 @@ describe("allocateEvents", () => {
     ];
     // Canonical order: Feb(½, stmt 1), Feb(⅓, stmt 2), Mar(⅙). Cumulative
     // round-down over 600: 300, then 500−300=200, then 600−500=100.
-    expect(allocateEvents(events, 600)).toEqual([
+    expect(allocateWithProvenance(events, 600).installments).toEqual([
       { date: "2025-02-01", amount: 300 },
       { date: "2025-02-01", amount: 200 },
       { date: "2025-03-01", amount: 100 },
@@ -496,16 +510,15 @@ describe("allocateEvents", () => {
       },
     ];
     // Canonical order: occ 0 (⅔)=200 leads, occ 5 (⅓)=100 follows.
-    expect(allocateEvents(events, 300)).toEqual([
+    expect(allocateWithProvenance(events, 300).installments).toEqual([
       { date: "2025-02-01", amount: 200 },
       { date: "2025-02-01", amount: 100 },
     ]);
   });
 });
 
-// #442: allocateWithProvenance must agree with allocateEvents on the headline,
-// byte for byte, and its per-event provenance must conserve the same total.
-describe("allocateWithProvenance", () => {
+// The per-event provenance must add up to the same total as the installments.
+describe("allocateWithProvenance contributions", () => {
   // A spread of event bags: a plain grid, a mixed multi-statement same-date bag,
   // a non-divisible split, and a backdated grid that folds onto the grant date.
   const bags: {
@@ -553,10 +566,8 @@ describe("allocateWithProvenance", () => {
   ];
 
   for (const { label, events, total, grant } of bags) {
-    it(`agrees with allocateEvents and conserves the total: ${label}`, () => {
+    it(`conserve the installments' total: ${label}`, () => {
       const prov = allocateWithProvenance(events, total, grant);
-      // The headline is byte-identical to allocateEvents.
-      expect(prov.installments).toEqual(allocateEvents(events, total, grant));
       // The contributions conserve the same total.
       const sum = (xs: { amount: number }[]) =>
         xs.reduce((a, x) => a + x.amount, 0);

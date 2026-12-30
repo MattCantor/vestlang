@@ -96,7 +96,7 @@ export const validateVestingScheduleTemplate = (
 /**
  * Structure *and* allocatability in one verdict — the function to call when
  * `valid` needs to mean "safe to allocate." This is the allocatability checker:
- * `compile` / `compileToInstallments` do NOT certify allocatability (they
+ * `compile` and `compileWithProvenance` do NOT certify allocatability (they
  * compile an over-allocating template to an over-vesting stream without
  * complaint), so pair the compile with this check whenever the answer matters.
  *

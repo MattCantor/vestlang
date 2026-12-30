@@ -16,7 +16,7 @@ import type {
 } from "@vestlang/types";
 import {
   CONTINGENT_START_SENTINEL,
-  compileToInstallments,
+  compileWithProvenance,
 } from "@vestlang/core";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
@@ -70,11 +70,11 @@ const reload = (
 ) => {
   const artifact = persist(dsl, dom);
   const result = rehydratePersisted(artifact, ctx(events));
-  const projected = compileToInstallments(
+  const projected = compileWithProvenance(
     artifact.template,
     SHARES,
     result.runtime,
-  );
+  ).installments;
   const direct = dated(
     evaluateProgram(normalizeProgram(parse(dsl)), ctx(events, dom)).resolvesTo
       .installments,

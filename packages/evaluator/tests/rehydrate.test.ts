@@ -18,7 +18,7 @@ import type {
 import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/vesting-math";
 import {
   CONTINGENT_START_SENTINEL,
-  compileToInstallments,
+  compileWithProvenance,
 } from "@vestlang/core";
 import { stringifyVestingNodeExpr } from "@vestlang/render";
 import { parse } from "@vestlang/dsl";
@@ -150,7 +150,11 @@ describe("rehydrate — IPO fires → re-derived start → full projection", () 
     expect(result.dead).toEqual([]);
 
     // The FROZEN template + re-derived runtime compiles to the full schedule.
-    const installments = compileToInstallments(template, 4800, result.runtime);
+    const installments = compileWithProvenance(
+      template,
+      4800,
+      result.runtime,
+    ).installments;
     expect(installments).toHaveLength(48);
     expect(installments[0].date).toBe("2027-04-01");
     expect(installments[47].date).toBe("2031-03-01");
@@ -200,7 +204,9 @@ describe("rehydrate — IPO still unfired → no start, projection empty", () =>
     expect(result.runtime.startDate).toBe(CONTINGENT_START_SENTINEL);
     expect(findsEventNotOccurred(result.pending, "ipo")).toBe(true);
     // The sentinel never reaches the grid — the projection is empty (AC 10).
-    expect(compileToInstallments(template, 4800, result.runtime)).toEqual([]);
+    expect(
+      compileWithProvenance(template, 4800, result.runtime).installments,
+    ).toEqual([]);
   });
 });
 
@@ -502,7 +508,11 @@ describe("rehydrate — day-of-month sourced from the artifact, not the caller",
     // The grid re-snaps off the 2025-02-28 start to the stored LAST_DAY_OF_MONTH —
     // proof the stored rule (not the caller's default) drove the runtime the grid
     // compiles under.
-    const installments = compileToInstallments(template, 400, result.runtime);
+    const installments = compileWithProvenance(
+      template,
+      400,
+      result.runtime,
+    ).installments;
     expect(installments).toHaveLength(4);
     expect(installments.map((i) => i.date)).toEqual([
       "2025-03-31",
@@ -562,11 +572,11 @@ describe("rehydrate — #253 round-trip consistency (exact start, re-snapped gri
     // The re-derived start is the exact offset (Jan 31 + 1 month, keep-day clamp).
     expect(rehydrated.startToApply).toEqual({ date: "2025-02-28" });
 
-    const fromRehydrated = compileToInstallments(
+    const fromRehydrated = compileWithProvenance(
       template,
       400,
       rehydrated.runtime,
-    );
+    ).installments;
     expect(fromRehydrated.map((i) => i.date)).toEqual([
       "2025-03-31",
       "2025-04-30",
@@ -713,11 +723,11 @@ describe("rehydrate — dated template arm reloads to the direct projection, per
 
         const { template, sourceMap, runtime } = storedFromDsl(dsl, ctx);
         const reloaded = rehydrate(template, sourceMap, runtime, ctx);
-        const projected = compileToInstallments(
+        const projected = compileWithProvenance(
           template,
           grant,
           reloaded.runtime,
-        );
+        ).installments;
 
         expect(projected).toEqual(direct);
       });
@@ -750,7 +760,11 @@ describe("rehydrate — THEN-on-event-head chain re-anchors to the fired head wi
       events: { ipo: "2025-06-01" },
     });
     const reloaded = rehydrate(template, sourceMap, runtime, firedCtx);
-    const projected = compileToInstallments(template, GRANT, reloaded.runtime);
+    const projected = compileWithProvenance(
+      template,
+      GRANT,
+      reloaded.runtime,
+    ).installments;
 
     const program = normalizeProgram(parse(DSL));
     const live = datedProjection(

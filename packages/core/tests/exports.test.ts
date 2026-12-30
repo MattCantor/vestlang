@@ -10,8 +10,7 @@ const VALUES = [
   "assertValidVestingRuntime",
   "assertValidVestingScheduleTemplate",
   "compile",
-  "compileToInstallments",
-  "expandTemplateToRawEvents",
+  "compileWithProvenance",
   "isContingentStartSentinel",
   "statementAnchors",
   "templateAllocation",
@@ -22,7 +21,9 @@ const VALUES = [
 
 const TYPES = [
   "AllocatableValidationResult",
+  "CompiledContribution",
   "CompiledInstallment",
+  "CompiledWithProvenance",
   "EventFiring",
   "OCFVestingStatement",
   "RuntimeBase",

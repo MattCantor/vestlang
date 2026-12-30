@@ -49,9 +49,8 @@ export type ResolveVerdict =
       // Externalized combinator gates: `event_id → { definition }`. Empty unless
       // a synthetic event was minted.
       sourceMap: SourceMap;
-      // The dated tranches, allocated once off the shared expansion (so they're
-      // byte-identical to core.compile). assemble spreads these ahead of the
-      // pending ones instead of re-running compileToInstallments.
+      // The dated tranches, straight from the compiler. assemble spreads these ahead
+      // of the pending ones rather than compiling the template a second time.
       installments: ResolvedInstallment[];
       // Pending witnesses (unfired atomic EVENT starts; unresolved synthetic-event
       // combinators). Advisory under a `template` verdict; the program is a valid

@@ -41,8 +41,8 @@ const sharesThrough = (
     ? grantQuantity
     : cumulativeRoundDown(grantQuantity, cumulative);
 
-// The symbolic twin of allocateEvents' running cumulative: each draw adds one
-// statement's fraction and returns the whole shares that step uncovers. The
+// The symbolic twin of allocateWithProvenance's running cumulative: each draw adds
+// one statement's fraction and returns the whole shares that step uncovers. The
 // cumulative rides as an exact `BigRational` and only collapses to shares at the
 // floor — narrowing it to a Number mid-sum is what overflows at large grants — so
 // each draw folds in with `bigAdd` and the guard lives entirely on the quotient.
