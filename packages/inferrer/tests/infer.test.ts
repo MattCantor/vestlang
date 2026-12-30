@@ -486,6 +486,20 @@ describe("inferSchedule — degenerate", () => {
     expect(result.diagnostics.fallback).toBe(true);
     expect(nTag(result, "literal")).toBe(3);
   });
+
+  it("single tranche under a month-end policy → one month from the grant", () => {
+    // Stepping Jan 15 by a month lands on Feb 28 only when the policy picks the
+    // day. Under the default it lands on Feb 15, and the tranche would read as a
+    // 44-day schedule.
+    const result = inferSchedule({
+      tranches: [{ date: d("2025-02-28"), amount: 100 }],
+      grantDate: d("2025-01-15"),
+      policy: "LAST_DAY_OF_MONTH",
+    });
+
+    expect(result.dsl).toContain("OVER 1 month EVERY 1 month");
+    expect(result.context.vesting_day_of_month).toBe("LAST_DAY_OF_MONTH");
+  });
 });
 
 describe("inferSchedule — zero-total tranche set", () => {

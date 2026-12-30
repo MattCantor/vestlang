@@ -4,10 +4,10 @@
 // template parameters and let one real evaluation per candidate arbitrate.
 //
 // The month lattice is read directly off the ISO strings (monthIdx/dayOf), and
-// month stepping goes through the engine's own `addMonthsRule` so a candidate
+// month stepping goes through the engine's own `addPeriod` so a candidate
 // grid is validated against exactly the dates the evaluator would place.
 
-import { addMonthsRule } from "@vestlang/vesting-math";
+import { addPeriod } from "@vestlang/vesting-math";
 import type { OCFDate, VestingDayOfMonth } from "@vestlang/types";
 
 export interface Row {
@@ -161,7 +161,7 @@ export function gridDate(
   i: number,
   dom: VestingDayOfMonth,
 ): OCFDate {
-  return addMonthsRule(start, i * p, dom, start);
+  return addPeriod(start, i * p, "MONTHS", dom, start);
 }
 
 /** Cheap date-only pre-check: every observed row date sits on the candidate grid,
@@ -195,7 +195,7 @@ export function cliffLengthFor(
 ): number | null {
   const L = monthIdx(lumpDate) - monthIdx(start) + (dc.underflow ? 1 : 0);
   if (L < 1) return null;
-  return addMonthsRule(start, L, dc.dom, start) === lumpDate ? L : null;
+  return addPeriod(start, L, "MONTHS", dc.dom, start) === lumpDate ? L : null;
 }
 
 // ---- monotone floor solve ------------------------------------------------------

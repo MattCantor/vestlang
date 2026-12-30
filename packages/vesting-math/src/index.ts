@@ -39,9 +39,8 @@ export {
 export { isValidCalendarDate } from "./calendar.js";
 
 // Still imported by vestlang's own code, and not meant to stay public. The compiler
-// uses `advanceCursor` and `installmentCapMessage` too, so those two can't be
-// deleted just because vestlang stops importing them.
-export { addDays, addMonthsRule, advanceCursor } from "./dates.js";
+// uses `installmentCapMessage` too, so that one can't be deleted just because
+// vestlang stops importing it.
 export { allocateVector } from "./allocate.js";
 export { byDateOrderOccurrence, foldToGrantDate } from "./fold.js";
 export { gridDate } from "./kernel.js";

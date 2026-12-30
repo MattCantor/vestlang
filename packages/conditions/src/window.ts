@@ -14,7 +14,7 @@
 // the gated node impossible).
 
 import type { Condition, OCFDate, VestingNode } from "@vestlang/types";
-import { addDays } from "@vestlang/vesting-math";
+import { addPeriod } from "@vestlang/vesting-math";
 import { assertNever, lt } from "@vestlang/utils";
 import { satisfiesRelation } from "./relation.js";
 
@@ -102,7 +102,9 @@ const isEmpty = (w: Window): boolean => {
   // the witness below from stepping a last-representable-day lower edge off the
   // end of the date range.
   if (w.lower.strict && !lt(w.lower.date, w.upper.date)) return true;
-  const witness = w.lower.strict ? addDays(w.lower.date, 1) : w.lower.date;
+  const witness = w.lower.strict
+    ? addPeriod(w.lower.date, 1, "DAYS")
+    : w.lower.date;
   return !satisfiesRelation("BEFORE", w.upper.strict, witness, w.upper.date);
 };
 

@@ -1,8 +1,4 @@
-import {
-  addDays,
-  addMonthsRule,
-  addPeriod as addPeriodCore,
-} from "@vestlang/vesting-math";
+import { addPeriod as addPeriodCore } from "@vestlang/vesting-math";
 import type { OCFDate, VestingDayOfMonth } from "@vestlang/types";
 import { daysBetween, gt, lt } from "@vestlang/utils";
 
@@ -19,9 +15,9 @@ export function addPeriod(
 ): OCFDate {
   switch (unit) {
     case "days":
-      return addDays(date, length);
+      return addPeriodCore(date, length, "DAYS");
     case "weeks":
-      return addDays(date, length * 7);
+      return addPeriodCore(date, length * 7, "DAYS");
     case "months":
       return addPeriodCore(date, length, "MONTHS", rule);
     case "years":
@@ -77,17 +73,16 @@ export function dateDiff(
 }
 
 /**
- * Resolve a date under a VestingDayOfMonth rule — equivalent to
- * `addMonthsRule(date, 0, rule)`, applying the rule's day-picker to the input's
- * year+month. For three of the four policies the result stays in that month.
- * VESTING_START_DAY_MINUS_ONE is the exception: it clamps the start-day
- * anniversary and then subtracts a calendar day, so a 1st-of-month input lands
- * on the prior month's last day (and a January 1st input on the prior year's
- * Dec 31).
+ * Resolve a date under a VestingDayOfMonth rule: a step of zero months, which
+ * applies the rule's day-picker to the input's year+month. For three of the four
+ * policies the result stays in that month. VESTING_START_DAY_MINUS_ONE is the
+ * exception: it clamps the start-day anniversary and then subtracts a calendar
+ * day, so a 1st-of-month input lands on the prior month's last day (and a January
+ * 1st input on the prior year's Dec 31).
  */
 export function resolveVestingDay(
   date: OCFDate,
   rule: VestingDayOfMonth,
 ): OCFDate {
-  return addMonthsRule(date, 0, rule);
+  return addPeriodCore(date, 0, "MONTHS", rule);
 }

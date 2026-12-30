@@ -38,7 +38,7 @@ import type {
   OCFPeriodType,
   VestingDayOfMonth,
 } from "@vestlang/types";
-import { addPeriod, gridDate } from "@vestlang/vesting-math";
+import { addPeriod } from "@vestlang/vesting-math";
 import { daysBetween, fractionToNumeric, gt } from "@vestlang/utils";
 import {
   eventBaseId,
@@ -210,10 +210,10 @@ const preCliffCount = (
   dom: VestingDayOfMonth,
   occurrences: number,
 ): number => {
-  const at = gridDate({ anchor, origin, period, periodType, dom });
   let m = 0;
   for (let i = 1; i <= occurrences; i++) {
-    if (gt(at(i), cliffDate)) break;
+    const date = addPeriod(anchor, i * period, periodType, dom, origin);
+    if (gt(date, cliffDate)) break;
     m++;
   }
   return m;

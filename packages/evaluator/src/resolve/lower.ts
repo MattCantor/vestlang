@@ -37,7 +37,7 @@ import type {
 } from "@vestlang/types";
 import { RUNTIME_BASE_KEYS } from "@vestlang/types";
 import {
-  advanceCursor,
+  addPeriod,
   DEFAULT_VESTING_DAY_OF_MONTH,
 } from "@vestlang/vesting-math";
 import {
@@ -393,8 +393,8 @@ const laterOf = (firing: OCFDate, floor: OCFDate | undefined): OCFDate =>
 // and the dated-tail loop (a tail), so a held cliff folds the handoff identically
 // wherever it sits in the chain.
 //
-// The handoff cursor is the segment's bare grid end — `advanceCursor` of the start —
-// EXCEPT when an event-held cliff is in force:
+// The handoff cursor is the segment's bare grid end — its start stepped over all its
+// periods — EXCEPT when an event-held cliff is in force:
 //   - unfired (no `firing`): the held grid hasn't ended, so there's nothing to hand
 //     off. The tail can't vest until the event arrives → a PENDING anchor carrying
 //     the held cliff's own blockers (the real underlying events, never the minted
@@ -422,14 +422,10 @@ const handoffAnchor = (
   }
 
   const { occurrences, length, type } = periodicity;
-  const bareGridEnd = advanceCursor(
-    start,
-    occurrences,
-    length,
-    type,
-    dom,
-    origin,
-  );
+  // The day comes from the chain's first date, not from this segment's start: a
+  // grant keeps one vesting day, so a handoff that landed mid-month, or was clamped
+  // by a short month, doesn't carry that day into the segments after it.
+  const bareGridEnd = addPeriod(start, occurrences * length, type, dom, origin);
   // A fired hold pulls the handoff forward to its fold point when that lands after
   // the bare grid end; otherwise the bare end stands. (The unfired hold already
   // returned above, so an EVENT_HELD cliff here always has a firing.)
@@ -485,8 +481,8 @@ const anchorAfter = (
  * exactly where the previous segment ended, so the author never hand-writes the
  * handoff dates. We walk the program left to right carrying a `ChainAnchor` that
  * describes where the next tail starts, and hand each tail that start. Cursor
- * dates are advanced with core's own `advanceCursor`, so a chain's dates match
- * what the canonical compiler would produce, to the day.
+ * dates are stepped with `addPeriod`, as in the canonical compiler, so a chain's
+ * dates match what the compiler would produce, to the day.
  *
  * A chain headed on a fired event resolves its tails to concrete dates but keeps
  * them anchored to that event; head and tails then read as the same event firing
@@ -764,7 +760,7 @@ export const buildTemplate = (
     if (!eventFirings.some((f) => f.event_id === eventId))
       eventFirings.push({ event_id: eventId, date });
   };
-  // Core dates are plain ISO strings (OCFDate); advanceCursor returns the same. On
+  // Core dates are plain ISO strings (OCFDate); addPeriod returns the same. On
   // the contingent path startDate is the sentinel; on the dated path it's the
   // hoisted real date the cursor chains off.
   let startDate: string | undefined;
@@ -837,15 +833,16 @@ export const buildTemplate = (
         }
         // The continuation check above compares each statement's start against
         // this cursor, so the cursor must step exactly the way the resolve
-        // pre-pass did. Both feed `advanceCursor` the chain origin (the first DATE
-        // start). If only one did, a month-end handoff would produce Mar 31 on one
-        // side and Mar 28 on the other, the eq check would miss, and a valid chain
-        // would wrongly split off to events-only. On the first DATE statement
-        // startDate is this start, so the two are equal.
-        cursor = advanceCursor(
+        // pre-pass did. Both pass `addPeriod` the chain origin (the first DATE
+        // start), because a grant keeps that date's day as its one vesting day: a
+        // handoff that landed mid-month, or was clamped by a short month, doesn't
+        // carry its day forward. If only one side did, a month-end handoff would
+        // produce Mar 31 on one and Mar 28 on the other, the eq check would miss,
+        // and a valid chain would wrongly split off to events-only. On the first
+        // DATE statement startDate is this start, so the two are equal.
+        cursor = addPeriod(
           date,
-          occurrences,
-          length,
+          occurrences * length,
           type,
           dom,
           startDate ?? date,

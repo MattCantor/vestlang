@@ -162,26 +162,6 @@ export const addPeriod = (
   }
 };
 
-// Where the next segment of a graded (multi-tranche) schedule begins. A segment
-// covers `occurrences` periods of `period` units each, so its end — and the start
-// of whatever follows it — is that whole span stepped forward from the anchor.
-// The canonical compiler and the evaluator's chaining pre-pass both call this, so
-// the chain-origin day-of-month policy (#34, #171) is computed in one place rather
-// than two that could drift apart. Pass `origin` (the chain's first date) so the
-// day-of-month is taken from there rather than from this segment's anchor: the
-// whole grant vests on the origin's day, so a handoff that fell mid-month or got
-// clamped onto a short month doesn't carry that day forward. It defaults to the
-// anchor for callers that don't chain.
-export const advanceCursor = (
-  anchor: OCFDate,
-  occurrences: number,
-  period: number,
-  periodType: OCFPeriodType,
-  dayOfMonth: OCFVestingDayOfMonthPolicy = DEFAULT_VESTING_DAY_OF_MONTH,
-  origin: OCFDate = anchor,
-): OCFDate =>
-  addPeriod(anchor, occurrences * period, periodType, dayOfMonth, origin);
-
 // Comparisons on ISO YYYY-MM-DD strings (lexicographic == calendar order).
 export const lt = (a: OCFDate, b: OCFDate): boolean => a < b;
 export const gt = (a: OCFDate, b: OCFDate): boolean => a > b;
