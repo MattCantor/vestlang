@@ -43,6 +43,21 @@ describe("statementAnchors", () => {
     ).toEqual(["2025-01-15", "2025-01-15"]);
   });
 
+  it("returns to the start date's day after a short month", () => {
+    // February clamps the first handoff to the 28th. The next step aims for the
+    // 31st again, because the grant's vesting day is the start date's day.
+    const tenDays: OCFVestingStatement = {
+      order: 3,
+      percentage: "0.5",
+      schedule: { occurrences: 1, period: 10, period_type: "DAYS" },
+    };
+    expect(
+      anchorsOf([monthly(1, 1), monthly(2, 1), tenDays], "2025-01-31").map(
+        (a) => a.anchor,
+      ),
+    ).toEqual(["2025-01-31", "2025-02-28", "2025-03-31"]);
+  });
+
   it("prefers the segment's day-of-month over the runtime's", () => {
     const [head, tail] = anchorsOf(
       [

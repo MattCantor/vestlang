@@ -1,9 +1,9 @@
+import type { OCFDate } from "@open-captable/ocf-types";
 import { describe, it, expect } from "vitest";
 import {
   addMonthsRule,
   addDays,
   addPeriod,
-  advanceCursor,
   lt,
   gt,
   eq,
@@ -227,16 +227,70 @@ describe("addPeriod", () => {
   });
 });
 
-describe("advanceCursor — origin forwarding", () => {
-  // advanceCursor steps a whole segment (occurrences × period) and hands the
-  // origin straight through. A 1-occurrence monthly segment from Feb 28 with the
+// `addDays` and `addMonthsRule` are what `addPeriod` steps with. Each period type
+// has to reach the right one with its arguments, and its defaults, intact.
+describe("addPeriod — agrees with the day and month steppers", () => {
+  const POLICIES = [
+    "VESTING_START_DAY",
+    "FIRST_DAY_OF_MONTH",
+    "LAST_DAY_OF_MONTH",
+    "VESTING_START_DAY_MINUS_ONE",
+  ] as const;
+  const STEPS = [-13, -1, 0, 1, 2, 12];
+
+  const ROWS: { start: OCFDate; origin: OCFDate }[] = [
+    { start: "2025-02-28", origin: "2025-01-31" },
+    { start: "2024-01-31", origin: "2024-01-31" },
+    { start: "2024-02-29", origin: "2023-12-30" },
+    { start: "2024-04-30", origin: "2024-03-31" },
+    { start: "2025-01-01", origin: "2025-01-01" },
+    { start: "2024-12-01", origin: "2024-11-15" },
+    { start: "2024-06-15", origin: "2024-05-01" },
+  ];
+
+  it("has a row where the origin changes the answer", () => {
+    const { start, origin } = ROWS[0];
+    expect(addPeriod(start, 1, "MONTHS", "VESTING_START_DAY", origin)).toBe(
+      "2025-03-31",
+    );
+    expect(addPeriod(start, 1, "MONTHS", "VESTING_START_DAY")).toBe(
+      "2025-03-28",
+    );
+  });
+
+  describe.each(ROWS)(
+    "from $start with origin $origin",
+    ({ start, origin }) => {
+      it.each(STEPS)("%i units", (n) => {
+        expect(addPeriod(start, n, "DAYS")).toBe(addDays(start, n));
+        expect(addPeriod(start, n, "MONTHS")).toBe(addMonthsRule(start, n));
+        expect(addPeriod(start, n, "YEARS")).toBe(addMonthsRule(start, 12 * n));
+
+        for (const dom of POLICIES) {
+          expect(addPeriod(start, n, "DAYS", dom, origin)).toBe(
+            addDays(start, n),
+          );
+          expect(addPeriod(start, n, "MONTHS", dom, origin)).toBe(
+            addMonthsRule(start, n, dom, origin),
+          );
+          expect(addPeriod(start, n, "YEARS", dom, origin)).toBe(
+            addMonthsRule(start, 12 * n, dom, origin),
+          );
+        }
+      });
+    },
+  );
+});
+
+describe("addPeriod — stepping over a whole segment", () => {
+  // A segment ends occurrences × period units after its start, with the day taken
+  // from the chain's origin. A 1-occurrence monthly segment from Feb 28 with the
   // chain origin on Jan 31 ends on Mar 31, not Mar 28.
   it("carries the chain origin through a segment hop", () => {
     expect(
-      advanceCursor(
+      addPeriod(
         "2025-02-28",
-        1,
-        1,
+        1 * 1,
         "MONTHS",
         "VESTING_START_DAY",
         "2025-01-31",
@@ -244,8 +298,8 @@ describe("advanceCursor — origin forwarding", () => {
     ).toBe("2025-03-31");
   });
 
-  it("defaults the origin to the anchor when omitted", () => {
-    expect(advanceCursor("2025-02-28", 1, 1, "MONTHS")).toBe("2025-03-28");
+  it("defaults the origin to the start when omitted", () => {
+    expect(addPeriod("2025-02-28", 1 * 1, "MONTHS")).toBe("2025-03-28");
   });
 });
 
@@ -339,12 +393,10 @@ describe("addMonthsRule — the computable policies are distinct in a long month
   });
 });
 
-// advanceCursor steps occurrences × period units. The existing cases use 1 × 1,
-// where × and ÷ coincide, so they don't pin the operator. This steps 4 × 3 = 12
-// months; a ÷ would step 1 (4/3 truncated) and land 11 months early.
-describe("advanceCursor — span is the product occurrences × period", () => {
+// A segment of several multi-month periods is one step of their combined length.
+describe("addPeriod — a segment of several multi-month periods", () => {
   it("4 occurrences × 3-month period steps a full 12 months", () => {
-    expect(advanceCursor("2024-01-15", 4, 3, "MONTHS")).toBe("2025-01-15");
+    expect(addPeriod("2024-01-15", 4 * 3, "MONTHS")).toBe("2025-01-15");
   });
 });
 

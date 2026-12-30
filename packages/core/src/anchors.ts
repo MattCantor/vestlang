@@ -11,7 +11,7 @@ import type {
   OCFVestingDayOfMonthPolicy,
   OCFVestingScheduleSegment,
 } from "@open-captable/ocf-types";
-import { advanceCursor } from "@vestlang/vesting-math";
+import { addPeriod } from "@vestlang/vesting-math";
 import type { OCFVestingStatement } from "./types";
 
 // A pure milestone carries no time grid in storage, so it folds on a degenerate
@@ -67,10 +67,12 @@ export const statementAnchors = (
     const dom = schedule?.vesting_day_of_month ?? runtimeDom;
     out.push({ statement, anchor, dom });
     const grid = schedule ?? MILESTONE_GRID;
-    anchor = advanceCursor(
+    // The day comes from `startDate`, not from this anchor: a grant keeps one
+    // vesting day, so a handoff that landed mid-month, or was clamped by a short
+    // month, doesn't carry that day into the segments after it.
+    anchor = addPeriod(
       anchor,
-      grid.occurrences,
-      grid.period,
+      grid.occurrences * grid.period,
       grid.period_type,
       dom,
       startDate,

@@ -31,8 +31,7 @@
 // A family that can't read the stream yields nothing and the next one is tried.
 
 import {
-  addDays,
-  addMonthsRule,
+  addPeriod,
   DEFAULT_VESTING_DAY_OF_MONTH,
 } from "@vestlang/vesting-math";
 import { daysBetween } from "@vestlang/utils";
@@ -137,7 +136,7 @@ function* plainDaysFamily(
   if (dd.some((d) => d !== dd[0]) || dd[0] < 1) return;
   const p = dd[0];
   const N = rows.length;
-  const start = addDays(rows[0].date, -p);
+  const start = addPeriod(rows[0].date, -p, "DAYS");
   const dom = hint ?? DEFAULT_VESTING_DAY_OF_MONTH; // days ignore the policy; report the hint if given
   yield {
     program: [plainUniformStmt(T, start, { unit: "DAYS", length: p }, N)],
@@ -351,7 +350,7 @@ function* foldFamily(
     // largest cliff length whose date is still on/before the grant date
     const Lmax = Math.min(h.j * h.p + h.p - 1, h.N * h.p);
     for (let L = Lmax; L >= 1; L--) {
-      const cliffDate = addMonthsRule(h.start, L, h.dc.dom, h.start);
+      const cliffDate = addPeriod(h.start, L, "MONTHS", h.dc.dom, h.start);
       if (cliffDate > grantDate) continue;
       if (cliffDate <= h.start) break;
       yield {
@@ -381,7 +380,7 @@ function* singleFamily(
     const D = monthIdx(d) - monthIdx(grantDate) + (dc.underflow ? 1 : 0);
     if (D < 1) continue;
     // anchor at the grant — the natural single-occurrence reading
-    if (addMonthsRule(grantDate, D, dc.dom, grantDate) === d) {
+    if (addPeriod(grantDate, D, "MONTHS", dc.dom, grantDate) === d) {
       cands.push({
         program: [
           plainUniformStmt(T, grantDate, { unit: "MONTHS", length: D }, 1),
@@ -431,8 +430,8 @@ function simulateChain(
     for (const seg of segs) {
       const occ = seg.rows.length;
       for (let i = 1; i <= occ; i++)
-        out.push(addMonthsRule(cursor, i * seg.period, dom, start));
-      cursor = addMonthsRule(cursor, occ * seg.period, dom, start);
+        out.push(addPeriod(cursor, i * seg.period, "MONTHS", dom, start));
+      cursor = addPeriod(cursor, occ * seg.period, "MONTHS", dom, start);
     }
   } catch {
     return null;
