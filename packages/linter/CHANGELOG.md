@@ -1,5 +1,16 @@
 # @vestlang/linter
 
+## 0.1.2
+
+### Patch Changes
+
+- @vestlang/dsl@0.1.2
+- @vestlang/types@0.1.2
+- @vestlang/normalizer@0.1.2
+- @vestlang/walk@0.1.1
+- @vestlang/conditions@0.1.1
+- @vestlang/utils@0.1.1
+
 ## 0.1.1
 
 ### Patch Changes
