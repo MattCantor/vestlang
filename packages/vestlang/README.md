@@ -39,17 +39,25 @@ console.log(schedule.absenceAssumptions);      // [{ eventId, through }, ...]
 
 ## How it works
 
-Vestlang has two layers, split along one line — **resolve vs. substitute**:
+There are three layers, split along one line — **resolve vs. substitute**. Vestlang
+resolves. The engine substitutes, and is itself two layers, a compiler and the math under it:
 
-- The **DSL front-end** (this package) _resolves_. It parses your statement, then resolves
+- **Vestlang** (this package) _resolves_. Everything to do with the DSL is here, including
+  linting and inferring a program from its installments. It parses your statement, then resolves
   its combinators (`LATER OF` / `EARLIER OF`, event gates, conditional starts) against
   runtime — the grant date, share count, and which events have fired — and **classifies**
   the result into two verdicts: what's storable, and what it resolves to given known events.
-- The **engine** (`@vestlang/core`) _substitutes_. Given a fully concrete, combinator-free
-  template + runtime, it allocates exact integer shares — exact-rational math, a time-based
-  cliff, structural validation. It never sees a combinator or an unresolved state.
+- The **compiler** (`@vestlang/core`) _substitutes_. Given a fully concrete, combinator-free
+  template + runtime, it validates them and compiles them to exact integer installments. It
+  never sees a combinator or an unresolved state. It also defines the template and runtime
+  types, and the reserved start date that stands in while a vesting start waits on an event.
+- The **math** (`@vestlang/vesting-math`) steps dates, lays a schedule out on its grid (the
+  dates its installments fall on), allocates whole shares, computes in exact fractions, and
+  reads stored decimals. It isn't published on its own: its code is included in the build of
+  each published package that uses it, this one and `@vestlang/core` included. Vestlang also
+  uses it directly.
 
-The engine is re-exported as `core`:
+The compiler is re-exported as `core`:
 
 ```typescript
 import { core } from "@vestlang/vestlang"; // or: import * as core from "@vestlang/core"
