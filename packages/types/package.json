@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@open-captable/ocf-types": "^1.2.1",
+    "@vestlang/core": "workspace:*",
     "@vestlang/primitives": "workspace:*"
   },
   "devDependencies": {

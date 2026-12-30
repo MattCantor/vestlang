@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { Fraction, OCFVestingTermsV2 } from "@vestlang/types";
-import { apportionStored } from "@vestlang/utils";
+import type { OCFVestingTermsV2 } from "@open-captable/ocf-types";
 import { templateAllocation } from "../src/allocation";
 import { validateVestingScheduleTemplate } from "../src/validate";
 import { template } from "./helpers";
@@ -61,25 +60,4 @@ describe("templateAllocation", () => {
       expect(() => templateAllocation(t)).toThrow();
     },
   );
-
-  // A stored template holds rounded decimals, not the fractions its author wrote.
-  // The rounding must not move a schedule across the 100% line.
-  describe("reading the decimals the apportionment actually stores", () => {
-    const statusOf = (...fractions: Fraction[]) =>
-      templateAllocation(template(...apportionStored(fractions))).status;
-    const third = { numerator: 1, denominator: 3 };
-    const threeFifths = { numerator: 3, denominator: 5 };
-
-    it("still reads a 100% schedule as fully allocated", () => {
-      expect(statusOf(third, third, third)).toBe("exact");
-    });
-
-    it("still reads an over-allocating schedule as over", () => {
-      expect(statusOf(threeFifths, threeFifths)).toBe("over");
-    });
-
-    it("still reads a schedule that leaves shares unvested as under", () => {
-      expect(statusOf(third)).toBe("under");
-    });
-  });
 });

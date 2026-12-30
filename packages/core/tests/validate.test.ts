@@ -8,7 +8,7 @@ import {
 } from "../src/validate";
 import { MAX_INSTALLMENTS } from "@vestlang/primitives";
 import { CONTINGENT_START_SENTINEL } from "../src/contingent-start";
-import type { VestingRuntime } from "@vestlang/types";
+import type { VestingRuntime } from "../src/types";
 import { mkTemplate, template } from "./helpers";
 
 // A well-formed graded template: two chained DATE statements, with an on-grid

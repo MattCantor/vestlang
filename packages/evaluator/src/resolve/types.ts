@@ -9,7 +9,7 @@
 //                The lossless rollup of leaf-level IMPOSSIBLE: emitted only when
 //                nothing is merely pending and nothing is already resolving.
 
-import type { VestingRuntime, OCFVestingTermsV2 } from "@vestlang/types";
+import type { VestingRuntime } from "@vestlang/core";
 import type {
   Blocker,
   BreakdownInstallment,
@@ -18,6 +18,7 @@ import type {
   ImpossibleInstallment,
   Installment,
   NonTemplateReason,
+  OCFVestingTermsV2,
   ResolvedInstallment,
   SourceMap,
   UnresolvedInstallment,

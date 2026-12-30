@@ -6,12 +6,9 @@ export type {
   OCFPeriodType,
   OCFVesting,
   OCFVestingTermsV2,
-  OCFVestingStatement,
   OCFVestingScheduleSegment,
   OCFVestingScheduleCliff,
-  RuntimeBase,
   StoredTerms,
-  VestingRuntime,
 } from "./canonical.js";
 export { RUNTIME_BASE_KEYS, PERIOD_TYPE_VALUES } from "./canonical.js";
 export type {

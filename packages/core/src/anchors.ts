@@ -7,12 +7,12 @@
 // disagree on a handoff date.
 
 import type {
-  OCFVestingScheduleSegment,
-  OCFVestingStatement,
   OCFDate,
-  VestingDayOfMonth,
-} from "@vestlang/types";
+  OCFVestingDayOfMonthPolicy,
+  OCFVestingScheduleSegment,
+} from "@open-captable/ocf-types";
 import { advanceCursor } from "@vestlang/primitives";
+import type { OCFVestingStatement } from "./types";
 
 // A pure milestone carries no time grid in storage, so it folds on a degenerate
 // one-lump grid — a single installment at `anchor + 0`. `period_type` is inert at
@@ -38,7 +38,7 @@ export interface StatementAnchor {
   // The date this statement's grid (and any `vestingStart`-relative cliff) hangs off.
   anchor: OCFDate;
   // The day-of-month policy for this segment, or undefined for the canonical default.
-  dom: VestingDayOfMonth | undefined;
+  dom: OCFVestingDayOfMonthPolicy | undefined;
 }
 
 /**
@@ -57,7 +57,7 @@ export interface StatementAnchor {
 export const statementAnchors = (
   statements: readonly OCFVestingStatement[],
   startDate: OCFDate,
-  runtimeDom: VestingDayOfMonth | undefined,
+  runtimeDom: OCFVestingDayOfMonthPolicy | undefined,
 ): StatementAnchor[] => {
   const ordered = [...statements].sort((a, b) => a.order - b.order);
   const out: StatementAnchor[] = [];

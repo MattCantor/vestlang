@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import type { OCFVestingStatement } from "@vestlang/types";
 import { statementAnchors } from "../src/anchors";
+import type { OCFVestingStatement } from "../src/types";
 
 const monthly = (
   order: number,

@@ -1,8 +1,5 @@
-import type {
-  StoredTerms,
-  VestingRuntime,
-  OCFVestingTermsV2,
-} from "./canonical.js";
+import type { VestingRuntime } from "@vestlang/core";
+import type { StoredTerms, OCFVestingTermsV2 } from "./canonical.js";
 import { VestingNode } from "./ast.js";
 import { PeriodTag } from "./enums.js";
 import { OCFDate, SelectorTag } from "./helpers.js";

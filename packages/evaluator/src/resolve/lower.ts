@@ -22,15 +22,17 @@ import type {
   OCFDate,
 } from "@vestlang/types";
 import { stringifyVestingNodeExpr } from "@vestlang/render";
-import { CONTINGENT_START_SENTINEL } from "@vestlang/core";
+import {
+  CONTINGENT_START_SENTINEL,
+  type OCFVestingStatement,
+  type VestingRuntime,
+} from "@vestlang/core";
 import { apportionStored, eq, laterOf as laterOfDates } from "@vestlang/utils";
 import type {
   OCFVestingScheduleCliff,
   Fraction,
   PeriodTag,
-  VestingRuntime,
   OCFVestingTermsV2,
-  OCFVestingStatement,
 } from "@vestlang/types";
 import { RUNTIME_BASE_KEYS } from "@vestlang/types";
 import {

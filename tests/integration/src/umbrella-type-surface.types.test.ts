@@ -40,6 +40,7 @@ import type {
   ImpossibleInstallment,
   Blocker,
   OCFDate,
+  core,
 } from "@vestlang/vestlang";
 
 it("re-exports every type in the umbrella's curated surface", () => {
@@ -81,4 +82,30 @@ it("re-exports every type in the umbrella's curated surface", () => {
   expectTypeOf<ImpossibleInstallment>().not.toBeAny();
   expectTypeOf<Blocker>().not.toBeAny();
   expectTypeOf<OCFDate>().not.toBeAny();
+});
+
+// These reach the umbrella through @vestlang/core's declarations. `skipLibCheck`
+// hides a broken import inside a built .d.ts, and the only symptom is a type that
+// has quietly become `any`.
+it("carries the compiler's input types through the core namespace", () => {
+  expectTypeOf<core.OCFVestingStatement>().not.toBeAny();
+  expectTypeOf<core.RuntimeBase>().not.toBeAny();
+  expectTypeOf<core.EventFiring>().not.toBeAny();
+  expectTypeOf<core.VestingRuntime>().not.toBeAny();
+});
+
+it("types the runtime on both verdicts of an evaluated schedule", () => {
+  type Resolved = Extract<
+    EvaluatedSchedule["resolvesTo"],
+    { status: "template" }
+  >["runtime"];
+  type Stored = Extract<
+    EvaluatedSchedule["storable"],
+    { status: "template" }
+  >["runtime"];
+  expectTypeOf<Resolved>().not.toBeAny();
+  expectTypeOf<Stored>().not.toBeAny();
+  // The stored runtime is an interface extending RuntimeBase. If that base failed
+  // to resolve, the interface would survive and only the inherited fields go.
+  expectTypeOf<Stored["startDate"]>().toEqualTypeOf<OCFDate | undefined>();
 });

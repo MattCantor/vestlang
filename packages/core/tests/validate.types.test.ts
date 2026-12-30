@@ -17,7 +17,7 @@ import {
   type ValidationError,
 } from "../src/validate";
 import type { TemplateAllocation } from "../src/allocation";
-import type { VestingRuntime } from "@vestlang/types";
+import type { VestingRuntime } from "../src/types";
 import { template as buildTemplate } from "./helpers";
 
 // Two 0.75 statements sum to 150% — structurally well-formed, over-allocating.

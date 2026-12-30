@@ -6,7 +6,7 @@
 
 import { describe, expectTypeOf, it } from "vitest";
 import type * as z from "zod/mini";
-import type { OCFVestingTermsV2 } from "@vestlang/types";
+import type { OCFVestingTermsV2 } from "@open-captable/ocf-types";
 import { TEMPLATE } from "../src/canonical-schema.js";
 
 type Parsed = z.infer<typeof TEMPLATE>;

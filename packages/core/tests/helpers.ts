@@ -1,4 +1,5 @@
-import type { OCFVestingStatement, OCFVestingTermsV2 } from "@vestlang/types";
+import type { OCFVestingTermsV2 } from "@open-captable/ocf-types";
+import type { OCFVestingStatement } from "../src/types";
 
 // A canonical interchange template carrying the required OCF `VESTING_TERMS` tag.
 // The annotated return type pins `object_type` to the literal, so a positive

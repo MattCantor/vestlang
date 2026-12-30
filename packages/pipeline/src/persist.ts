@@ -29,22 +29,21 @@ import {
   type PersistedArtifact,
 } from "@vestlang/evaluator";
 import { errorDiagnostics, lintText } from "@vestlang/linter";
-import { compileToInstallments, templateAllocation } from "@vestlang/core";
+import {
+  compileToInstallments,
+  templateAllocation,
+  type EventFiring,
+  type VestingRuntime,
+} from "@vestlang/core";
 import type {
   DeadBlocker,
   Finding,
   OCFDate,
   UnresolvedBlocker,
-  VestingRuntime,
 } from "@vestlang/types";
 import { parseToProgram, toEvaluationError, type Result } from "./parse.js";
 import { buildContext } from "./context.js";
 import { errorFindings, warningFindings, formatFinding } from "./findings.js";
-
-// A firing entry as it lives in VestingRuntime.eventFirings. Re-stated locally so
-// the delta logic has one shape. Module-private — it never appears in a public
-// signature.
-type EventFiring = NonNullable<VestingRuntime["eventFirings"]>[number];
 
 /* ------------------------
  * persist: DSL + grant context → a storable artifact

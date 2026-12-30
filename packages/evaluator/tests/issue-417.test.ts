@@ -18,8 +18,8 @@ import type {
   VestingDayOfMonth,
   VestingNodeExpr,
   VestingPeriod,
-  VestingRuntime,
 } from "@vestlang/types";
+import type { VestingRuntime } from "@vestlang/core";
 import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/primitives";
 import { toStoredTerms, resolveStorable } from "../src/resolve/storable";
 import {

@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { fractionToNumeric } from "@vestlang/utils";
 import { compile } from "../src/compile";
-import type { VestingRuntime } from "@vestlang/types";
+import type { VestingRuntime } from "../src/types";
 import { mkTemplate } from "./helpers";
 
 // Frozen oracle for the share-allocation kernel (issue #85), core-side cases.
@@ -27,7 +26,7 @@ const sum = (events: { amount: string }[]): number =>
 // cliff (which keeps the whole grant) is placeable. (Originally #90 dropped the
 // (1 − pct) silently — neither the old silent drop nor the later silent even-grid.)
 describe("kernel oracle — zero-spacing cliff on the start (#90)", () => {
-  const zeroSpacing = (numerator: number, denominator: number) =>
+  const zeroSpacing = (cliffPercentage: string) =>
     mkTemplate("period-0-cliff", [
       {
         order: 1,
@@ -38,7 +37,7 @@ describe("kernel oracle — zero-spacing cliff on the start (#90)", () => {
           cliff: {
             length: 0, // cliff also on the start date
             period_type: "MONTHS",
-            percentage: fractionToNumeric({ numerator, denominator }),
+            percentage: cliffPercentage,
           },
         },
         percentage: "1",
@@ -47,15 +46,15 @@ describe("kernel oracle — zero-spacing cliff on the start (#90)", () => {
   const runtime: VestingRuntime = { startDate: "2025-01-01" };
 
   it("a sub-100% cliff has no remainder to vest → throws, not a silent drop", () => {
-    expect(() => compile(zeroSpacing(1, 4), 400, runtime)).toThrow(
+    expect(() => compile(zeroSpacing("0.25"), 400, runtime)).toThrow(
       /percentage < 1 leaves no occurrence after the cliff date/,
     );
   });
 
   it("a 100% cliff is placeable — one full-grant lump, nothing dropped", () => {
-    expect(compile(zeroSpacing(1, 1), 400, runtime)).toEqual([
+    expect(compile(zeroSpacing("1"), 400, runtime)).toEqual([
       { date: "2025-01-01", amount: "400" },
     ]);
-    expect(sum(compile(zeroSpacing(1, 1), 400, runtime))).toBe(400);
+    expect(sum(compile(zeroSpacing("1"), 400, runtime))).toBe(400);
   });
 });

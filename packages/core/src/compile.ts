@@ -12,11 +12,9 @@
 
 import type {
   OCFDate,
-  VestingRuntime,
-  OCFVestingTermsV2,
-  OCFVestingStatement,
   OCFVesting,
-} from "@vestlang/types";
+  OCFVestingTermsV2,
+} from "@open-captable/ocf-types";
 import {
   addPeriod,
   allocateEvents,
@@ -31,6 +29,7 @@ import {
   assertValidVestingRuntime,
   assertValidVestingScheduleTemplate,
 } from "./validate";
+import type { OCFVestingStatement, VestingRuntime } from "./types";
 
 /** Numeric installment — for extended's downstream rendering. */
 export interface CompiledInstallment {
@@ -135,8 +134,8 @@ export const expandTemplateToRawEvents = (
 
   // The event-hold firing lookup: a statement's `event_condition` releases its grid
   // only once the matching firing is present in the runtime. Built once and shared.
-  // Empty in the firing-blind storable world (StoredTerms carries no firings),
-  // so every event-held statement reads as unfired there and projects nothing.
+  // Empty when the runtime carries no firings, so every event-held statement
+  // reads as unfired and projects nothing.
   const firingByEvent = new Map<string, OCFDate>(
     (runtime.eventFirings ?? []).map((f) => [f.event_id, f.date]),
   );
