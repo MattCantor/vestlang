@@ -6,12 +6,12 @@ sidebar_position: 0
 
 # Vestlang
 
-**Vestlang is a domain-specific language for writing equity vesting schedules — including the contingent parts — and a canonical engine that resolves them into exact, integer-allocated installments.**
+**Vestlang is a domain-specific language for writing equity vesting schedules — including the contingent parts — and a canonical engine that compiles them into exact, integer-allocated installments.**
 
 Most vesting is easy to write down: *4 years monthly, 1-year cliff.* The hard part is **contingency** — vesting that waits on an IPO, or starts at the *later of* a date and an event — which usually can't be written down at all until the event happens. Vestlang handles both halves:
 
 - **A DSL** for expressing vesting intent, contingency included — combinators like `LATER OF` / `EARLIER OF`, event gates, and conditional starts. (A combinator is an operator over anchors: "the later of 12 months and `EVENT "ipo"`".)
-- **A canonical engine** (`@vestlang/core`) that resolves that intent against runtime — the grant date, the share count, which events have fired — and allocates exact integer shares with no rounding drift.
+- **A canonical engine** (`@vestlang/core`) for the result. Vestlang first resolves the intent against runtime — the grant date, the share count, which events have fired. The engine then compiles a resolved template, with no combinators left in it, to exact integer shares with no rounding drift.
 
 The engine's template is a proposed **interchange**: a single, exact schedule format that different cap-table tools can produce and consume, deliberately shaped to track Carta's production cap-table schema. The DSL is where the contingency an interchange *can't* hold gets expressed, then resolved down to it.
 
@@ -20,6 +20,14 @@ VEST OVER 4 years EVERY 1 month CLIFF 1 year
 ```
 
 Over 4,800 shares: 1,200 vest at the 1-year cliff, then 100/month for 36 months — 37 installments that telescope to exactly 4,800, the rounded shares summing to the grant with no drift.
+
+## Three layers
+
+- **Vestlang** covers everything to do with the DSL: parsing, resolving combinators and events, classifying, linting, and inferring a program from its installments.
+- **The compiler** (`@vestlang/core`) takes a template that is already resolved, validates it, and compiles it to installments. It also defines the template and runtime types, and the reserved start date that stands in while a vesting start waits on an event.
+- **The math** (`@vestlang/vesting-math`) steps dates, lays a schedule out on its grid (the dates its installments fall on), allocates whole shares, computes in exact fractions, and reads stored decimals. It isn't published on its own: its code is included in the build of each published package that uses it, `@vestlang/core` included. Vestlang also imports it directly.
+
+The compiler and the math together are the engine. The repository README describes [how vestlang's own calculation is checked against the compiler's](https://github.com/MattCantor/vestlang#agreement-between-the-two-calculations).
 
 ## Two classifications
 
@@ -38,7 +46,7 @@ Alongside the verdicts, a schedule discloses its **absence assumptions** — the
 
 ## Background
 
-A vesting model is really three layers: a **spec** (the schedule definition), a **compiler** (which resolves the spec against runtime), and a **projection** (the resulting stream of dated installments). OCF standardized the projection — a single `{date, amount}` installment — but its earlier templating attempt, a DAG of vesting conditions, saw little adoption. Vestlang explores a different shape: an AST-based spec plus an exact reference compiler, offered as a candidate interchange that cap-table tools could share.
+A vesting model has three parts: a **spec** (the schedule definition), a **compiler** (which combines the spec with a grant's dates and share count), and a **projection** (the resulting stream of dated installments). OCF standardized the projection — a single `{date, amount}` installment — but its earlier templating attempt, a DAG of vesting conditions, saw little adoption. Vestlang explores a different shape: an AST-based spec plus an exact reference compiler, offered as a candidate interchange that cap-table tools could share.
 
 ## Explore
 

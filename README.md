@@ -1,6 +1,6 @@
 # Vestlang
 
-> **A domain-specific language for modeling equity vesting schedules — and a canonical engine that resolves them exactly.**
+> **A domain-specific language for modeling equity vesting schedules — and a canonical engine that compiles them to exact share counts.**
 
 [Documentation](https://mattcantor.github.io/vestlang/)
 
@@ -14,8 +14,9 @@ both halves:
 - **A DSL** for *writing* vesting intent, contingency included — **combinators** like
   `LATER OF` / `EARLIER OF`, event gates, and conditional starts (a combinator is an
   operator over anchors, e.g. "the later of 12 months and `EVENT "ipo"`").
-- **A canonical engine** (`@vestlang/core`) that *resolves* that intent against runtime
-  (the grant date, share count, which events have fired) and allocates exact integer shares.
+- **A canonical engine** (`@vestlang/core`) for the result. Vestlang first resolves the
+  intent against runtime (the grant date, share count, which events have fired). The engine
+  then *compiles* a resolved template, with no combinators left in it, to exact integer shares.
 
 The engine's template is a proposed **interchange** — a single, exact schedule format that
 different cap-table tools can produce and consume, deliberately shaped to track Carta's
@@ -54,16 +55,25 @@ DSL string ──parse──▶ raw AST ──normalizeProgram──▶ Program 
                           + absenceAssumptions, findings, installments, blockers
 ```
 
-### Two layers: *resolve* vs. *substitute*
+### Three layers
 
-The codebase splits along one precise line:
+The codebase splits along one precise line, *resolve* vs. *substitute*. Vestlang resolves.
+The engine substitutes, and is itself two layers, the compiler and the math under it:
 
-- **The engine (`@vestlang/core`) *substitutes*.** Given a fixed, combinator-free template
+- **The math (`@vestlang/vesting-math`)** steps dates, lays a schedule out on its grid (the
+  dates its installments fall on), allocates whole shares, computes in exact fractions, and
+  reads stored decimals. It isn't published on its own. Its code is included in the build of
+  each published package that uses it, `@vestlang/core` included, and vestlang's own packages
+  also import it directly.
+- **The compiler (`@vestlang/core`) *substitutes*.** Given a fixed, combinator-free template
   + runtime + share count, it plugs in the values and allocates exactly — deterministically,
   one template + runtime → one installment set. It never sees a combinator, a symbolic date,
-  or an "unresolved" state. This is the canonical interchange: exact-rational math, a
-  time-based cliff, structural validation.
-- **The front-end (`@vestlang/evaluator`, the "extended" layer) *resolves*.** Combinators
+  or an "unresolved" state. Its template is the canonical interchange. It also validates
+  templates and runtimes, defines the template and runtime types, and defines the reserved
+  start date that stands in while a vesting start waits on an event.
+- **Vestlang *resolves*.** Everything to do with the DSL is here: parsing, resolving
+  combinators and events, classifying, linting, and inferring a program from its
+  installments. The resolving is done in `@vestlang/evaluator`. Combinators
   let runtime *select the structure itself* — `LATER OF (12mo, EVENT "ipo")` becomes a
   different schedule depending on which date wins. The resolver evaluates that against
   runtime and then **classifies** the result into two verdicts side by side — what's
@@ -72,6 +82,30 @@ The codebase splits along one precise line:
 Think of it like a source language and an IR: the DSL expresses *contingency and intent*
 that the resolved interchange can't *hold*; the engine is the exact, validated target that
 multiple producers can share.
+
+### Agreement between the two calculations
+
+Installments are calculated in two places. When a program fits one template, vestlang hands
+that template to the compiler. When it doesn't, vestlang lays the statements out and
+allocates the shares itself, using the same math package. A program that fits a template can
+be calculated both ways, and the answers should match.
+
+`packages/evaluator/tests/rules-match-compile.test.ts` checks this. It generates a large set
+of schedules and, for those that fit one template, requires vestlang's own calculation and the
+compiler to give the same dated installments when both start from the template's stored
+percentages. It does not cover whether a schedule that has been saved and reloaded agrees with live
+evaluation.
+
+Stored percentages are rounded to ten decimal places, so on a very large grant a share such
+as one third can come out slightly different from the exact fraction: 1/3 of
+1,000,000,000,000 shares gives 333,333,333,400, not 333,333,333,333. When a schedule resolves
+to a template and this changes a statement's share count, vestlang adds a warning; see
+"Stored percentages on very large grants" under
+[The evaluator](apps/docs/docs/evaluation.md#the-evaluator).
+
+Separately, `pnpm check:engine-isolated` copies the compiler and the math package to an empty
+directory outside the repository, then installs, builds, typechecks and tests them there. That
+shows the engine needs nothing else from this repository.
 
 ### Two classifications
 
@@ -123,11 +157,11 @@ time into whichever published package needs them and never published on their ow
 | **`@vestlang/vestlang`** | ✅ | The umbrella toolkit — parse, normalize, evaluate, lint, stringify, infer. The package you install. |
 | **`@vestlang/core`** | ✅ | The standalone reference compiler (dual CJS/ESM): a resolved, combinator-free template + a per-grant runtime → exact integer installments, with structural + runtime validation. Consumable on its own. |
 | **`@vestlang/mcp-server`** | ✅ | The MCP server — the whole pipeline as tools, plus the grammar and spec as resources. Launched by an MCP host with `npx`, not installed as a library. |
-| `@vestlang/vesting-math` | — | The shared engine substrate core sits on: exact-rational allocator, policy-aware date math, the grid kernel + time-based cliff, the anchor-date fold, the installment cap |
+| `@vestlang/vesting-math` | — | The math under the compiler, also used directly by vestlang: stepping dates, laying a schedule out on its grid, allocating whole shares, exact fractions, reading stored decimals |
 | `@vestlang/conditions` | — | Static analysis of BEFORE/AFTER conditions, shared by the linter and the evaluator: the rule for a single comparison, and whether a gate can ever be satisfied (empty date windows, an event compared with itself) |
 | `@vestlang/dsl` | — | PEG grammar + parser |
 | `@vestlang/normalizer` | — | Raw AST → normalized canonical AST |
-| `@vestlang/evaluator` | — | The resolver/classifier (the "extended" layer) |
+| `@vestlang/evaluator` | — | The resolver/classifier |
 | `@vestlang/inferrer` | — | The inverse: observed tranches → best-fit DSL (analytic hypothesize-and-verify) |
 | `@vestlang/recover` | — | Template recovery: composes evaluator + inferrer to rescue an `events-only` program into a template when its projection has one |
 | `@vestlang/pipeline` | — | The shared consumer layer the tools and the docs playground route through — parse → context → evaluate → view, behind one structured error model |
@@ -194,8 +228,9 @@ Reach for `@vestlang/core` directly when you already hold a resolved, combinator
 template — e.g. another cap-table tool consuming the interchange — and just need to
 compile it down to exact integer installments, skipping the DSL entirely. It ships dual
 CJS/ESM (the rest of the toolkit is ESM-only) so even CommonJS consumers can depend on the
-compiler. (Core sits on `@vestlang/vesting-math`, the engine substrate — the bare allocator,
-date math, and grid kernel — and bundles it in, so a core consumer pulls in nothing extra.)
+compiler. (Core is built on `@vestlang/vesting-math`, which does the date and share
+arithmetic, and includes that code in its own build, so you install nothing extra for it.) The
+[core README](packages/core/README.md) documents every export.
 
 ### 2. As an MCP server
 
@@ -377,8 +412,9 @@ pnpm build      # turbo build across all packages
 pnpm test       # turbo test
 ```
 
-This is a pnpm + turbo monorepo. `@vestlang/core` builds with `tsup` (dual CJS/ESM);
-the rest build with `tsc`. Releases run through Changesets.
+This is a pnpm + turbo monorepo. The published packages and `@vestlang/types` build with
+`tsdown` (`@vestlang/core` as dual CJS/ESM); most internal packages, including
+`@vestlang/vesting-math`, build with `tsc`. Releases run through Changesets.
 
 To check the `vest` code blocks in a single markdown file, run this after `pnpm build`:
 
