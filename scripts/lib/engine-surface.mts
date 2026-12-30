@@ -5,8 +5,8 @@
 // it, `@vestlang/vesting-math`. It is meant to stand on its own, so what it exports
 // is kept short and agreed, and the rest of vestlang uses only that.
 //
-// Adding a name here changes what the Open Cap Table Coalition (OCF) would be asked
-// to publish as part of the engine. A pull request that adds one must give the
+// Adding a name here changes what the Open Cap Table Coalition would be asked to
+// publish as part of the engine. A pull request that adds one must give the
 // reason vestlang or the compiler can't do without it.
 //
 // The checker is a pure function over file paths and contents, so tests can run it

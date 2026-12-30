@@ -246,10 +246,19 @@ describe("names imported from the engine", () => {
     expectOnly({ path: VESTLANG_SOURCE, content }, rule, subject);
   });
 
-  it("a vestlang test may import a helper to compare with vestlang's copy", () => {
-    const content = `import { isValidCalendarDate, NUMERIC_PATTERN_SOURCE, tryNumericToFraction } from "${MATH}";`;
-    expect(check({ path: VESTLANG_TEST, content })).toEqual([]);
-  });
+  // A file counts as a test by its directory or by its name; either is enough.
+  it.each([
+    VESTLANG_TEST,
+    "packages/evaluator/tests/helpers.ts",
+    "packages/evaluator/src/example.test.ts",
+    "packages/evaluator/src/example.spec.ts",
+  ])(
+    "a vestlang test (%s) may import a helper to compare with vestlang's copy",
+    (path) => {
+      const content = `import { isValidCalendarDate, NUMERIC_PATTERN_SOURCE, tryNumericToFraction } from "${MATH}";`;
+      expect(check({ path, content })).toEqual([]);
+    },
+  );
 
   it("a vestlang test may not import any other compiler-only name", () => {
     expectOnly(
