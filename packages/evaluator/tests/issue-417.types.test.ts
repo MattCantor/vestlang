@@ -27,13 +27,11 @@ describe("#417 AC1 — a key set omitting a RuntimeBase key fails to satisfy", (
     const full = {
       startDate: true,
       grantDate: true,
-      vestingDayOfMonth: true,
     } satisfies Record<keyof RuntimeBase, true>;
 
     const dropped = {
       startDate: true,
-      grantDate: true,
-      // vestingDayOfMonth omitted on purpose.
+      // grantDate omitted on purpose.
       // @ts-expect-error — a key set missing a `keyof RuntimeBase` key is not a
       // `Record<keyof RuntimeBase, true>` (TS1360 — object literal does not satisfy
       // the expected type, reported on the `satisfies` line below). Drop a field
@@ -46,6 +44,6 @@ describe("#417 AC1 — a key set omitting a RuntimeBase key fails to satisfy", (
     expect(Object.keys(RUNTIME_BASE_KEYS).sort()).toEqual(
       Object.keys(full).sort(),
     );
-    expect(Object.keys(dropped)).toHaveLength(2);
+    expect(Object.keys(dropped)).toHaveLength(1);
   });
 });

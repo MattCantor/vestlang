@@ -20,7 +20,6 @@ import {
 } from "@vestlang/core";
 import type { OCFVestingTermsV2 } from "@vestlang/types";
 import { ISO_DATE } from "./iso-date.js";
-import { VESTING_DAY_OF_MONTH } from "./schemas.js";
 import { TEMPLATE_DESCRIPTION } from "./template-description.js";
 
 /* ------------------------
@@ -61,12 +60,10 @@ const TEMPLATE_FIELD = z
 // `satisfies Record<keyof RuntimeBase, z.ZodTypeAny>` ties this validator to the
 // canonical field set: a field added to `RuntimeBase` (the source of truth for
 // these names) forces a matching validator here, or typecheck fails. So a new
-// runtime field can't be silently rejected on the wire — it's the same
-// derive-from-the-canonical-set discipline the day-of-month enum follows.
+// runtime field can't be silently rejected on the wire.
 const RUNTIME = z.strictObject({
   startDate: ISO_DATE.optional(),
   grantDate: ISO_DATE.optional(),
-  vestingDayOfMonth: VESTING_DAY_OF_MONTH.optional(),
 } satisfies Record<keyof RuntimeBase, z.ZodTypeAny>);
 
 const SOURCE_MAP_ENTRY = z.strictObject({

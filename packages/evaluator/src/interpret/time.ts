@@ -1,5 +1,14 @@
-import type { Offsets, ResolutionContext, OCFDate } from "@vestlang/types";
-import { addPeriod } from "@vestlang/vesting-math";
+import type {
+  Offsets,
+  PeriodTag,
+  ResolutionContext,
+  OCFDate,
+  VestingDayOfMonth,
+} from "@vestlang/types";
+import {
+  addPeriod,
+  DEFAULT_VESTING_DAY_OF_MONTH,
+} from "@vestlang/vesting-math";
 
 // Date stepping lives once, in @vestlang/vesting-math (UTC-safe, with no
 // date library), and the evaluator's own internals import it straight from there.
@@ -10,11 +19,26 @@ import { addPeriod } from "@vestlang/vesting-math";
 // by months: with the policy, and without it.
 
 /**
+ * The day-of-month policy that applies to one statement, given the policy asked for
+ * and the unit its schedule steps in. The policy picks which day a month-stepped
+ * schedule lands on, so a schedule that steps in days takes the default instead. That
+ * includes a statement with no OVER/EVERY, whose single lump is typed as a day grid.
+ * The statement's cliff goes by the same answer: under the default, a cliff counted in
+ * months keeps the day the statement started on.
+ */
+export const effectiveDayOfMonth = (
+  policy: VestingDayOfMonth,
+  periodType: PeriodTag,
+): VestingDayOfMonth =>
+  periodType === "DAYS" ? DEFAULT_VESTING_DAY_OF_MONTH : policy;
+
+/**
  * Step `months` calendar months, snapping to the day-of-month policy on the
  * context. This is the *cadence* stepper: the recurring grid and a cliff's own
  * `vestingStart` anchor land on the grant's vesting day, so e.g. a
- * `LAST_DAY_OF_MONTH` policy pulls each month to its month-end. Displacement
- * offsets must NOT use this — see `addMonthsExact`.
+ * `LAST_DAY_OF_MONTH` policy pulls each month to its month-end. The caller resolving
+ * a cliff puts its statement's `effectiveDayOfMonth` on the context first.
+ * Displacement offsets must NOT use this — see `addMonthsExact`.
  */
 export const addMonthsRule = (
   iso: OCFDate,

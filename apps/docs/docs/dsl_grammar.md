@@ -54,7 +54,7 @@ A singleton encodes the ingredients of a vesting schedule: where it starts, how 
 
 - **`FROM`** sets the vesting start. Omitted → the grant date. (A `THEN` segment takes no `FROM`.)
 - **`OVER … EVERY …`** sets the span and the cadence; the installment count is derived as `OVER ÷ EVERY`, which must divide evenly (a non-multiple is a parse error). The two appear together or not at all; omitting both means a single installment on the start date.
-- **`CLIFF`** holds back every installment before the cliff and releases them as one lump when it lands.
+- **`CLIFF`** holds back every installment before the cliff and releases them as one lump when it lands. A cliff counted in months follows the [day-of-month policy](./evaluation.md#what-the-day-of-month-policy-applies-to) only when its own schedule steps in months or years.
 
 ### Selector
 
@@ -98,7 +98,7 @@ EVENT ipo + 6 months
 DATE 2025-01-01 - 2 days
 ```
 
-Mixed-unit offsets are aggregated per unit and applied **months-first, regardless of the order written**: `+ 20 days + 1 month` and `+ 1 month + 20 days` both apply the month shift, then the day shift. Because calendar month arithmetic isn't commutative with day arithmetic, the authored order isn't preserved — but the rule is the same on every anchor, and offsets round-trip (the stringifier emits the normalized form).
+Mixed-unit offsets are aggregated per unit and applied **months-first, regardless of the order written**: `+ 20 days + 1 month` and `+ 1 month + 20 days` both apply the month shift, then the day shift. Because calendar month arithmetic isn't commutative with day arithmetic, the authored order isn't preserved — but the rule is the same on every anchor, and offsets round-trip (the stringifier emits the normalized form). An offset on a `FROM` start never follows the [day-of-month policy](./evaluation.md#what-the-day-of-month-policy-applies-to): it keeps the day it is counted from.
 
 ### Selectors over anchors
 

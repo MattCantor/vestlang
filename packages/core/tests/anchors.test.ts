@@ -12,12 +12,8 @@ const monthly = (
   schedule: { occurrences, period: 1, period_type: "MONTHS", ...extra },
 });
 
-const anchorsOf = (
-  statements: OCFVestingStatement[],
-  start: string,
-  dom?: "LAST_DAY_OF_MONTH",
-) =>
-  statementAnchors(statements, start, dom).map((a) => ({
+const anchorsOf = (statements: OCFVestingStatement[], start: string) =>
+  statementAnchors(statements, start).map((a) => ({
     order: a.statement.order,
     anchor: a.anchor,
     dom: a.dom,
@@ -58,7 +54,7 @@ describe("statementAnchors", () => {
     ).toEqual(["2025-01-31", "2025-02-28", "2025-03-31"]);
   });
 
-  it("prefers the segment's day-of-month over the runtime's", () => {
+  it("gives each statement the policy on its own schedule", () => {
     const [head, tail] = anchorsOf(
       [
         monthly(1, 1, { vesting_day_of_month: "LAST_DAY_OF_MONTH" }),
@@ -71,12 +67,47 @@ describe("statementAnchors", () => {
     expect(tail.anchor).toBe("2025-02-28");
   });
 
-  it("falls back to the runtime's day-of-month", () => {
-    const [, tail] = anchorsOf(
-      [monthly(1, 1), monthly(2, 1)],
-      "2025-01-31",
-      "LAST_DAY_OF_MONTH",
-    );
-    expect(tail.dom).toBe("LAST_DAY_OF_MONTH");
+  it("gives no policy to a schedule in days, even one that carries the field", () => {
+    const days: OCFVestingStatement = {
+      order: 1,
+      percentage: "1",
+      schedule: {
+        occurrences: 4,
+        period: 30,
+        period_type: "DAYS",
+        vesting_day_of_month: "LAST_DAY_OF_MONTH",
+      },
+    };
+    expect(anchorsOf([days], "2025-01-15")).toEqual([
+      { order: 1, anchor: "2025-01-15", dom: undefined },
+    ]);
+  });
+
+  it("gives no policy to a milestone", () => {
+    const milestone: OCFVestingStatement = {
+      order: 1,
+      percentage: "1",
+      event_condition: { event_id: "ipo" },
+    };
+    expect(anchorsOf([milestone], "2025-01-15")).toEqual([
+      { order: 1, anchor: "2025-01-15", dom: undefined },
+    ]);
+  });
+
+  it("follows the policy on a schedule in years", () => {
+    const yearly: OCFVestingStatement = {
+      order: 1,
+      percentage: "0.5",
+      schedule: {
+        occurrences: 1,
+        period: 1,
+        period_type: "YEARS",
+        vesting_day_of_month: "LAST_DAY_OF_MONTH",
+      },
+    };
+    expect(anchorsOf([yearly, monthly(2, 1)], "2025-01-15")).toEqual([
+      { order: 1, anchor: "2025-01-15", dom: "LAST_DAY_OF_MONTH" },
+      { order: 2, anchor: "2026-01-31", dom: undefined },
+    ]);
   });
 });

@@ -30,6 +30,7 @@ import type {
   ResolutionContext,
   ImpossibleBlocker,
   OCFDate,
+  PeriodTag,
   VestingNode,
   VestingNodeExpr,
 } from "@vestlang/types";
@@ -47,6 +48,7 @@ import {
   systemAnchorOffset,
 } from "@vestlang/walk";
 import { evaluateVestingNodeExpr } from "../interpret/selectors.js";
+import { effectiveDayOfMonth } from "../interpret/time.js";
 import { pickedDate, isPickedCommitted } from "../interpret/utils.js";
 import type { PickReturn } from "../interpret/utils.js";
 import {
@@ -186,8 +188,8 @@ const blockersOf = (res: PickReturn<unknown>): Blocker[] => {
  *  unique strict max of the outer `LATER OF` rides up COMMITTED carrying its
  *  assumed-absent event, while a swamped/tied inner, a dated win, or a real firing
  *  folds RESOLVED with nothing to disclose. Shared by both cliff paths (#473); the
- *  caller passes the ctx its path resolves under — the start overlay on the anchored
- *  path, the plain (start-blind) ctx on the deferred one. */
+ *  caller passes the ctx its path resolves under — with the start on the anchored
+ *  path, without one on the deferred path. */
 const committedCliffDisclosures = (
   cliffExpr: VestingNodeExpr<"VESTING_START">,
   ctx: ResolutionContext,
@@ -344,6 +346,22 @@ const classifyEventSide = (
   return { kind: "synthetic", expr: joinLaterOf(eventArms) };
 };
 
+// The context a statement's cliff resolves under: the grant's, with the day-of-month
+// policy narrowed to the one that applies to this statement, and the statement's own
+// start where it's known, so that a `vestingStart`-relative arm ("+12 months") resolves.
+const cliffContext = (
+  ctx: ResolutionContext,
+  periodType: PeriodTag,
+  vestingStart?: OCFDate,
+): CliffEvaluationContext => ({
+  ...ctx,
+  vesting_day_of_month: effectiveDayOfMonth(
+    ctx.vesting_day_of_month,
+    periodType,
+  ),
+  ...(vestingStart !== undefined ? { vestingStart } : {}),
+});
+
 // `origin` is the date the whole chain started from, used only to count how many
 // grid occurrences fall on/before the cliff. Every MONTHS segment grids on the
 // origin's day-of-month — the grant's one vesting day — not on the handoff its
@@ -357,7 +375,7 @@ const classifyEventSide = (
 export const lowerCliff = (
   cliffExpr: VestingNodeExpr<"VESTING_START"> | undefined,
   anchor: OCFDate,
-  periodType: OCFPeriodType,
+  periodType: PeriodTag,
   period: number,
   occurrences: number,
   ctx: ResolutionContext,
@@ -365,10 +383,9 @@ export const lowerCliff = (
 ): LoweredCliff => {
   if (!cliffExpr) return { state: "NONE" };
 
-  // Overlay the vesting start so a `vestingStart`-relative arm (e.g. "+12 months")
-  // resolves. Both the event-cliff decomposition and the time-based lowering read
-  // resolutions taken under this overlay.
-  const overlayCtx: CliffEvaluationContext = { ...ctx, vestingStart: anchor };
+  // Both the event-cliff decomposition and the time-based lowering read resolutions
+  // taken under this context.
+  const cliffCtx = cliffContext(ctx, periodType, anchor);
 
   // An event-referencing cliff decomposes into a time baseline + an event hold.
   // `referencesEvent` descends, so it sees an event hiding in a LATER OF arm or a
@@ -384,13 +401,12 @@ export const lowerCliff = (
       periodType,
       period,
       occurrences,
-      ctx,
-      overlayCtx,
+      cliffCtx,
     );
   }
 
   // A non-event cliff. A violated gate (or any contradictory cliff) is dead.
-  const res = evaluateVestingNodeExpr(cliffExpr, overlayCtx);
+  const res = evaluateVestingNodeExpr(cliffExpr, cliffCtx);
   if (res.type === "IMPOSSIBLE")
     return { state: "IMPOSSIBLE", blockers: res.blockers };
 
@@ -408,7 +424,7 @@ export const lowerCliff = (
     };
   }
 
-  const dom = ctx.vesting_day_of_month;
+  const dom = cliffCtx.vesting_day_of_month;
   const cliff = timeCliffAt(
     cliffDate,
     anchor,
@@ -448,10 +464,9 @@ const lowerEventCliff = (
   periodType: OCFPeriodType,
   period: number,
   occurrences: number,
-  ctx: ResolutionContext,
-  overlayCtx: CliffEvaluationContext,
+  cliffCtx: CliffEvaluationContext,
 ): LoweredCliff => {
-  const dom = ctx.vesting_day_of_month;
+  const dom = cliffCtx.vesting_day_of_month;
   const arms = laterOfArms(cliffExpr);
 
   // Partition a top-level LATER OF into event-referencing arms and time/date arms.
@@ -465,7 +480,7 @@ const lowerEventCliff = (
   let cliff: OCFVestingScheduleCliff | undefined;
   let cliffDate: OCFDate | undefined;
   if (timeArms.length > 0) {
-    const timeRes = evaluateVestingNodeExpr(joinLaterOf(timeArms), overlayCtx);
+    const timeRes = evaluateVestingNodeExpr(joinLaterOf(timeArms), cliffCtx);
     const d = pickedDate(timeRes);
     if (d !== undefined) {
       // The baseline's exact fraction is dropped here: an EVENT_HELD lump is sized
@@ -491,9 +506,9 @@ const lowerEventCliff = (
   // Resolve the event side to learn its firing (resolution mode) or its deadness.
   // The gate (if any) is captured verbatim in the recipe, but its verdict still
   // decides the resolution reading: a violated gate is dead, a pending one holds,
-  // a satisfied + fired one folds. Resolved here against the same overlay so a
+  // a satisfied + fired one folds. Resolved here against the same context so a
   // `vestingStart`-relative gate reference (rare) lines up.
-  const eventRes = evaluateVestingNodeExpr(joinLaterOf(eventArms), overlayCtx);
+  const eventRes = evaluateVestingNodeExpr(joinLaterOf(eventArms), cliffCtx);
 
   // A violated gate (the event fired outside its window) kills the cliff: dead, not
   // held. Mirrors the start path, where a contradictory anchor is IMPOSSIBLE.
@@ -517,7 +532,7 @@ const lowerEventCliff = (
   const blockers =
     firing === undefined
       ? blockersOf(eventRes)
-      : committedCliffDisclosures(cliffExpr, overlayCtx);
+      : committedCliffDisclosures(cliffExpr, cliffCtx);
 
   return {
     state: "EVENT_HELD",
@@ -549,12 +564,14 @@ const lowerEventCliff = (
  */
 export const lowerDeferredCliff = (
   cliffExpr: VestingNodeExpr<"VESTING_START"> | undefined,
-  periodType: OCFPeriodType,
+  periodType: PeriodTag,
   period: number,
   occurrences: number,
   ctx: ResolutionContext,
 ): LoweredCliff => {
   if (!cliffExpr) return { state: "NONE" };
+
+  const cliffCtx = cliffContext(ctx, periodType);
 
   // An event-referencing cliff on a deferred start: decompose into a relative time
   // baseline (this path expresses a `vestingStart + duration` cliff anchor-free)
@@ -596,10 +613,10 @@ export const lowerDeferredCliff = (
     // arm can't resolve here, so the fold stays partial and domination is left
     // undecided (silent, by design — N3). Drop any vestingStart placeholder: that
     // pending-ness is the start's, not the cliff's.
-    const eventRes = evaluateVestingNodeExpr(joinLaterOf(eventArms), ctx);
+    const eventRes = evaluateVestingNodeExpr(joinLaterOf(eventArms), cliffCtx);
     const blockers = [
       ...blockersOf(eventRes),
-      ...committedCliffDisclosures(cliffExpr, ctx),
+      ...committedCliffDisclosures(cliffExpr, cliffCtx),
     ].filter((b) => !isVestingStartPlaceholder(b));
 
     return {
@@ -632,14 +649,14 @@ export const lowerDeferredCliff = (
   // to check its gate, so read the floor off that fold rather than repeating it.
   let disclosures: Blocker[];
   if (isGatedNode(cliffExpr)) {
-    const res = evaluateVestingNodeExpr(cliffExpr, ctx);
+    const res = evaluateVestingNodeExpr(cliffExpr, cliffCtx);
     const gate = gateVerdict(res, (bs) =>
       bs.filter((b) => !isVestingStartPlaceholder(b)),
     );
     if (gate) return gate;
     disclosures = isPickedCommitted(res) ? res.meta.disclosures : [];
   } else {
-    disclosures = committedCliffDisclosures(cliffExpr, ctx);
+    disclosures = committedCliffDisclosures(cliffExpr, cliffCtx);
   }
   const blockers = disclosures.filter((b) => !isVestingStartPlaceholder(b));
   return { state: "UNRESOLVED", blockers, shape: { kind: "symbolic" } };

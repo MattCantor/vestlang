@@ -114,6 +114,9 @@ the second disclosed tranche above is dated 2024-10-30 and matches. Had the fili
 shown 2024-10-31 instead, the exact-match check would fail and point at the 30th —
 your signal to set `vesting_day_of_month` to `LAST_DAY_OF_MONTH` and verify again.
 
+The setting only reaches schedules that step in months or years: see
+[What the day-of-month policy applies to](./evaluation.md#what-the-day-of-month-policy-applies-to).
+
 ## Worked example: telling rival readings apart
 
 When the description is vague about cadence — "vests over four years, roughly

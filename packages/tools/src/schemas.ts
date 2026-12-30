@@ -42,7 +42,7 @@ export const EVAL_CONTEXT_FIELDS = {
     `Named events referenced by the DSL, e.g. {"ipo": "2027-06-01"}. grantDate is set automatically. At most ${MAX_EVENTS} entries.`,
   ),
   vesting_day_of_month: VESTING_DAY_OF_MONTH.optional().describe(
-    `OCF vesting day-of-month policy. Defaults to ${DEFAULT_VESTING_DAY_OF_MONTH}.`,
+    `OCF vesting day-of-month policy. Defaults to ${DEFAULT_VESTING_DAY_OF_MONTH}. Applies to schedules that step in months or years, and to a cliff such a schedule counts in months from its start. It has no effect on one that steps in days or has no recurring schedule (no OVER/EVERY).`,
   ),
 };
 

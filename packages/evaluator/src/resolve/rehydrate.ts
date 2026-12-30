@@ -40,8 +40,10 @@ import {
   CONTINGENT_START_SENTINEL,
   statementAnchors,
   type OCFVestingStatement,
+  type StatementAnchor,
   type VestingRuntime,
 } from "@vestlang/core";
+import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/vesting-math";
 import { eventBaseId, referencesVestingStart } from "@vestlang/walk";
 import { createEvaluationContext } from "../utils.js";
 import { evaluateVestingNodeExpr } from "../interpret/selectors.js";
@@ -314,15 +316,15 @@ export const rehydrate = (
   const hasStartRecipe = Object.hasOwn(sourceMap, SYNTHETIC_START_EVENT_ID);
 
   // The grant's frozen conventions come from the stored runtime, not the caller.
-  // Grant date and day-of-month were fixed at issuance, so the start we re-resolve
-  // here reads the same values the projection compiles under. The caller still owns
-  // world state (events) and grantQuantity; the matching ctxInput grant-date /
-  // day-of-month fields are deliberately ignored. The grant-date fallback only
-  // matters for a hand-built artifact that omits runtime.grantDate — a persisted
-  // one always carries it. day-of-month is set unconditionally: when the grant used
-  // the default rule lower.ts doesn't store it, so this is undefined and
-  // createEvaluationContext re-applies the same canonical default the projection
-  // uses.
+  // The grant date was fixed at issuance, so the start we re-resolve here reads the
+  // same value the projection compiles under. The caller still owns world state
+  // (events) and grantQuantity; the ctxInput grant date is deliberately ignored. The
+  // fallback only matters for a hand-built artifact that omits runtime.grantDate — a
+  // persisted one always carries it.
+  //
+  // The caller's day-of-month policy is ignored too, so it's cleared here. The policy
+  // belongs to each stored statement: a start never reads one, and each cliff below
+  // resolves under its own statement's.
   //
   // `rehydrate` mode: read the world's attested firings, but DO NOT commit. An
   // EARLIER_OF stored start must stay pending on reload until a real witness fires —
@@ -332,7 +334,7 @@ export const rehydrate = (
     {
       ...ctxInput,
       grantDate: runtime.grantDate ?? ctxInput.grantDate,
-      vesting_day_of_month: runtime.vestingDayOfMonth,
+      vesting_day_of_month: undefined,
     },
     "rehydrate",
   );
@@ -388,18 +390,18 @@ export const rehydrate = (
   // A recipe that mentions `vestingStart` means the start of the statement it
   // holds: the head's anchor is the start, a THEN tail's is where the segment
   // before it ended. The anchors come from core.compile's own walk, so the cliff
-  // is measured from the same date the projection grids the segment on. Walked
-  // lazily, and only off a real start; the sentinel has no anchors.
-  let anchors: Map<OCFVestingStatement, OCFDate> | undefined;
-  const anchorOf = (stmt: OCFVestingStatement): OCFDate | undefined => {
+  // is measured from the same date, and under the same day-of-month policy, as the
+  // projection grids the segment on. Walked lazily, and only off a real start; the
+  // sentinel has no anchors.
+  let anchors: Map<OCFVestingStatement, StatementAnchor> | undefined;
+  const anchorOf = (stmt: OCFVestingStatement): StatementAnchor | undefined => {
     if (startDate === undefined || startDate === CONTINGENT_START_SENTINEL)
       return undefined;
     anchors ??= new Map(
-      statementAnchors(
-        template.statements,
-        startDate,
-        runtime.vestingDayOfMonth,
-      ).map(({ statement, anchor }) => [statement, anchor]),
+      statementAnchors(template.statements, startDate).map((a) => [
+        a.statement,
+        a,
+      ]),
     );
     return anchors.get(stmt);
   };
@@ -423,9 +425,13 @@ export const rehydrate = (
       }
       // No start yet, so no anchor: leave the hold standing and add no blockers.
       // The start's own blockers already say what the grant is waiting on.
-      const vestingStart = anchorOf(stmts[0]);
-      if (vestingStart === undefined) continue;
-      evalCtx = { ...ctx, vestingStart };
+      const held = anchorOf(stmts[0]);
+      if (held === undefined) continue;
+      evalCtx = {
+        ...ctx,
+        vestingStart: held.anchor,
+        vesting_day_of_month: held.dom ?? DEFAULT_VESTING_DAY_OF_MONTH,
+      };
     }
 
     const res = evaluateVestingNodeExpr(node, evalCtx);

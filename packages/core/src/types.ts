@@ -31,7 +31,8 @@ export type OCFVestingStatement =
 /**
  * The part of a grant's runtime that doesn't depend on any event having fired.
  * Allocation has no field here because there is no choice to make: it is always
- * cumulative round-down.
+ * cumulative round-down. The day of the month shares vest on isn't here either: each
+ * schedule in the template sets its own, with `vesting_day_of_month`.
  */
 export interface RuntimeBase {
   /**
@@ -46,11 +47,6 @@ export interface RuntimeBase {
    * single tranche on it: an implicit cliff at grant.
    */
   grantDate?: OCFDate;
-  /**
-   * The day of the month tranches land on, for statements whose schedule doesn't
-   * set its own. Left out, it is VESTING_START_DAY.
-   */
-  vestingDayOfMonth?: OCFVestingDayOfMonthPolicy;
 }
 
 /**

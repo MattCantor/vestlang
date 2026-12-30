@@ -102,3 +102,18 @@ it("an accepted template comes back unchanged", () => {
     before,
   );
 });
+
+// Each schedule carries its own policy, as vesting_day_of_month.
+it("refuses a day-of-month policy on the runtime", () => {
+  const result = PERSISTED_ARTIFACT.safeParse({
+    template,
+    runtime: { ...runtime, vestingDayOfMonth: "LAST_DAY_OF_MONTH" },
+  });
+  expect(result.error?.issues).toMatchObject([
+    {
+      code: "unrecognized_keys",
+      path: ["runtime"],
+      keys: ["vestingDayOfMonth"],
+    },
+  ]);
+});
