@@ -11,8 +11,8 @@
 import type {
   OCFDate,
   OCFPeriodType,
-  VestingDayOfMonth,
-} from "@vestlang/types";
+  OCFVestingDayOfMonthPolicy,
+} from "@open-captable/ocf-types";
 import {
   bigAdd,
   bigMul,
@@ -74,7 +74,7 @@ export interface ExpandGridArgs {
   // partial-payout multiplier. Every emitted fraction derives from it.
   stmtFraction: Fraction;
   statementOrder: number;
-  dom: VestingDayOfMonth | undefined;
+  dom: OCFVestingDayOfMonthPolicy | undefined;
   cliff: GridCliff;
 }
 

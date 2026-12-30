@@ -19,7 +19,8 @@ export interface Selector<T, K extends string = string> {
 // OCF's date and decimal scalars, used as-is. Both are plain `string` aliases
 // with no brand, so they document intent in signatures but are validated only at
 // the read/write boundaries (`isValidCalendarDate`, `isNumeric` /
-// `validateNumeric` in @vestlang/utils).
+// `validateNumeric` in @vestlang/utils, and the engine's own checks in
+// @vestlang/primitives).
 //
 // `OCFNumeric` is how the interchange stores a vesting percentage: a fixed-point
 // decimal with up to ten places (OCF's `Numeric`, not Carta's `{ value }`). A

@@ -460,6 +460,9 @@ importers:
         specifier: workspace:*
         version: link:../utils
     devDependencies:
+      '@vestlang/primitives':
+        specifier: workspace:*
+        version: link:../primitives
       rimraf:
         specifier: ^6.0.1
         version: 6.0.1
@@ -500,12 +503,9 @@ importers:
 
   packages/primitives:
     dependencies:
-      '@vestlang/types':
-        specifier: workspace:*
-        version: link:../types
-      '@vestlang/utils':
-        specifier: workspace:*
-        version: link:../utils
+      '@open-captable/ocf-types':
+        specifier: ^1.2.1
+        version: 1.2.1
     devDependencies:
       '@stryker-mutator/core':
         specifier: ^9.6.1
@@ -639,6 +639,9 @@ importers:
       '@open-captable/ocf-types':
         specifier: ^1.2.1
         version: 1.2.1
+      '@vestlang/primitives':
+        specifier: workspace:*
+        version: link:../primitives
     devDependencies:
       tsdown:
         specifier: ^0.22.8

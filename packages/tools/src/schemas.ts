@@ -2,10 +2,8 @@
 
 import { z } from "zod";
 import { MAX_EVENTS } from "@vestlang/evaluator";
-import {
-  DEFAULT_VESTING_DAY_OF_MONTH,
-  VESTING_DAY_OF_MONTH_VALUES,
-} from "@vestlang/types";
+import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/primitives";
+import { VESTING_DAY_OF_MONTH_VALUES } from "@vestlang/types";
 import { ISO_DATE } from "./iso-date.js";
 
 // Consumes the canonical value array from @vestlang/types rather than re-spelling

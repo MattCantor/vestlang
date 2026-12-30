@@ -1,7 +1,9 @@
-import { MAX_INSTALLMENTS } from "@vestlang/primitives";
+import {
+  DEFAULT_VESTING_DAY_OF_MONTH,
+  MAX_INSTALLMENTS,
+} from "@vestlang/primitives";
 import { stringify } from "@vestlang/render";
 import type { Program } from "@vestlang/types";
-import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/types";
 import { analyze } from "./analytic/index.js";
 import { bareLumpStmt } from "./analytic/emit.js";
 import { InferInputError } from "./errors.js";

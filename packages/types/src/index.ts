@@ -1,15 +1,13 @@
 export type { VestingDayOfMonth } from "./day-of-month.js";
-export {
-  VESTING_DAY_OF_MONTH_VALUES,
-  DEFAULT_VESTING_DAY_OF_MONTH,
-} from "./day-of-month.js";
+export { VESTING_DAY_OF_MONTH_VALUES } from "./day-of-month.js";
+// The engine declares the fraction it computes with; vestlang uses the same type.
+export type { Fraction } from "@vestlang/primitives";
 export type {
   OCFPeriodType,
   OCFVesting,
   OCFVestingTermsV2,
   OCFVestingStatement,
   OCFVestingScheduleSegment,
-  Fraction,
   OCFVestingScheduleCliff,
   RuntimeBase,
   StoredTerms,

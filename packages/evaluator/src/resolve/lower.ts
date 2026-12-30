@@ -32,11 +32,11 @@ import type {
   OCFVestingTermsV2,
   OCFVestingStatement,
 } from "@vestlang/types";
+import { RUNTIME_BASE_KEYS } from "@vestlang/types";
 import {
+  advanceCursor,
   DEFAULT_VESTING_DAY_OF_MONTH,
-  RUNTIME_BASE_KEYS,
-} from "@vestlang/types";
-import { advanceCursor } from "@vestlang/primitives";
+} from "@vestlang/primitives";
 import {
   eventBaseId,
   isGatedNode,

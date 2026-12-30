@@ -30,7 +30,11 @@
 //
 // A family that can't read the stream yields nothing and the next one is tried.
 
-import { addMonthsRule, addDays } from "@vestlang/primitives";
+import {
+  addDays,
+  addMonthsRule,
+  DEFAULT_VESTING_DAY_OF_MONTH,
+} from "@vestlang/primitives";
 import { daysBetween } from "@vestlang/utils";
 import type { OCFDate, VestingDayOfMonth } from "@vestlang/types";
 import type { Candidate } from "./emit.js";
@@ -43,7 +47,6 @@ import {
 import {
   cliffLengthFor,
   datesOnGrid,
-  DEFAULT_DOM,
   divisorsDesc,
   domCandidates,
   type DomCand,
@@ -135,7 +138,7 @@ function* plainDaysFamily(
   const p = dd[0];
   const N = rows.length;
   const start = addDays(rows[0].date, -p);
-  const dom = hint ?? DEFAULT_DOM; // days ignore the policy; report the hint if given
+  const dom = hint ?? DEFAULT_VESTING_DAY_OF_MONTH; // days ignore the policy; report the hint if given
   yield {
     program: [plainUniformStmt(T, start, { unit: "DAYS", length: p }, N)],
     dom,
@@ -391,7 +394,7 @@ function* singleFamily(
   }
   yield* cands;
   const dd = daysBetween(grantDate, d);
-  const daysDom = hint ?? DEFAULT_DOM;
+  const daysDom = hint ?? DEFAULT_VESTING_DAY_OF_MONTH;
   if (dd >= 1)
     yield {
       program: [

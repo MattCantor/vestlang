@@ -71,11 +71,6 @@ export type OCFVestingStatement =
 // target — has exactly one date-typed vestingStartDate per grant and no
 // event-typed vesting start, which is why the anchor is always that one date.
 
-export interface Fraction {
-  numerator: number; // integer
-  denominator: number; // integer >= 1
-}
-
 // The firing-free part of the per-grant runtime the engine substitutes into a
 // template:
 //   - startDate    — the hoisted vesting start; the DATE cursor's origin.

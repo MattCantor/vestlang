@@ -28,14 +28,3 @@ type ArrayCoversOCF =
     ? true
     : false;
 const _coversOCF: ArrayCoversOCF = true;
-
-/**
- * The canonical day-of-month convention applied when a runtime carries no
- * vestingDayOfMonth. Single-sourced here because the same default is both
- * *omitted* from stored runtimes (evaluator) and *re-supplied* downstream (the
- * primitives stepper's parameter default, the evaluator context coalesce); the
- * persistence round-trip is sound only while every consumer agrees on this value,
- * so they must all reference this one declaration.
- */
-export const DEFAULT_VESTING_DAY_OF_MONTH: VestingDayOfMonth =
-  "VESTING_START_DAY";

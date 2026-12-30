@@ -1,5 +1,4 @@
 import {
-  DEFAULT_VESTING_DAY_OF_MONTH,
   EvaluationMode,
   OCFDate,
   ResolutionContext,
@@ -8,6 +7,7 @@ import {
   AsOfContextInput,
 } from "@vestlang/types";
 import { isContingentStartSentinel } from "@vestlang/core";
+import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/primitives";
 import { isValidCalendarDate } from "@vestlang/utils";
 import { MAX_EVENTS, eventsCapMessage } from "./limits.js";
 
@@ -59,8 +59,9 @@ export function createEvaluationContext(
   // string like "2025-02-31" looks plausible but isn't real, and the date
   // arithmetic downstream silently rolls it forward (to "2025-03-03") instead
   // of complaining — so a typo becomes a wrong projection with no diagnostic.
-  // Catch it here with the same calendar check every other input boundary
-  // (grammar, MCP) uses, so "is this a real date?" gets one answer.
+  // Catch it here with the calendar check the grammar and the MCP server use.
+  // (The compiler's validator runs the engine's own copy of that check;
+  // tests/calendar-agreement.test.ts keeps the two in step.)
   // The `typeof` belt-and-suspenders matters because a programmatic JS caller
   // can hand us a non-string and slip past the OCFDate type. Every bad field
   // is collected first and reported together — `events` can hold several — so

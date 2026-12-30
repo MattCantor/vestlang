@@ -15,6 +15,7 @@
 
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
+import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/primitives";
 import { stringify } from "@vestlang/render";
 import type {
   OCFDate,
@@ -35,7 +36,6 @@ import { candidates } from "./families.js";
 import {
   aggregateProjection,
   bucketByDate,
-  DEFAULT_DOM,
   type Projection,
   type Row,
 } from "./solvers.js";
@@ -155,7 +155,7 @@ function fallback(rows: Row[], grantDate: OCFDate): AnalysisResult {
       : rows.map((r) => bareLumpStmt(r.amount, r.date));
   return {
     dsl: stringify(program),
-    dom: DEFAULT_DOM,
+    dom: DEFAULT_VESTING_DAY_OF_MONTH,
     program,
     components: componentsOf(program, "literal"),
     fallback: true,

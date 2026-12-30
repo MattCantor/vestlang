@@ -2,7 +2,10 @@ import { z } from "zod";
 import { MAX_EVENTS } from "@vestlang/evaluator";
 import { inferSchedule, InferInputError } from "@vestlang/inferrer";
 import { errorDiagnostics, lintText } from "@vestlang/linter";
-import { MAX_INSTALLMENTS } from "@vestlang/primitives";
+import {
+  DEFAULT_VESTING_DAY_OF_MONTH,
+  MAX_INSTALLMENTS,
+} from "@vestlang/primitives";
 import { stringify } from "@vestlang/render";
 import {
   parseRaw,
@@ -17,12 +20,7 @@ import {
   summarizeVerification,
   type GrantInput,
 } from "@vestlang/pipeline";
-import {
-  DEFAULT_VESTING_DAY_OF_MONTH,
-  type OCFDate,
-  type Program,
-  type Statement,
-} from "@vestlang/types";
+import type { OCFDate, Program, Statement } from "@vestlang/types";
 import { PERSISTED_ARTIFACT } from "./artifact-schema.js";
 import { addPeriod, dateDiff, resolveVestingDay } from "./date-math.js";
 import { ISO_DATE } from "./iso-date.js";

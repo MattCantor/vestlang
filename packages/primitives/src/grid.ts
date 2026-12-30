@@ -11,7 +11,7 @@
 // `CliffInput` below. `GridCliff` stays an internal detail here — callers no longer
 // build one.
 
-import type { OCFDate } from "@vestlang/types";
+import type { OCFDate } from "@open-captable/ocf-types";
 import { laterOf } from "./dates.js";
 import type { Fraction } from "./fractions.js";
 import {
