@@ -55,9 +55,10 @@ export interface RuntimeBase {
 
 /**
  * One named event that has happened, and when. `event_id` matches the id in a
- * statement's `event_condition`; `compile` holds that statement's shares until the
- * later of its cliff date and this one. A condition with no firing keeps its
- * statement held, so it projects nothing.
+ * statement's `event_condition`. `compile` holds back whatever that statement
+ * would vest before this date, or before its cliff if that is later, and releases
+ * it then. A condition with no firing keeps its statement held, so it projects
+ * nothing.
  */
 export interface EventFiring {
   event_id: string;

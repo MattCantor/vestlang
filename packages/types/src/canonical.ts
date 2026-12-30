@@ -6,7 +6,7 @@
 //
 // The runtime a template is compiled against is the compiler's input, so
 // `@vestlang/core` declares it. What this file adds is the stored form of that
-// runtime and the list of its field names.
+// runtime, the list of its field names, and the period units as a runtime list.
 
 import type { RuntimeBase } from "@vestlang/core";
 import type { OCFPeriodType } from "@open-captable/ocf-types";
