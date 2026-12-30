@@ -37,8 +37,3 @@ export {
 } from "./numeric.js";
 export { isValidCalendarDate } from "./calendar.js";
 export { installmentCapMessage } from "./limits.js";
-
-// Still imported by vestlang's own code, and not meant to stay public.
-export { allocateVector } from "./allocate.js";
-export { foldToGrantDate } from "./fold.js";
-export { gridDate } from "./kernel.js";

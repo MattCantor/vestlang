@@ -1,45 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  allocateVector,
-  allocateExact,
-  cumulativeRoundDown,
-} from "../src/allocate";
-
-describe("allocateVector — cumulative round-down", () => {
-  it("n <= 0 returns []", () => {
-    expect(allocateVector(100, 0)).toEqual([]);
-  });
-
-  it("sums to quantity", () => {
-    const result = allocateVector(100, 6);
-    expect(result.reduce((a, b) => a + b, 0)).toBe(100);
-  });
-
-  it("100 over 6 telescopes with the remainder folded across steps", () => {
-    // floor(100·k/6): 16,33,50,66,83,100 → diffs 16,17,17,16,17,17
-    expect(allocateVector(100, 6)).toEqual([16, 17, 17, 16, 17, 17]);
-  });
-
-  // Exact-rational beyond float's safe range: where a float
-  // Math.floor((i+1)/n*q) would drift, the BigInt path stays exact.
-  // cumulativeRoundDown rejects 2^53 itself, but the intermediate products q·k
-  // still run far past it and the BigInt path handles them exactly.
-  it("stays exact and telescopes at the largest safe magnitude", () => {
-    const q = Number.MAX_SAFE_INTEGER; // 2^53 - 1, the largest legal totalShares
-    const n = 7;
-    const v = allocateVector(q, n);
-    // telescopes exactly
-    expect(v.reduce((a, b) => a + b, 0)).toBe(q);
-    // cumulative is monotonic non-decreasing
-    let cum = 0;
-    let prev = -1;
-    for (const amt of v) {
-      cum += amt;
-      expect(cum).toBeGreaterThanOrEqual(prev);
-      prev = cum;
-    }
-  });
-});
+import { allocateExact, cumulativeRoundDown } from "../src/allocate";
 
 describe("allocateExact + cumulativeRoundDown", () => {
   it("cumulativeRoundDown floors totalShares × fraction exactly", () => {

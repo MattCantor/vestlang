@@ -88,7 +88,7 @@ export type AsOfContextInput = ResolutionContextInput & {
 
 export type SymbolicDate =
   // `steps` is periods past the start, counted from 1: the first installment
-  // reads START + 1 period, matching the resolved grid (gridDate's at(i + 1)).
+  // reads START + 1 period, matching the resolved grid.
   | { type: "START_PLUS"; unit: PeriodTag; steps: number }
   | { type: "UNRESOLVED_VESTING_START" }
   // `date` keeps its honest grid (cadence) position — the tranche's spot in the

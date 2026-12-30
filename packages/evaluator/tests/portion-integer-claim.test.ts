@@ -1,7 +1,7 @@
 // A non-divisible PORTION (1/3 of 100) sized by the symbolic arm must stay an
 // integer share claim: floor(grant × fraction), consistent with how the template
-// arm tallies the same statement. Before the fix the float 33.33… crashed
-// allocateVector's BigInt() and leaked fractional installment amounts.
+// arm tallies the same statement. A float claim of 33.33… would be refused by the
+// allocator, which takes whole shares only, or show up as a fractional amount.
 
 import { describe, it, expect } from "vitest";
 import { parse } from "@vestlang/dsl";
