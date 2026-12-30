@@ -20,7 +20,7 @@
 // artifact. Whether a reload replaces the start date is a different question: that
 // depends on the `evt:start` entry being present, never on this value.
 
-import type { OCFDate } from "@vestlang/types";
+import type { OCFDate } from "@open-captable/ocf-types";
 
 export const CONTINGENT_START_SENTINEL: OCFDate = "9999-12-31";
 

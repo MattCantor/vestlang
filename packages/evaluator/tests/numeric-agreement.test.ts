@@ -3,6 +3,7 @@
 // of the Numeric pattern, so these tests hold the two to the same answers.
 
 import { describe, it, expect } from "vitest";
+import { templateAllocation } from "@vestlang/core";
 import {
   NUMERIC_PATTERN_SOURCE as ENGINE_PATTERN_SOURCE,
   numericToFraction,
@@ -11,7 +12,11 @@ import {
   type Fraction,
 } from "@vestlang/primitives";
 import { NUMERIC_PATTERN_SOURCE } from "@vestlang/types";
-import { fractionToNumeric, parseDecimal } from "@vestlang/utils";
+import {
+  apportionStored,
+  fractionToNumeric,
+  parseDecimal,
+} from "@vestlang/utils";
 
 const f = (numerator: number, denominator: number): Fraction => ({
   numerator,
@@ -34,6 +39,33 @@ describe("a fraction written by vestlang and read back by the engine", () => {
     ["1/7", f(1, 7), f(1_428_571_429, 10_000_000_000)],
   ])("%s", (_name, written, expected) => {
     expect(numericToFraction(fractionToNumeric(written))).toEqual(expected);
+  });
+});
+
+// A stored template holds rounded decimals, not the fractions its author wrote.
+// The rounding must not move a schedule across the 100% line.
+describe("reading the decimals the apportionment actually stores", () => {
+  const statusOf = (...fractions: Fraction[]) =>
+    templateAllocation({
+      object_type: "VESTING_TERMS",
+      id: "stored",
+      statements: apportionStored(fractions).map((percentage, i) => ({
+        order: i + 1,
+        schedule: { occurrences: 1, period: 12, period_type: "MONTHS" },
+        percentage,
+      })),
+    }).status;
+
+  it("still reads a 100% schedule as fully allocated", () => {
+    expect(statusOf(f(1, 3), f(1, 3), f(1, 3))).toBe("exact");
+  });
+
+  it("still reads an over-allocating schedule as over", () => {
+    expect(statusOf(f(3, 5), f(3, 5))).toBe("over");
+  });
+
+  it("still reads a schedule that leaves shares unvested as under", () => {
+    expect(statusOf(f(1, 3))).toBe("under");
   });
 });
 

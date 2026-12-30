@@ -23,12 +23,14 @@ import type {
   StorableVerdict,
   NonTemplateReason,
   Program,
-  RuntimeBase,
   StoredTerms,
-  VestingRuntime,
 } from "@vestlang/types";
 import { RUNTIME_BASE_KEYS } from "@vestlang/types";
-import { assertValidVestingScheduleTemplate } from "@vestlang/core";
+import {
+  assertValidVestingScheduleTemplate,
+  type RuntimeBase,
+  type VestingRuntime,
+} from "@vestlang/core";
 import { stringifyVestingNodeExpr } from "@vestlang/render";
 import { createEvaluationContext } from "../utils.js";
 import {

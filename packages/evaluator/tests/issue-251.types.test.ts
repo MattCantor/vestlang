@@ -8,8 +8,8 @@ import type {
   AsOfContextInput,
   ResolutionContextInput,
   StoredTerms,
-  VestingRuntime,
 } from "@vestlang/types";
+import type { VestingRuntime } from "@vestlang/core";
 import type { PersistedArtifact } from "../src/resolve/index.js";
 import {
   isPickedResolved,

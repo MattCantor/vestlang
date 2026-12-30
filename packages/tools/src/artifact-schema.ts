@@ -1,8 +1,8 @@
 // The zod schema for a persisted artifact — the rehydrate tool's input. It
 // validates untrusted wire input (a stored artifact can be hand-edited in external
 // storage) into a canonical `PersistedArtifact`, which the pipeline's orchestration
-// then consumes. The shapes mirror the canonical interchange (`@vestlang/types`)
-// and the evaluator's sidecar family. Only the schema lives here; the persist /
+// then consumes. The shapes mirror the stored runtime (`StoredTerms` in
+// `@vestlang/types`) and the evaluator's sidecar family. Only the schema lives here; the persist /
 // rehydrate orchestration is in `@vestlang/pipeline`.
 //
 // The template is the exception: `@vestlang/core` judges it, so the tool accepts
@@ -14,8 +14,11 @@ import {
   VESTLANG_SIDECAR_NAMESPACE,
   type PersistedArtifact,
 } from "@vestlang/evaluator";
-import { validateVestingScheduleTemplate } from "@vestlang/core";
-import type { OCFVestingTermsV2, RuntimeBase } from "@vestlang/types";
+import {
+  validateVestingScheduleTemplate,
+  type RuntimeBase,
+} from "@vestlang/core";
+import type { OCFVestingTermsV2 } from "@vestlang/types";
 import { ISO_DATE } from "./iso-date.js";
 import { VESTING_DAY_OF_MONTH } from "./schemas.js";
 import { TEMPLATE_DESCRIPTION } from "./template-description.js";

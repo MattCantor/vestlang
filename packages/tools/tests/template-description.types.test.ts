@@ -3,10 +3,10 @@
 // typecheck.
 
 import { describe, expectTypeOf, it } from "vitest";
+import type { OCFVestingStatement } from "@vestlang/core";
 import type {
   OCFVestingScheduleCliff,
   OCFVestingScheduleSegment,
-  OCFVestingStatement,
   OCFVestingTermsV2,
 } from "@vestlang/types";
 import type { TEMPLATE_DESCRIPTION } from "../src/template-description.js";

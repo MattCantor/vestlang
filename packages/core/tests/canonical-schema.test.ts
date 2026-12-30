@@ -261,24 +261,38 @@ describe("shared schema — wire-input corners", () => {
   });
 
   // The OCF v2 segment carries an optional vesting_day_of_month policy. The schema
-  // accepts it — a strictObject would otherwise reject the unknown key — while
-  // reading it stays a later concern. This pins the accept side, so dropping the
-  // schema key fails here rather than silently rejecting such a segment.
-  it("accepts a schedule segment carrying vesting_day_of_month", () => {
-    const { valid } = validate(
-      tmpl([
-        scheduledStatement({
-          schedule: {
-            occurrences: 48,
-            period: 1,
-            period_type: "MONTHS",
-            vesting_day_of_month: "FIRST_DAY_OF_MONTH",
-          },
-        }),
-      ]),
-    );
-    expect(valid).toBe(true);
+  // takes OCF's four and nothing else, a bare day number included.
+  const withPolicy = (vesting_day_of_month: string) =>
+    tmpl([
+      scheduledStatement({
+        schedule: {
+          occurrences: 48,
+          period: 1,
+          period_type: "MONTHS",
+          vesting_day_of_month,
+        },
+      }),
+    ]);
+
+  it.each([
+    "VESTING_START_DAY",
+    "FIRST_DAY_OF_MONTH",
+    "LAST_DAY_OF_MONTH",
+    "VESTING_START_DAY_MINUS_ONE",
+  ])("accepts the day-of-month policy %s", (policy) => {
+    expect(validate(withPolicy(policy)).valid).toBe(true);
   });
+
+  it.each(["SECOND_TUESDAY", "15"])(
+    "rejects %j as a day-of-month policy",
+    (policy) => {
+      const { valid, errors } = validate(withPolicy(policy));
+      expect(valid).toBe(false);
+      expect(errors.map((e) => e.path)).toEqual([
+        "statements[0].schedule.vesting_day_of_month",
+      ]);
+    },
+  );
 
   // A non-object array element is named for what it is, not blamed on a missing
   // schedule/event the way the bare neither-corner check would.

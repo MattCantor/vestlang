@@ -2,12 +2,8 @@ import { describe, it, expect } from "vitest";
 import { compile, compileToInstallments } from "../src/compile";
 import { addPeriod } from "@vestlang/primitives";
 import { CONTINGENT_START_SENTINEL } from "../src/contingent-start";
-import { fractionToNumeric } from "@vestlang/utils";
-import type {
-  VestingRuntime,
-  OCFVestingScheduleSegment,
-  OCFVestingStatement,
-} from "@vestlang/types";
+import type { OCFVestingScheduleSegment } from "@open-captable/ocf-types";
+import type { OCFVestingStatement, VestingRuntime } from "../src/types";
 import { mkTemplate, template } from "./helpers";
 
 // Conformance suite for the canonical-IR compile (`compile` / `compileToInstallments`).
@@ -106,20 +102,20 @@ describe("compile — non-standard 30% cliff", () => {
 });
 
 describe("compile — bespoke 5/15/40/40 chained over 4 years", () => {
-  const mkYear = (order: number, num: number): OCFVestingStatement => ({
+  const mkYear = (order: number, percentage: string): OCFVestingStatement => ({
     order,
     schedule: {
       occurrences: 1,
       period: 12,
       period_type: "MONTHS",
     },
-    percentage: fractionToNumeric({ numerator: num, denominator: 20 }),
+    percentage,
   });
   const template = mkTemplate("t1", [
-    mkYear(1, 1),
-    mkYear(2, 3),
-    mkYear(3, 8),
-    mkYear(4, 8),
+    mkYear(1, "0.05"),
+    mkYear(2, "0.15"),
+    mkYear(3, "0.4"),
+    mkYear(4, "0.4"),
   ]);
 
   it("emits 4 yearly events with chained dates and 5/15/40/40 split", () => {

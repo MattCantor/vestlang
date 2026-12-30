@@ -14,7 +14,7 @@
 
 import { describe, it, expect } from "vitest";
 import { RUNTIME_BASE_KEYS } from "@vestlang/types";
-import type { RuntimeBase } from "@vestlang/types";
+import type { RuntimeBase } from "@vestlang/core";
 
 // AC1 (mandatory, primary) — the key set is object-keyed, so DROPPING a key fails
 // to satisfy. This is the exact bug #417 exists to close: a subset must NOT be

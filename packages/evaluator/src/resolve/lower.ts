@@ -22,15 +22,18 @@ import type {
   OCFDate,
 } from "@vestlang/types";
 import { stringifyVestingNodeExpr } from "@vestlang/render";
-import { CONTINGENT_START_SENTINEL } from "@vestlang/core";
+import {
+  CONTINGENT_START_SENTINEL,
+  type EventFiring,
+  type OCFVestingStatement,
+  type VestingRuntime,
+} from "@vestlang/core";
 import { apportionStored, eq, laterOf as laterOfDates } from "@vestlang/utils";
 import type {
   OCFVestingScheduleCliff,
   Fraction,
   PeriodTag,
-  VestingRuntime,
   OCFVestingTermsV2,
-  OCFVestingStatement,
 } from "@vestlang/types";
 import { RUNTIME_BASE_KEYS } from "@vestlang/types";
 import {
@@ -734,7 +737,7 @@ export const buildTemplate = (
   // on the same event share one firing. Empty in the firing-blind storable
   // build (its cliffs carry no `firing`), which is what keeps that verdict's
   // runtime firing-free.
-  const eventFirings: NonNullable<VestingRuntime["eventFirings"]> = [];
+  const eventFirings: EventFiring[] = [];
   // Synthetic event-held cliffs: minted once per distinct rendered recipe, so two
   // statements holding on the byte-identical event side share one id and one
   // source-map entry. Not so for a recipe that mentions `vestingStart`: identical

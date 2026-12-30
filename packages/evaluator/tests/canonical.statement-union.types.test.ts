@@ -9,7 +9,7 @@
 // test pass vacuously. The body never executes — these are type-level checks.
 
 import { describe, it, expect } from "vitest";
-import type { OCFVestingStatement } from "@vestlang/types";
+import type { OCFVestingStatement } from "@vestlang/core";
 
 describe("OCFVestingStatement union (AC1)", () => {
   it("rejects a statement with neither schedule nor event_condition", () => {

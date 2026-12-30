@@ -33,16 +33,15 @@ import type {
   UnresolvedBlocker,
   VestingNodeExpr,
 } from "@vestlang/types";
-import type {
-  StoredTerms,
-  VestingRuntime,
-  OCFVestingTermsV2,
-  OCFVestingStatement,
-  Schedule,
-} from "@vestlang/types";
+import type { StoredTerms, OCFVestingTermsV2, Schedule } from "@vestlang/types";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
-import { CONTINGENT_START_SENTINEL, statementAnchors } from "@vestlang/core";
+import {
+  CONTINGENT_START_SENTINEL,
+  statementAnchors,
+  type OCFVestingStatement,
+  type VestingRuntime,
+} from "@vestlang/core";
 import { eventBaseId, referencesVestingStart } from "@vestlang/walk";
 import { createEvaluationContext } from "../utils.js";
 import { evaluateVestingNodeExpr } from "../interpret/selectors.js";

@@ -24,9 +24,9 @@ import {
 } from "@vestlang/types";
 import type {
   OCFVestingScheduleSegment,
-  OCFVestingStatement,
   OCFVestingTermsV2,
 } from "@vestlang/types";
+import type { OCFVestingStatement } from "@vestlang/core";
 
 // `overrides` is pinned to the events-bearing arm of the `ResolutionContext` DU
 // (#320): the base fixture builds a `resolution`-mode context, and no current test

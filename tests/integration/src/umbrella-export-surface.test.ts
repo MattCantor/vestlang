@@ -36,6 +36,13 @@ describe("umbrella export surface", () => {
     expect(typeof umbrella.core.compile).toBe("function");
   });
 
+  // The enum lists behind core's template schema are its own business; anyone else
+  // has OCF's types.
+  it("keeps core's private value lists out of the namespace", () => {
+    expect(umbrella.core).not.toHaveProperty("PERIOD_TYPE_VALUES");
+    expect(umbrella.core).not.toHaveProperty("VESTING_DAY_OF_MONTH_VALUES");
+  });
+
   it("no longer exposes a primitives namespace", () => {
     expect("primitives" in umbrella).toBe(false);
   });
