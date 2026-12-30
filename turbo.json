@@ -12,6 +12,10 @@
     "test": {
       "dependsOn": ["^build"]
     },
+    "@vestlang/integration#test": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
     "typecheck": {
       "dependsOn": ["^build"]
     },
