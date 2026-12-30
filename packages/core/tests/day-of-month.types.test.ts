@@ -15,10 +15,8 @@
 // OCF package into `core`.
 
 import { describe, it, expect, expectTypeOf } from "vitest";
-import {
-  VESTING_DAY_OF_MONTH_VALUES,
-  DEFAULT_VESTING_DAY_OF_MONTH,
-} from "@vestlang/types";
+import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/primitives";
+import { VESTING_DAY_OF_MONTH_VALUES } from "@vestlang/types";
 import type {
   VestingDayOfMonth,
   OCFVestingScheduleSegment,

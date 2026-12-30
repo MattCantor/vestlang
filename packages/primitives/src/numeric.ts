@@ -4,7 +4,7 @@
 // most ten places. The engine computes in exact fractions, so every stored
 // percentage is read here, digit by digit in BigInt and never through a float.
 
-import type { OCFNumeric } from "@vestlang/types";
+import type { OCFNumeric } from "@open-captable/ocf-types";
 import { bigReduce, type BigRational, type Fraction } from "./fractions.js";
 
 /**

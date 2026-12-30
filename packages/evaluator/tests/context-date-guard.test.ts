@@ -5,7 +5,8 @@ import type { AsOfContextInput } from "@vestlang/types";
 import { evaluateProgram, evaluateProgramAsOf } from "../src/index.js";
 
 // #327: the context's dates are calendar-validated once, at context creation,
-// with the same `isValidCalendarDate` guard every other input boundary shares.
+// with the `isValidCalendarDate` guard the grammar and the MCP server also use. (The
+// compiler's validator uses the engine's copy of it.)
 // Every evaluator entry funnels through createEvaluationContext, so an impossible
 // date (one the bare regex lets through, like "2025-02-31") fails loud with an
 // input-shaped message instead of silently rolling forward inside date arithmetic.

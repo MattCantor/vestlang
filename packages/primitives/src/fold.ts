@@ -3,7 +3,7 @@
 // `foldToGrantDate`; in-repo the fold is reached via that wrapper (the kernel's
 // grant-date fold and the evaluator's unresolved-arm folds).
 
-import type { OCFDate } from "@vestlang/types";
+import type { OCFDate } from "@open-captable/ocf-types";
 import { eq, lt } from "./dates.js";
 
 // The boundary both the fold and the provenance allocator key on: a date before

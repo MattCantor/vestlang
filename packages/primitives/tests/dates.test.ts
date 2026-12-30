@@ -11,7 +11,7 @@ import {
 } from "../src/dates";
 
 // Day-of-month + overflow cases mirror evaluator/tests/time.addMonths.test.ts,
-// adapted to the direct VestingDayOfMonth parameter.
+// with the day-of-month policy passed as a plain argument.
 describe("addMonthsRule — LAST_DAY_OF_MONTH", () => {
   it("Jan 31 +1mo -> Feb last day (leap year)", () => {
     expect(addMonthsRule("2024-01-31", 1, "LAST_DAY_OF_MONTH")).toBe(
@@ -114,6 +114,12 @@ describe("addMonthsRule — pickDay per day-of-month policy", () => {
     expect(
       addMonthsRule("2025-02-28", 1, "VESTING_START_DAY", "2025-01-31"),
     ).toBe("2025-03-31");
+  });
+
+  it("an unknown policy throws rather than picking a day", () => {
+    expect(() => addMonthsRule("2024-01-31", 1, "MIDDLE" as never)).toThrow(
+      'Unhandled case: "MIDDLE"',
+    );
   });
 
   it("FIRST_DAY_OF_MONTH lands on the 1st across short, long and leap months", () => {

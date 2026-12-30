@@ -1,13 +1,15 @@
 // Calendar-date helpers for canonical ISO dates (YYYY-MM-DD): the validity
 // guard, "what's today" in the same form, comparisons, and day counting.
 //
-// The guard is shared by every input boundary — the grammar's DATE literal and
-// the MCP server's zod schema both reject impossible dates through here, so "is
-// 2025-02-31 a real date?" gets one answer instead of three.
+// Vestlang's own input boundaries (the grammar's DATE literal, the MCP server's
+// zod schema, the evaluator's context) all reject impossible dates through this
+// guard. The engine carries its own copy in @vestlang/primitives, and
+// packages/evaluator/tests/calendar-agreement.test.ts holds the two to the same
+// answers.
 //
 // Nothing here knows a vesting rule. Stepping a date by a period, where the
 // day-of-month policy and month-end clamp come in, belongs to
-// @vestlang/primitives. Dependency-free, like the rest of this package.
+// @vestlang/primitives.
 
 import type { OCFDate } from "@vestlang/types";
 

@@ -4,9 +4,10 @@
 // emits a diagnostic when it dedupes a duplicate selector arm (the catch the
 // dead `no-duplicate-selector-items` rule used to promise), and the linter
 // depends on the normalizer — so the type can't live in the linter without an
-// import cycle. It sits here, at the dependency floor, so both can speak it.
+// import cycle. It sits here, in a package both already depend on, so both can
+// speak it.
 
-import type { Fraction } from "./canonical.js";
+import type { Fraction } from "@vestlang/primitives";
 import type { OCFNumeric } from "./helpers.js";
 
 // How a diagnostic addresses the node it's about: a field name ("expr",

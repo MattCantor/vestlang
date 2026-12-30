@@ -5,6 +5,7 @@
   "testRunner": "vitest",
   "mutate": [
     "src/allocate.ts",
+    "src/calendar.ts",
     "src/dates.ts",
     "src/kernel.ts",
     "src/fold.ts",

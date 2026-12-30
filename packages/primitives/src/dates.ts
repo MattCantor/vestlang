@@ -1,13 +1,9 @@
 // Policy-aware, DST-safe date math over canonical ISO dates (YYYY-MM-DD).
 //
-// Ported from vestlang's interpret/time.ts. Two adaptations when it moved into the
-// engine substrate:
-//   - the day-of-month policy is passed directly as a VestingDayOfMonth value
-//     (there's no evaluator context here to read it off); it defaults to the
-//     canonical default, VESTING_START_DAY.
-//   - comparisons are plain string comparisons. Zero-padded ISO dates sort
-//     lexicographically, so this matches calendar order without pulling in
-//     date-fns — primitives ships date-fns-free.
+// The day-of-month policy is a plain argument, defaulting to VESTING_START_DAY.
+// Comparisons are plain string comparisons: zero-padded ISO dates sort
+// lexicographically, so string order is calendar order and no date library is
+// needed.
 //
 // All stepping is done in UTC (dates built at UTC midnight, read back in UTC),
 // so day arithmetic never drifts across DST transitions.
@@ -15,10 +11,18 @@
 import type {
   OCFDate,
   OCFPeriodType,
-  VestingDayOfMonth,
-} from "@vestlang/types";
-import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/types";
-import { assertNever } from "@vestlang/utils";
+  OCFVestingDayOfMonthPolicy,
+} from "@open-captable/ocf-types";
+import { assertNever } from "./assert.js";
+
+/**
+ * The day-of-month policy that applies when a grant doesn't name one. Whoever
+ * stores a grant may leave this value out, and whoever reads it back fills it in
+ * again, so both sides have to use this constant: if they disagreed, a reloaded
+ * grant would vest on different days.
+ */
+export const DEFAULT_VESTING_DAY_OF_MONTH: OCFVestingDayOfMonthPolicy =
+  "VESTING_START_DAY";
 
 // ISO-string ↔ Date (UTC midnight).
 //
@@ -82,7 +86,7 @@ const toISO = (d: Date): OCFDate => {
 export function addMonthsRule(
   iso: OCFDate,
   months: number,
-  dayOfMonth: VestingDayOfMonth = DEFAULT_VESTING_DAY_OF_MONTH,
+  dayOfMonth: OCFVestingDayOfMonthPolicy = DEFAULT_VESTING_DAY_OF_MONTH,
   origin: OCFDate = iso,
 ): OCFDate {
   const d = toDate(iso);
@@ -145,7 +149,7 @@ export const addPeriod = (
   start: OCFDate,
   units: number,
   periodType: OCFPeriodType,
-  dayOfMonth: VestingDayOfMonth = DEFAULT_VESTING_DAY_OF_MONTH,
+  dayOfMonth: OCFVestingDayOfMonthPolicy = DEFAULT_VESTING_DAY_OF_MONTH,
   origin: OCFDate = start,
 ): OCFDate => {
   switch (periodType) {
@@ -173,7 +177,7 @@ export const advanceCursor = (
   occurrences: number,
   period: number,
   periodType: OCFPeriodType,
-  dayOfMonth: VestingDayOfMonth = DEFAULT_VESTING_DAY_OF_MONTH,
+  dayOfMonth: OCFVestingDayOfMonthPolicy = DEFAULT_VESTING_DAY_OF_MONTH,
   origin: OCFDate = anchor,
 ): OCFDate =>
   addPeriod(anchor, occurrences * period, periodType, dayOfMonth, origin);

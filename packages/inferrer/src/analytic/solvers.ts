@@ -10,8 +10,6 @@
 import { addMonthsRule } from "@vestlang/primitives";
 import type { OCFDate, VestingDayOfMonth } from "@vestlang/types";
 
-export const DEFAULT_DOM: VestingDayOfMonth = "VESTING_START_DAY";
-
 export interface Row {
   date: OCFDate;
   amount: number;

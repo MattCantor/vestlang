@@ -5,11 +5,9 @@ import {
   makeUnresolvedVestingStartSchedule,
   makeUnresolvedCliffInstallment,
 } from "../src/interpret/makeTranches.js";
+import { ImpossibleBlocker } from "@vestlang/types";
 import {
-  ImpossibleBlocker,
   DEFAULT_VESTING_DAY_OF_MONTH,
-} from "@vestlang/types";
-import {
   addPeriod,
   allocateVector,
   foldToGrantDate,

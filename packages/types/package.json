@@ -19,7 +19,8 @@
     "build": "tsdown"
   },
   "dependencies": {
-    "@open-captable/ocf-types": "^1.2.1"
+    "@open-captable/ocf-types": "^1.2.1",
+    "@vestlang/primitives": "workspace:*"
   },
   "devDependencies": {
     "tsdown": "^0.22.8",
