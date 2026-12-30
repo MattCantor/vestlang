@@ -36,11 +36,9 @@ export {
   tryNumericToFraction,
 } from "./numeric.js";
 export { isValidCalendarDate } from "./calendar.js";
+export { installmentCapMessage } from "./limits.js";
 
-// Still imported by vestlang's own code, and not meant to stay public. The compiler
-// uses `installmentCapMessage` too, so that one can't be deleted just because
-// vestlang stops importing it.
+// Still imported by vestlang's own code, and not meant to stay public.
 export { allocateVector } from "./allocate.js";
 export { foldToGrantDate } from "./fold.js";
 export { gridDate } from "./kernel.js";
-export { installmentCapMessage } from "./limits.js";

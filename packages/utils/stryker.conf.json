@@ -9,7 +9,8 @@
     "src/fractions.ts",
     "src/dates.ts",
     "src/stable-key.ts",
-    "src/display.ts"
+    "src/display.ts",
+    "src/limits.ts"
   ],
   "coverageAnalysis": "perTest",
   "concurrency": 4,

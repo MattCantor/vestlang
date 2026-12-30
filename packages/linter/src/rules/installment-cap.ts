@@ -1,7 +1,5 @@
-import {
-  MAX_INSTALLMENTS,
-  installmentCapMessage,
-} from "@vestlang/vesting-math";
+import { installmentCapMessage } from "@vestlang/utils";
+import { MAX_INSTALLMENTS } from "@vestlang/vesting-math";
 import { programInstallmentTotal } from "@vestlang/walk";
 import { RuleModule } from "../types.js";
 
@@ -23,7 +21,7 @@ export const ruleInstallmentCap: RuleModule = {
         if (total > MAX_INSTALLMENTS) {
           ctx.report({
             ruleId: id,
-            message: installmentCapMessage(total),
+            message: installmentCapMessage(total, MAX_INSTALLMENTS),
             severity,
             path: ["Program"],
           });
