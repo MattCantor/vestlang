@@ -7,8 +7,6 @@ import { describe, expect, it } from "vitest";
 
 const VALUES = [
   "CONTINGENT_START_SENTINEL",
-  "assertValidVestingRuntime",
-  "assertValidVestingScheduleTemplate",
   "compile",
   "compileWithProvenance",
   "isContingentStartSentinel",

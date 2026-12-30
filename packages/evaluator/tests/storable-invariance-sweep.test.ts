@@ -12,10 +12,7 @@
 // storable verdict already discards.
 
 import { describe, it, expect } from "vitest";
-import {
-  CONTINGENT_START_SENTINEL,
-  assertValidVestingScheduleTemplate,
-} from "@vestlang/core";
+import { CONTINGENT_START_SENTINEL } from "@vestlang/core";
 import type {
   Amount,
   ResolutionContextInput,
@@ -27,6 +24,7 @@ import type {
 } from "@vestlang/types";
 import { walk, referencesEvent } from "@vestlang/walk";
 import { evaluateProgram } from "../src/evaluate";
+import { assertValidTemplate } from "../src/resolve/assert-template";
 import {
   makeSingletonSchedule,
   makeSingletonNode,
@@ -543,14 +541,14 @@ describe("storable — a pure milestone is schedule-less on the storable floor (
     expect(s.event_condition).toEqual({ event_id: "ipo" });
   });
 
-  it("the schedule-less storable template passes assertValidVestingScheduleTemplate", () => {
+  it("the schedule-less storable template passes assertValidTemplate", () => {
     const out = evaluateProgram(pureMilestone, ctxWith({}));
     if (out.storable.status !== "template")
       throw new Error(`expected storable template, got ${out.storable.status}`);
     // Bind the narrowed template to a local before the closure — the narrowing
     // doesn't survive a property access inside the nested arrow.
     const { template } = out.storable;
-    expect(() => assertValidVestingScheduleTemplate(template)).not.toThrow();
+    expect(() => assertValidTemplate(template)).not.toThrow();
   });
 
   it("the storable floor is firing-invariant across firing contexts", () => {

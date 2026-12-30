@@ -12,8 +12,7 @@
 // in `@vestlang/vesting-math`; core deliberately does NOT re-export it.
 
 // The public API: what a caller needs to check a template and a grant's runtime,
-// compile them, and read the result. No other package in this repository imports
-// `assertValidVestingRuntime`; it is here for whoever installs this one.
+// compile them, and read the result.
 export type {
   EventFiring,
   OCFVestingStatement,
@@ -21,7 +20,6 @@ export type {
   VestingRuntime,
 } from "./types";
 export {
-  assertValidVestingRuntime,
   validateTemplateAllocatable,
   validateVestingRuntime,
   validateVestingScheduleTemplate,
@@ -43,8 +41,3 @@ export {
   CONTINGENT_START_SENTINEL,
   isContingentStartSentinel,
 } from "./contingent-start";
-
-// Exported only because vestlang's evaluator uses it. Compiling runs this check, and
-// `validateVestingScheduleTemplate` reports the same problems without throwing, so a
-// caller outside this repository doesn't need it.
-export { assertValidVestingScheduleTemplate } from "./validate";

@@ -15,14 +15,10 @@ import type {
   UnresolvedInstallment,
   OCFVestingTermsV2,
 } from "@vestlang/types";
-import {
-  installmentCapMessage,
-  MAX_INSTALLMENTS,
-  numericToFraction,
-} from "@vestlang/vesting-math";
+import { MAX_INSTALLMENTS, numericToFraction } from "@vestlang/vesting-math";
 import { compileWithProvenance } from "@vestlang/core";
 import { programInstallmentTotal } from "@vestlang/walk";
-import { analyzePrecision, lt } from "@vestlang/utils";
+import { analyzePrecision, installmentCapMessage, lt } from "@vestlang/utils";
 import { allocationFindingsFromFractions } from "../allocation-findings.js";
 import { createEvaluationContext } from "../utils.js";
 import { makeResolvedInstallment } from "../interpret/makeTranches.js";
@@ -60,7 +56,7 @@ const storedStmtFractions = (template: OCFVestingTermsV2): Fraction[] =>
 export const assertProgramInstallmentCap = (program: Program): void => {
   const total = programInstallmentTotal(program);
   if (total > MAX_INSTALLMENTS) {
-    throw new Error(installmentCapMessage(total));
+    throw new Error(installmentCapMessage(total, MAX_INSTALLMENTS));
   }
 };
 

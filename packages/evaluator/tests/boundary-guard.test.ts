@@ -13,7 +13,8 @@ import {
   evaluateProgramAsOf,
   resolveVestingStart,
 } from "../src/index.js";
-import { installmentCapMessage } from "@vestlang/vesting-math";
+import { installmentCapMessage } from "@vestlang/utils";
+import { MAX_INSTALLMENTS } from "@vestlang/vesting-math";
 
 // #335 / #355 — the evaluator's structural boundary guard. A hand-built Program
 // (or bare start node) reaching the published evaluate surface bypasses the front
@@ -216,7 +217,7 @@ describe("#335 — runtime DATE-literal validation via the shared collector", ()
     } catch (e) {
       message = (e as Error).message;
     }
-    expect(message).toContain(installmentCapMessage(100000));
+    expect(message).toContain(installmentCapMessage(100000, MAX_INSTALLMENTS));
     expect(message).not.toMatch(/Cannot evaluate program:/);
   });
 

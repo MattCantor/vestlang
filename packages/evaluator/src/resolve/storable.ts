@@ -26,11 +26,7 @@ import type {
   StoredTerms,
 } from "@vestlang/types";
 import { RUNTIME_BASE_KEYS } from "@vestlang/types";
-import {
-  assertValidVestingScheduleTemplate,
-  type RuntimeBase,
-  type VestingRuntime,
-} from "@vestlang/core";
+import type { RuntimeBase, VestingRuntime } from "@vestlang/core";
 import { stringifyVestingNodeExpr } from "@vestlang/render";
 import { createEvaluationContext } from "../utils.js";
 import {
@@ -40,6 +36,7 @@ import {
   type TemplateBuild,
 } from "./lower.js";
 import { classify } from "./classify.js";
+import { assertValidTemplate } from "./assert-template.js";
 import { brandStatic } from "../interpret/blockerTree.js";
 
 /**
@@ -204,7 +201,7 @@ export const toStoredTerms = (runtime: VestingRuntime): StoredTerms => {
  */
 const mapTemplateBuild = (build: TemplateBuild): StorableVerdict => {
   if (build.ok) {
-    assertValidVestingScheduleTemplate(build.template);
+    assertValidTemplate(build.template);
     return {
       status: "template",
       template: build.template,

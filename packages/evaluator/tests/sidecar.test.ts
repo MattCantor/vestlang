@@ -10,10 +10,10 @@ import { describe, it, expect } from "vitest";
 import type { Amount, AsOfContextInput, Statement } from "@vestlang/types";
 import {
   CONTINGENT_START_SENTINEL,
-  assertValidVestingScheduleTemplate,
   compileWithProvenance,
 } from "@vestlang/core";
 import { evaluateStatement } from "../src/evaluate";
+import { assertValidTemplate } from "../src/resolve/assert-template";
 import {
   VESTLANG_SIDECAR_NAMESPACE,
   toSidecar,
@@ -161,9 +161,7 @@ describe("sidecar — dropping a contingent artifact's sidecar is a damaged arti
 
     // The template is still structurally valid canonical (anchored on a real
     // far-future startDate).
-    expect(() =>
-      assertValidVestingScheduleTemplate(dropped.template),
-    ).not.toThrow();
+    expect(() => assertValidTemplate(dropped.template)).not.toThrow();
     expect(fromSidecar(dropped.sidecar)).toEqual({});
 
     // But a vestlang-aware reload detects the dropped contingency marker: the
