@@ -200,16 +200,15 @@ describe("evaluateProgramWithRecovery", () => {
     ).toBe(true);
   });
 
-  // The #276 contract is left intact: at MAX_SAFE the primary collapse itself
-  // refuses (floor(totalShares × cumulative) is unrepresentable). The primary
-  // sits outside the recovery try, so that refusal still surfaces as a throw —
-  // #239 deliberately does not soften it.
-  it("still throws the #276 floorSharesAt refusal at MAX_SAFE", () => {
+  // At MAX_SAFE the primary collapse itself refuses: the over-allocated share
+  // total can't be held exactly. The primary sits outside the recovery try, so
+  // that refusal surfaces as a throw instead of degrading to "no rescue".
+  it("still throws the cumulativeRoundDown refusal at MAX_SAFE", () => {
     expect(() =>
       evaluateProgramWithRecovery(
         prog(REPRO),
         makeCtx({ grantQuantity: 9007199254740991 }),
       ),
-    ).toThrow(/floorSharesAt/);
+    ).toThrow(/shares vested \(/);
   });
 });

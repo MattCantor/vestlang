@@ -8,7 +8,6 @@ import type {
   ResolvedInstallment,
   ScheduledFold,
 } from "@vestlang/types";
-import { byDateOrderOccurrence } from "@vestlang/vesting-math";
 import { eq, gt, lt } from "@vestlang/utils";
 
 // A row in the display-coalescing pass: a date and the integer it carries, plus
@@ -25,6 +24,18 @@ export interface CoalesceRow {
   occurrence?: number;
   scheduled?: ScheduledFold[];
 }
+
+// The order display rows are merged and listed in: by date, then statement order,
+// then occurrence (so a cliff lump, occurrence 0, leads its day). The allocator in
+// `@vestlang/vesting-math` sorts its events by its own copy of this rule, and the two
+// must agree, or the rows would be shown in a different order from the one their
+// shares were allocated in. A missing key counts as 0.
+const byDateOrderOccurrence = (a: CoalesceRow, b: CoalesceRow): number => {
+  if (a.date !== b.date) return lt(a.date, b.date) ? -1 : 1;
+  const order = (a.statementOrder ?? 0) - (b.statementOrder ?? 0);
+  if (order !== 0) return order;
+  return (a.occurrence ?? 0) - (b.occurrence ?? 0);
+};
 
 /**
  * Collapse a clause's already-relocated rows into the per-clause DISPLAY shape:

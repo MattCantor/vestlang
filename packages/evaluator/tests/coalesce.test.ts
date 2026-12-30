@@ -68,6 +68,17 @@ describe("coalesceAtGrantDate", () => {
     ]);
   });
 
+  it("puts a row with no occurrence ahead of occurrence 1", () => {
+    const rows: CoalesceRow[] = [
+      { date: "2025-02-01", amount: 20, statementOrder: 1, occurrence: 1 },
+      { date: "2025-02-01", amount: 10, statementOrder: 1 },
+    ];
+    expect(coalesceAtGrantDate(rows, GRANT)).toStrictEqual([
+      { date: "2025-02-01", amount: 10 },
+      { date: "2025-02-01", amount: 20 },
+    ]);
+  });
+
   it("puts date ahead of statement order and occurrence", () => {
     const rows: CoalesceRow[] = [
       { date: "2025-04-01", amount: 3, statementOrder: 1, occurrence: 1 },

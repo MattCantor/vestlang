@@ -492,7 +492,7 @@ describe("compile — over-allocated template hits the kernel's cast bound (R2-B
   it("refuses loudly when the over-1 quotient exceeds MAX_SAFE_INTEGER", () => {
     expect(() =>
       compile(template, 9_007_199_254_740_990, startJan2025),
-    ).toThrow(/exceeds Number.MAX_SAFE_INTEGER/);
+    ).toThrow(/shares vested \(/);
   });
 });
 

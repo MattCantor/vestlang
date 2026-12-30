@@ -93,17 +93,14 @@ export function foldToGrantDate(
   };
 }
 
-// The one allocation/merge order: by date, then statement order, then occurrence
-// (so a cliff lump, occurrence 0, leads its day). The single source for both the
-// kernel's allocate sort and the evaluator's display coalesce, so they can't
-// drift. The keys default to 0 for callers (the rollup) that no longer carry them;
-// a `RawEvent` always carries both, so the defaults never bite there.
-export const byDateOrderOccurrence = (
-  a: { date: OCFDate; statementOrder?: number; occurrence?: number },
-  b: { date: OCFDate; statementOrder?: number; occurrence?: number },
-): number => {
+// The order the allocator walks events in: by date, then statement order, then
+// occurrence (so a cliff lump, occurrence 0, leads its day). The evaluator sorts its
+// display rows with its own copy of this rule, and the two must agree, or the rows
+// would be shown in a different order from the one their shares were allocated in.
+type Ordered = { date: OCFDate; statementOrder: number; occurrence: number };
+export const byDateOrderOccurrence = (a: Ordered, b: Ordered): number => {
   if (a.date !== b.date) return a.date < b.date ? -1 : 1;
-  const order = (a.statementOrder ?? 0) - (b.statementOrder ?? 0);
+  const order = a.statementOrder - b.statementOrder;
   if (order !== 0) return order;
-  return (a.occurrence ?? 0) - (b.occurrence ?? 0);
+  return a.occurrence - b.occurrence;
 };

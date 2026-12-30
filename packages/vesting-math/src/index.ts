@@ -23,7 +23,7 @@ export {
   type ProvenancedAllocation,
   type RawEvent,
 } from "./kernel.js";
-export { floorSharesAt } from "./allocate.js";
+export { cumulativeRoundDown } from "./allocate.js";
 export { numericToFraction } from "./numeric.js";
 export type { BigRational, Fraction } from "./fractions.js";
 export { MAX_INSTALLMENTS } from "./limits.js";
@@ -42,6 +42,6 @@ export { isValidCalendarDate } from "./calendar.js";
 // uses `installmentCapMessage` too, so that one can't be deleted just because
 // vestlang stops importing it.
 export { allocateVector } from "./allocate.js";
-export { byDateOrderOccurrence, foldToGrantDate } from "./fold.js";
+export { foldToGrantDate } from "./fold.js";
 export { gridDate } from "./kernel.js";
 export { installmentCapMessage } from "./limits.js";
