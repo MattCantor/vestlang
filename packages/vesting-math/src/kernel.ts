@@ -79,8 +79,7 @@ export interface ExpandGridArgs {
 }
 
 /**
- * The grid's date function: occurrence `i` lands `i` periods past the anchor. Built
- * once and shared, so expansion and the count-only callers walk identical dates.
+ * The grid's date function: occurrence `i` lands `i` periods past the anchor.
  */
 export const gridDate =
   (
