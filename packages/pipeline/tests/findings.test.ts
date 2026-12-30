@@ -83,6 +83,20 @@ describe("formatFinding", () => {
     expect(formatFinding(f)).not.toContain("no ≤10-place decimal");
   });
 
+  it("renders a stored-percentage-rounding finding with the statement counted from one", () => {
+    const f: Finding = {
+      kind: "stored-percentage-rounding",
+      severity: "warning",
+      shares: 666666666600,
+      exactShares: 666666666667,
+      path: ["statements", 1],
+    };
+    expect(formatFinding(f)).toBe(
+      "statement 2's share count is 666666666600 instead of the 666666666667 " +
+        "its exact fraction gives, because percentages are stored to ten decimal places",
+    );
+  });
+
   it("renders an event-firing case mismatch naming both ids", () => {
     // #407 — the message has to name the referenced id and the case-twin firing so
     // the author can see exactly which two strings disagree only by case.

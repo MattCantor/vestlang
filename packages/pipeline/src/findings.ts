@@ -20,7 +20,8 @@ export const errorFindings = (findings: Finding[]): Finding[] =>
   findings.filter((f) => f.severity === "error");
 
 // The complement of errorFindings — the advisory findings a storable schedule
-// still carries (an under-allocation, a residual cliff-precision note). Persist
+// still carries (an under-allocation, a residual cliff-precision note, a statement
+// whose share count moved when its percentage was rounded for storage). Persist
 // surfaces these in its success envelope rather than dropping them, so the caller
 // sees the warning the error gate let through. One severity split, two readings.
 export const warningFindings = (findings: Finding[]): Finding[] =>
@@ -49,6 +50,11 @@ export const formatFinding = (f: Finding): string => {
           ? `; store \`${f.recommended}\` to allocate it correctly`
           : ` and no ≤10-place decimal allocates it correctly`;
       return `stored percentage \`${f.percentage}\` is too imprecise for ${f.shareCount} shares — it reads as ${meant}${fix}`;
+    }
+    case "stored-percentage-rounding": {
+      // The path is ["statements", i] with `i` from zero; people count from one.
+      const position = Number(f.path[1]) + 1;
+      return `statement ${position}'s share count is ${f.shares} instead of the ${f.exactShares} its exact fraction gives, because percentages are stored to ten decimal places`;
     }
     case "event-firing-case-mismatch":
       return `event \`${f.referenced}\` is never fired, but a firing \`${f.fired}\` was provided that differs only in case — event ids are case-sensitive, so it does not match`;

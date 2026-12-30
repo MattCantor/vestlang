@@ -72,8 +72,8 @@ export type PersistResult = Result<{
   // The schedule's warning-severity findings, carried to the caller. Error
   // findings already gate the refuse path above, so anything here is advisory: a
   // schedule that under-allocates the grant (an author who typed share decimals
-  // summing below 100%), or a residual precision note on a cliff. Surfacing them is
-  // the #413 fix — they used to be dropped silently once the artifact stored.
+  // summing below 100%), a residual precision note on a cliff, or a statement whose
+  // share count moved when its percentage was rounded for storage.
   warnings: Finding[];
 }>;
 
@@ -181,8 +181,9 @@ export function runPersist(input: PersistInput): PersistResult {
   // pending/dead come from resolvesTo (the verdict with blocker vocabulary). A
   // storable schedule may legitimately carry a non-empty `dead` here — see the
   // PersistResult note above. The warning-severity findings (under-allocation, a
-  // residual cliff-precision note) ride along too: the error findings already gated
-  // the refuse path above, so what's left is advisory but used to be dropped.
+  // residual cliff-precision note, a share count moved by a rounded percentage) ride
+  // along too: the error findings already gated the refuse path above, so what's left
+  // is advisory.
   return {
     ok: true,
     artifact,

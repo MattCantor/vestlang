@@ -23,6 +23,7 @@ import { allocationFindingsFromFractions } from "../allocation-findings.js";
 import { createEvaluationContext } from "../utils.js";
 import { makeResolvedInstallment } from "../interpret/makeTranches.js";
 import { eventCaseFindings } from "./event-case.js";
+import { storedPercentageRoundingFindings } from "./stored-percentage-rounding.js";
 import { resolveStatements, buildTemplate } from "./lower.js";
 import type { StmtResolution } from "./lower.js";
 import { classify, buildStatementContributions } from "./classify.js";
@@ -84,8 +85,10 @@ export const resolveToCore = (
   // sizes no point on that grid lands the lump the exact share calls for. Run the
   // analyzer over the stored cliff decimals against the fractions they were
   // rendered from, and warn where ten places genuinely can't express the schedule.
-  // (The statement percentage isn't analyzed — it is apportioned schedule-whole, so
-  // the single-cumulative allocator conserves the grant by construction.)
+  // (Statement percentages don't go through the analyzer. They are apportioned across
+  // the whole schedule, so a schedule that allocates 100% still totals the grant, but
+  // on a very large grant one statement can get a different share count than its exact
+  // fraction gives. The template arm checks for that separately, by comparing counts.)
   //
   // Both arms run the same cliff pass over the per-statement `resolutions` — the
   // resolutions carry both the lowered cliff (its stored decimal and retained cliff
@@ -100,6 +103,8 @@ export const resolveToCore = (
   // exact `r.percentage` (`classify.ts`) — so on the template arm the guard's basis is
   // the stored, apportioned percentage, read off the built template by `order`.
   let precision: Finding[];
+  // Stays empty off the template arm, which works from the exact fractions.
+  let storedRounding: Finding[] = [];
   let verdict: ResolveVerdict;
   let contributions: StatementContribution[];
   if (build.ok) {
@@ -119,6 +124,12 @@ export const resolveToCore = (
     );
     const installments = alloc.installments.map((t) =>
       makeResolvedInstallment(t.date, t.amount),
+    );
+
+    storedRounding = storedPercentageRoundingFindings(
+      storedFractions,
+      resolutions.map((r) => r.percentage),
+      totalShares,
     );
 
     // The per-statement partition, seeded over the whole program. The pending
@@ -177,6 +188,7 @@ export const resolveToCore = (
     findings: [
       ...allocationFindings(resolutions, totalShares),
       ...precision,
+      ...storedRounding,
       ...eventCaseFindings(program, ctxInput.events),
     ],
     contributions,
