@@ -63,6 +63,12 @@ export interface Diagnostic {
 // needs straight off the analyzer: the decimal as written, the share basis it was
 // measured against, the fraction it stands for, and — where a caller can name one —
 // a decimal that would have allocated correctly.
+//
+// `stored-percentage-rounding` is about a statement's own percentage rather than its
+// cliff's: on a very large grant, the ten-place decimals a template stores can give a
+// statement a different number of shares than the fractions the author wrote. The
+// schedule is still valid, so this is a warning too. It compares each statement's
+// total only, and doesn't say which installment the difference lands on.
 export type Finding =
   | {
       kind: "over-allocation";
@@ -100,6 +106,17 @@ export type Finding =
       // not-representable finding (which also has no `recommended`).
       conservative?: boolean;
       path?: NodePath;
+    }
+  | {
+      kind: "stored-percentage-rounding";
+      severity: "warning";
+      // Shares the statement gets from the stored percentages.
+      shares: number;
+      // Shares its exact fraction would give.
+      exactShares: number;
+      // Always present, because every one of these names a statement:
+      // ["statements", i], with `i` counted from zero.
+      path: NodePath;
     }
   // Event ids are case-sensitive (a firing only satisfies a gate on an exact key
   // match), but every DSL keyword is case-insensitive — so a firing whose case

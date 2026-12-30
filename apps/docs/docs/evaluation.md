@@ -15,7 +15,7 @@ interface EvaluatedSchedule {
   storable: StorableVerdict; // storable floor — never reads firings
   resolvesTo: ClosedWorldVerdict; // resolves-to — closed-world, reads events
   absenceAssumptions: AbsenceAssumption[]; // events the resolves-to reading leans on
-  findings: Finding[]; // schedule advisories — allocation (over / under), precision (a stored percentage too coarse to allocate exactly), and event-id case near-misses
+  findings: Finding[]; // schedule advisories — allocation (over / under), precision (a stored percentage too coarse to allocate exactly, on a cliff or a whole statement), and event-id case near-misses
 }
 ```
 
@@ -107,6 +107,8 @@ A whole multi-statement program then collapses to **one** `EvaluatedSchedule` �
 **Allocation is exact.** Amounts are split by cumulative round-down in exact rational arithmetic, so the rounded integers telescope to the grant with no drift. For example `100 VEST OVER 3 months EVERY 1 month` over 100 shares vests `33, 33, 34` — each tranche is `floor(100 × i/3) − vestedSoFar` — summing to exactly 100.
 
 Because each tranche floors the running cumulative, an installment that the schedule allocates **0 shares** is dropped — it isn't emitted as a tranche. This only bites at small quantities, where a lump that would carry a few shares at a larger grant rounds away entirely: a pre-grant accrued catch-up or a cliff lump can land on 0 and simply not appear. Shares still conserve — the count that didn't land on the elided installment stays in the pool and surfaces on a later one. For instance `VEST OVER 48 months EVERY 1 month CLIFF 12 months` over 7 shares puts `floor(7 × 12/48) = 1` on the cliff (not the naive `1.75`), and the full grid still sums to 7.
+
+**Stored percentages on very large grants.** A `template` stores each statement's percentage to ten decimal places. On a grant of billions of shares or more, a statement whose share of the grant has no exact ten-place decimal, such as `1/3`, can get a different whole number of shares than its fraction would give. When the resolves-to verdict is a `template`, each affected statement gets a `stored-percentage-rounding` warning with both counts: `shares`, what the statement gets, and `exactShares`, what its exact fraction would give. For example, `1/3 VEST` on a grant of 1,000,000,000,000 shares gets 333,333,333,400 rather than 333,333,333,333. The schedule is still valid. A program whose `storable` verdict is a `template` but whose resolves-to verdict isn't gets no such warning, even though its stored percentages are rounded the same way.
 
 ## Evaluation context
 
