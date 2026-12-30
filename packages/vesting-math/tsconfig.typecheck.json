@@ -1,0 +1,15 @@
+{
+  // Checks the tests as well as the source, and emits nothing. The build config
+  // covers only `src`, and vitest strips types without checking them, so a type
+  // error in a test would otherwise go unnoticed.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // The tests import source files without an extension. Vitest accepts that,
+    // but the NodeNext resolution the build uses does not.
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "rootDir": ".",
+    "noEmit": true,
+  },
+  "include": ["src", "tests"],
+}
