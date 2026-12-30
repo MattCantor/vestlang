@@ -56,6 +56,12 @@ jobs:
       - name: Guard published artifacts
         run: pnpm check:artifacts
 
+      # The two engine packages are meant to be lifted out of this repo. Copy them
+      # alone into an empty directory and show they install, build, typecheck and
+      # pass their tests there.
+      - name: Check the engine stands alone
+        run: pnpm check:engine-isolated
+
       - name: Typecheck
         run: pnpm typecheck
 

@@ -27,6 +27,7 @@
     "knip": "knip",
     "check:artifacts": "node scripts/check-published-artifacts.mts",
     "check:mcp-changeset": "node scripts/check-mcp-changeset.mts",
+    "check:engine-isolated": "node scripts/check-engine-isolated.mts",
     "changeset": "changeset",
     "version": "changeset version",
     "release": "changeset publish"

@@ -1,0 +1,11 @@
+{
+  // Checks the tests as well as the source, and emits nothing. The build config
+  // covers only `src`, and vitest strips types without checking them, so a type
+  // error in a test would otherwise go unnoticed.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+  },
+  "include": ["src", "tests"],
+}
