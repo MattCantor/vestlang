@@ -1,4 +1,7 @@
-import { MAX_INSTALLMENTS, installmentCapMessage } from "@vestlang/primitives";
+import {
+  MAX_INSTALLMENTS,
+  installmentCapMessage,
+} from "@vestlang/vesting-math";
 import { programInstallmentTotal } from "@vestlang/walk";
 import { RuleModule } from "../types.js";
 

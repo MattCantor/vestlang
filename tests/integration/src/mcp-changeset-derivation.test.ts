@@ -29,12 +29,12 @@ const BUNDLED_ENGINE = [
   "linter",
   "normalizer",
   "pipeline",
-  "primitives",
   "recover",
   "render",
   "tools",
   "types",
   "utils",
+  "vesting-math",
   "walk",
 ].map((name) => `@vestlang/${name}`);
 

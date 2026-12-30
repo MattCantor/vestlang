@@ -16,7 +16,7 @@ import {
 } from "../../../scripts/check-published-artifacts.mjs";
 import { type SpawnLike } from "../../../scripts/lib/workspace.mjs";
 
-const PRIVATE = new Set(["@vestlang/primitives"]);
+const PRIVATE = new Set(["@vestlang/vesting-math"]);
 
 function scan(overrides: Partial<PackageScan>): PackageScan {
   return {
@@ -34,7 +34,7 @@ describe("publish guard scanner", () => {
         artifacts: [
           {
             path: "dist/index.d.ts",
-            content: `import { RawEvent } from '@vestlang/primitives';\nexport declare const e: RawEvent;`,
+            content: `import { RawEvent } from '@vestlang/vesting-math';\nexport declare const e: RawEvent;`,
           },
         ],
       }),
@@ -42,7 +42,7 @@ describe("publish guard scanner", () => {
     );
     expect(violations).toHaveLength(1);
     expect(violations[0].kind).toBe("unresolved-specifier");
-    expect(violations[0].message).toContain("@vestlang/primitives");
+    expect(violations[0].message).toContain("@vestlang/vesting-math");
   });
 
   it("flags a private package hidden in an inline import(...) type reference", () => {
@@ -51,7 +51,7 @@ describe("publish guard scanner", () => {
         artifacts: [
           {
             path: "dist/index.d.ts",
-            content: `export declare const e: import("@vestlang/primitives").RawEvent;`,
+            content: `export declare const e: import("@vestlang/vesting-math").RawEvent;`,
           },
         ],
       }),
@@ -59,7 +59,7 @@ describe("publish guard scanner", () => {
     );
     expect(violations).toHaveLength(1);
     expect(violations[0].kind).toBe("unresolved-specifier");
-    expect(violations[0].message).toContain("@vestlang/primitives");
+    expect(violations[0].message).toContain("@vestlang/vesting-math");
   });
 
   it("flags a private require in built JS", () => {
@@ -68,7 +68,7 @@ describe("publish guard scanner", () => {
         artifacts: [
           {
             path: "dist/index.cjs",
-            content: `"use strict";\nconst p = require("@vestlang/primitives");`,
+            content: `"use strict";\nconst p = require("@vestlang/vesting-math");`,
           },
         ],
       }),
@@ -80,12 +80,12 @@ describe("publish guard scanner", () => {
 
   it("flags a private workspace package sitting in a runtime dep field", () => {
     const violations = findViolations(
-      scan({ runtimeDeps: ["@vestlang/primitives"] }),
+      scan({ runtimeDeps: ["@vestlang/vesting-math"] }),
       PRIVATE,
     );
     expect(violations).toHaveLength(1);
     expect(violations[0].kind).toBe("private-runtime-dep");
-    expect(violations[0].message).toContain("@vestlang/primitives");
+    expect(violations[0].message).toContain("@vestlang/vesting-math");
   });
 
   it("accepts a subpath import (zod/mini) when the base package is a dep", () => {
@@ -301,7 +301,7 @@ describe("packed-manifest workspace-range check", () => {
   it("ignores a workspace range in devDependencies — a consumer never resolves them", () => {
     const violations = findWorkspaceRangeViolations({
       name: "@vestlang/core",
-      devDependencies: { "@vestlang/primitives": "workspace:*" },
+      devDependencies: { "@vestlang/vesting-math": "workspace:*" },
     } as PackedManifest);
     expect(violations).toEqual([]);
   });

@@ -20,7 +20,7 @@ import {
   installmentCapMessage,
   MAX_INSTALLMENTS,
   numericToFraction,
-} from "@vestlang/primitives";
+} from "@vestlang/vesting-math";
 import { expandTemplateToRawEvents } from "@vestlang/core";
 import { programInstallmentTotal } from "@vestlang/walk";
 import { analyzePrecision, lt } from "@vestlang/utils";

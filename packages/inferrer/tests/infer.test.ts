@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parse } from "@vestlang/dsl";
 import { evaluateProgram, evaluateStatement } from "@vestlang/evaluator";
 import { normalizeProgram } from "@vestlang/normalizer";
-import { MAX_INSTALLMENTS } from "@vestlang/primitives";
+import { MAX_INSTALLMENTS } from "@vestlang/vesting-math";
 import type {
   ResolutionContextInput,
   Installment,

@@ -1,7 +1,7 @@
 // How much of the grant a stored template hands out.
 
 import type { OCFNumeric, OCFVestingTermsV2 } from "@open-captable/ocf-types";
-import { sumShares } from "@vestlang/primitives";
+import { sumShares } from "@vestlang/vesting-math";
 
 export interface TemplateAllocation {
   /** Sum of the statements' shares of the grant, as an exact OCF Numeric. */

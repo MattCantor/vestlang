@@ -123,7 +123,7 @@ time into whichever published package needs them and never published on their ow
 | **`@vestlang/vestlang`** | ✅ | The umbrella toolkit — parse, normalize, evaluate, lint, stringify, infer. The package you install. |
 | **`@vestlang/core`** | ✅ | The standalone reference compiler (dual CJS/ESM): a resolved, combinator-free template + a per-grant runtime → exact integer installments, with structural + runtime validation. Consumable on its own. |
 | **`@vestlang/mcp-server`** | ✅ | The MCP server — the whole pipeline as tools, plus the grammar and spec as resources. Launched by an MCP host with `npx`, not installed as a library. |
-| `@vestlang/primitives` | — | The shared engine substrate core sits on: exact-rational allocator, policy-aware date math, the grid kernel + time-based cliff, the anchor-date fold, the installment cap |
+| `@vestlang/vesting-math` | — | The shared engine substrate core sits on: exact-rational allocator, policy-aware date math, the grid kernel + time-based cliff, the anchor-date fold, the installment cap |
 | `@vestlang/conditions` | — | Static analysis of BEFORE/AFTER conditions, shared by the linter and the evaluator: the rule for a single comparison, and whether a gate can ever be satisfied (empty date windows, an event compared with itself) |
 | `@vestlang/dsl` | — | PEG grammar + parser |
 | `@vestlang/normalizer` | — | Raw AST → normalized canonical AST |
@@ -194,7 +194,7 @@ Reach for `@vestlang/core` directly when you already hold a resolved, combinator
 template — e.g. another cap-table tool consuming the interchange — and just need to
 compile it down to exact integer installments, skipping the DSL entirely. It ships dual
 CJS/ESM (the rest of the toolkit is ESM-only) so even CommonJS consumers can depend on the
-compiler. (Core sits on `@vestlang/primitives`, the engine substrate — the bare allocator,
+compiler. (Core sits on `@vestlang/vesting-math`, the engine substrate — the bare allocator,
 date math, and grid kernel — and bundles it in, so a core consumer pulls in nothing extra.)
 
 ### 2. As an MCP server

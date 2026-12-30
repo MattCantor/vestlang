@@ -3,13 +3,13 @@
 //
 // Vestlang's own input boundaries (the grammar's DATE literal, the MCP server's
 // zod schema, the evaluator's context) all reject impossible dates through this
-// guard. The engine carries its own copy in @vestlang/primitives, and
+// guard. The engine carries its own copy in @vestlang/vesting-math, and
 // packages/evaluator/tests/calendar-agreement.test.ts holds the two to the same
 // answers.
 //
 // Nothing here knows a vesting rule. Stepping a date by a period, where the
 // day-of-month policy and month-end clamp come in, belongs to
-// @vestlang/primitives.
+// @vestlang/vesting-math.
 
 import type { OCFDate } from "@vestlang/types";
 

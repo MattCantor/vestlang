@@ -1,4 +1,4 @@
-// The rules package and the compiler are meant to be usable without the rest of
+// The math package and the compiler are meant to be usable without the rest of
 // vestlang, so neither may lean on a vestlang package beyond the one listed here.
 // Dev dependencies count: a test that needs vestlang's helpers ties the package to
 // them just as firmly.
@@ -29,10 +29,10 @@ const vestlangDependencies = (pkg: string): string[] => {
   return [...new Set(names)].filter((name) => name.startsWith("@vestlang/"));
 };
 
-it("the rules package depends on no vestlang package", () => {
-  expect(vestlangDependencies("primitives")).toEqual([]);
+it("the math package depends on no vestlang package", () => {
+  expect(vestlangDependencies("vesting-math")).toEqual([]);
 });
 
-it("the compiler depends on the rules package and no other vestlang package", () => {
-  expect(vestlangDependencies("core")).toEqual(["@vestlang/primitives"]);
+it("the compiler depends on the math package and no other vestlang package", () => {
+  expect(vestlangDependencies("core")).toEqual(["@vestlang/vesting-math"]);
 });

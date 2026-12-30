@@ -22,10 +22,10 @@
     "@vestlang/dsl": "workspace:*",
     "@vestlang/evaluator": "workspace:*",
     "@vestlang/normalizer": "workspace:*",
-    "@vestlang/primitives": "workspace:*",
     "@vestlang/render": "workspace:*",
     "@vestlang/types": "workspace:*",
-    "@vestlang/utils": "workspace:*"
+    "@vestlang/utils": "workspace:*",
+    "@vestlang/vesting-math": "workspace:*"
   },
   "devDependencies": {
     "rimraf": "^6.0.1",

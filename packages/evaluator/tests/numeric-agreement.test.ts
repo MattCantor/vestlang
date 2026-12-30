@@ -1,5 +1,5 @@
 // Vestlang writes percentages with `@vestlang/utils` and the engine reads them with
-// `@vestlang/primitives`. Each package has its own decimal parser and its own copy
+// `@vestlang/vesting-math`. Each package has its own decimal parser and its own copy
 // of the Numeric pattern, so these tests hold the two to the same answers.
 
 import { describe, it, expect } from "vitest";
@@ -10,7 +10,7 @@ import {
   tryNumericToFraction,
   type BigRational,
   type Fraction,
-} from "@vestlang/primitives";
+} from "@vestlang/vesting-math";
 import { NUMERIC_PATTERN_SOURCE } from "@vestlang/types";
 import {
   apportionStored,

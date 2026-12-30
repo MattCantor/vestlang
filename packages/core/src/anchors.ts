@@ -11,7 +11,7 @@ import type {
   OCFVestingDayOfMonthPolicy,
   OCFVestingScheduleSegment,
 } from "@open-captable/ocf-types";
-import { advanceCursor } from "@vestlang/primitives";
+import { advanceCursor } from "@vestlang/vesting-math";
 import type { OCFVestingStatement } from "./types";
 
 // A pure milestone carries no time grid in storage, so it folds on a degenerate

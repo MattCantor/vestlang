@@ -9,7 +9,7 @@
 // each statement starts from, and the reserved start date that stands in while a
 // vesting start still waits on an event. The shared engine substrate it sits on
 // (date math, the allocator, the grid kernel, the fold, the installment cap) lives
-// in `@vestlang/primitives`; core deliberately does NOT re-export it.
+// in `@vestlang/vesting-math`; core deliberately does NOT re-export it.
 
 export type {
   EventFiring,

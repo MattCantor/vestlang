@@ -7,7 +7,7 @@
 // can't hold (a 1/3 cliff is exact as 1/3 but a decimal can only write
 // 0.3333…). Every write of a computed share renders here. Reading a stored
 // percentage back as a fraction is the engine's job (`numericToFraction` in
-// `@vestlang/primitives`).
+// `@vestlang/vesting-math`).
 //
 // The grammar's pattern lives in @vestlang/types; the BigInt parse and the
 // fixed-point render live here, and `precision.ts` (the analyzer) imports them

@@ -24,10 +24,10 @@
     "@vestlang/inferrer": "workspace:*",
     "@vestlang/linter": "workspace:*",
     "@vestlang/pipeline": "workspace:*",
-    "@vestlang/primitives": "workspace:*",
     "@vestlang/render": "workspace:*",
     "@vestlang/types": "workspace:*",
     "@vestlang/utils": "workspace:*",
+    "@vestlang/vesting-math": "workspace:*",
     "zod": "^4.0"
   },
   "devDependencies": {

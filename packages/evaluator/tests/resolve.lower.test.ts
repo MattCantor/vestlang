@@ -10,7 +10,7 @@ import type {
   VestingNodeExpr,
   VestingPeriod,
 } from "@vestlang/types";
-import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/primitives";
+import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/vesting-math";
 import {
   rehydrate,
   resolveStorable,

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { parse } from "@vestlang/dsl";
 import { normalizeProgram } from "@vestlang/normalizer";
 import { compile } from "@vestlang/core";
-import { addPeriod } from "@vestlang/primitives";
+import { addPeriod } from "@vestlang/vesting-math";
 import type { OCFDate } from "@vestlang/types";
 import { resolveToCore } from "../src/resolve/index";
 

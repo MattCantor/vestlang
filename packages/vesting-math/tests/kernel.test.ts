@@ -10,8 +10,8 @@ import {
   type RawEvent,
 } from "../src/kernel";
 
-// Unit tests for the extracted share-allocation kernel. These exercise the
-// primitives directly, before either engine is rewired onto them.
+// Unit tests for the share-allocation kernel. These call its functions directly
+// rather than going through the compiler or the evaluator.
 
 // `frac` builds the Number-backed Fraction the statement share and cliff
 // percentage arrive as (they widen to BigInt inside expandGrid). `bfrac` builds

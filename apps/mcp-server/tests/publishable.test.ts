@@ -63,7 +63,7 @@ describe("the published manifest", () => {
       "@vestlang/core",
       "@vestlang/evaluator",
       "@vestlang/pipeline",
-      "@vestlang/primitives",
+      "@vestlang/vesting-math",
       "@vestlang/tools",
       "@vestlang/types",
     ]) {

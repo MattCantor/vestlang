@@ -4,7 +4,7 @@
 // a gate that compares an anchor with itself can ever hold.
 //
 // The linter and the evaluator both ask these questions and neither depends on the
-// other, so the answers live here. The engine underneath (`@vestlang/primitives`)
+// other, so the answers live here. The engine underneath (`@vestlang/vesting-math`)
 // knows nothing of the syntax tree.
 
 export * from "./relation.js";

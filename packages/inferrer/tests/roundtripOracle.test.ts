@@ -59,7 +59,7 @@ import {
  * hypothesis family so every emission shape keeps a detailed, diffable entry.
  *
  * Cross-package tripwire: the full entries pin recovered DSL and canonical
- * templates, so a deliberate change in evaluator / primitives / render / dsl /
+ * templates, so a deliberate change in evaluator / vesting-math / render / dsl /
  * normalizer / @vestlang/types (the canonical shape) will diff them. Re-bless with
  * `vitest -u`; that diff is characterization signal, not a mislocated break here.
  */

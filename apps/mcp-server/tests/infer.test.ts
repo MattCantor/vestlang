@@ -3,7 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { evaluateStatement } from "@vestlang/evaluator";
 import { parseToProgram } from "@vestlang/pipeline";
-import { MAX_INSTALLMENTS } from "@vestlang/primitives";
+import { MAX_INSTALLMENTS } from "@vestlang/vesting-math";
 import type {
   Installment,
   OCFDate,

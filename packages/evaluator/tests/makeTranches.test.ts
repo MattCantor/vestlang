@@ -12,7 +12,7 @@ import {
   allocateVector,
   foldToGrantDate,
   gridDate,
-} from "@vestlang/primitives";
+} from "@vestlang/vesting-math";
 import {
   makeVestingBaseDate,
   makeImpossibleConditionBlocker,

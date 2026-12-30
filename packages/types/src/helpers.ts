@@ -20,7 +20,7 @@ export interface Selector<T, K extends string = string> {
 // with no brand, so they document intent in signatures but are validated only at
 // the read/write boundaries (`isValidCalendarDate`, `isNumeric` /
 // `validateNumeric` in @vestlang/utils, and the engine's own checks in
-// @vestlang/primitives).
+// @vestlang/vesting-math).
 //
 // `OCFNumeric` is how the interchange stores a vesting percentage: a fixed-point
 // decimal with up to ten places (OCF's `Numeric`, not Carta's `{ value }`). A
@@ -32,7 +32,7 @@ export type { OCFDate, OCFNumeric } from "@open-captable/ocf-types";
 // The OCF `Numeric` grammar as a value. OCF ships only types, so the pattern its
 // schema declares is restated here, for the parse/render helpers and precision
 // analyzer in @vestlang/utils and the tools' description of a stored template. The
-// engine states the same pattern for itself in @vestlang/primitives, and a test in
+// engine states the same pattern for itself in @vestlang/vesting-math, and a test in
 // the evaluator holds the two equal. A string so a JSON schema's `pattern` and a
 // fresh `RegExp` can both consume it.
 export const NUMERIC_PATTERN_SOURCE = "^[+-]?[0-9]+(\\.[0-9]{1,10})?$";

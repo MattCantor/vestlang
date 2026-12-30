@@ -15,7 +15,7 @@ import type {
   ResolvedInstallment,
   Statement,
 } from "@vestlang/types";
-import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/primitives";
+import { DEFAULT_VESTING_DAY_OF_MONTH } from "@vestlang/vesting-math";
 import {
   CONTINGENT_START_SENTINEL,
   compileToInstallments,

@@ -4,9 +4,9 @@
 // the selector-keyword display helper, calendar-date validation, comparison and day
 // counting, and the `assertNever` exhaustiveness guard. Its only dependency is
 // `@vestlang/types`, so the authoring-time linter and the input boundaries can
-// share these without an edge onto the compiler or evaluator. The rules package
+// share these without an edge onto the compiler or evaluator. The math package
 // and the compiler don't use them: where they need the same helper,
-// `@vestlang/primitives` has its own.
+// `@vestlang/vesting-math` has its own.
 
 export * from "./fractions.js";
 export * from "./numeric.js";

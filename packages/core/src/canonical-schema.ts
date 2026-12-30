@@ -22,7 +22,7 @@ import {
   MAX_INSTALLMENTS,
   NUMERIC_PATTERN_SOURCE,
   tryNumericToFraction,
-} from "@vestlang/primitives";
+} from "@vestlang/vesting-math";
 import { PERIOD_TYPE_VALUES, VESTING_DAY_OF_MONTH_VALUES } from "./types";
 
 /* ------------------------------------------------------------------ *

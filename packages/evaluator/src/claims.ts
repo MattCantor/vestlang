@@ -4,7 +4,7 @@
 
 import type { Amount, Fraction } from "@vestlang/types";
 import type { BigRational } from "@vestlang/utils";
-import { floorSharesAt } from "@vestlang/primitives";
+import { floorSharesAt } from "@vestlang/vesting-math";
 import {
   BIG_ONE,
   bigAdd,

@@ -3,7 +3,7 @@ import { defineConfig } from "tsdown";
 // Core is the standalone, publishable reference compiler (`@vestlang/core`). It
 // ships dual CJS/ESM so an external CommonJS consumer (OCF-Tools) can `require()`
 // it while this ESM-first repo `import`s it natively. Installing core brings in no other
-// code: the engine substrate it runs on, `@vestlang/primitives`, is *bundled in*,
+// code: the engine substrate it runs on, `@vestlang/vesting-math`, is *bundled in*,
 // along with `zod`, a devDependency that only the template schema
 // (`src/canonical-schema.ts`) uses. The one declared dependency, OCF's types
 // package, holds declarations only.
@@ -42,7 +42,7 @@ export default defineConfig([
     clean: true,
     deps: { alwaysBundle: [/@vestlang\//, "zod"] },
   },
-  // Declarations only. Any type core's surface borrows from `@vestlang/primitives`
+  // Declarations only. Any type core's surface borrows from `@vestlang/vesting-math`
   // is folded in, since that package isn't on npm. The OCF types it also reaches
   // stay an import of `@open-captable/ocf-types`, a declared dependency, so OCF's
   // own files are never copied into the bundle.
