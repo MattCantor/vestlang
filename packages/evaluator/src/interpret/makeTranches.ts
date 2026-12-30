@@ -62,19 +62,24 @@ export function makeImpossibleSchedule(
  * ------------------------ */
 
 export function makeStartPlusSchedule(
-  amounts: number[],
+  rows: { occurrence: number; amount: number }[],
   unit: PeriodTag,
   steplength: number,
   blockers: Blocker[],
 ): InstallmentSet {
+  const amounts = rows.map((row) => row.amount);
   return makeSchedule(amounts, blockers, (i, amount) => ({
     state: "UNRESOLVED",
     amount,
-    // The j-th occurrence (j from 1) lands at START + j periods, so the 0-based
-    // array index i maps to (i + 1) * steplength — the same anchor convention the
-    // resolved grid uses (gridDate / at(i + 1)). Counting from i alone would put
-    // the first vest on the start date and shift every tranche a period early.
-    symbolicDate: { type: "START_PLUS", unit, steps: (i + 1) * steplength },
+    // Occurrences count from 1, and occurrence j lands j periods past the start —
+    // the same convention the dated grid uses. The step comes from the row's own
+    // occurrence, not its place in the list, because the list can have gaps: an
+    // occurrence that gets no shares has no row.
+    symbolicDate: {
+      type: "START_PLUS",
+      unit,
+      steps: rows[i].occurrence * steplength,
+    },
   }));
 }
 

@@ -8,12 +8,11 @@ import type {
   Blocker,
   ResolutionContext,
   InstallmentSet,
-  OCFDate,
 } from "@vestlang/types";
 import {
-  allocateVector,
-  foldToGrantDate,
-  gridDate,
+  allocateWithProvenance,
+  cumulativeRoundDown,
+  expandStatementGrid,
 } from "@vestlang/vesting-math";
 import { assertNever, fracSum } from "@vestlang/utils";
 import { claimAllocator } from "../claims.js";
@@ -84,12 +83,42 @@ export const symbolicClaims = (
 };
 
 /**
+ * Split a claim evenly over `occurrences`, for a start that has no date to lay a
+ * grid from. Each occurrence, numbered from 1, gets what it adds to the rounded-down
+ * running total. One that adds nothing is left out, just as the dated allocator
+ * leaves it out.
+ */
+const splitByOccurrence = (
+  claim: number,
+  occurrences: number,
+): { occurrence: number; amount: number }[] => {
+  const rows: { occurrence: number; amount: number }[] = [];
+  let vestedSoFar = 0;
+  for (let occurrence = 1; occurrence <= occurrences; occurrence++) {
+    const vested = cumulativeRoundDown(claim, {
+      numerator: BigInt(occurrence),
+      denominator: BigInt(occurrences),
+    });
+    if (vested > vestedSoFar) {
+      rows.push({ occurrence, amount: vested - vestedSoFar });
+    }
+    vestedSoFar = vested;
+  }
+  return rows;
+};
+
+/**
  * Symbolic installments + blockers for one statement, read off its resolution
  * record. A fully-resolved statement yields no installments (EMPTY); it isn't
  * part of the unresolved verdict — its dated tranches come from core.compile.
  * A THEN tail with a concrete handoff date reads like any self-anchored
  * statement (its own cliff can still gate it); still pending, it renders as
  * the scoped lump below.
+ *
+ * When the claim is split over installments, one that rounds to zero shares isn't
+ * listed; a claim shown as a single lump always is. A statement whose whole claim is
+ * zero can therefore come back with blockers and no installments, so an empty list
+ * doesn't mean the statement resolved; `isDated` answers that.
  *
  * The claim is handed in by the caller because it's drawn from a program-wide
  * cumulative — one statement can't size itself anymore.
@@ -152,7 +181,7 @@ export const unresolvedInstallments = (
     if (r.start.state === "SYNTHETIC_EVENT" && r.start.partial) {
       const { type, length, occurrences } = r.periodicity;
       return makeStartPlusSchedule(
-        allocateVector(statementQuantity, occurrences),
+        splitByOccurrence(statementQuantity, occurrences),
         type,
         length,
         blockers,
@@ -163,30 +192,35 @@ export const unresolvedInstallments = (
 
   // Dated start (RESOLVED or committed floor): lay the grid from the start date
   // (gridded on the chain origin's day, the grant's vesting day, not the handoff
-  // this tail landed on), fold the grant-date lump, then read the cliff off the
-  // record.
+  // this tail landed on) as if there were no cliff, and allocate the claim over it.
+  // The claim is this statement's own share count, so the grid covers all of it: a
+  // fraction of one. The allocator folds anything before the grant date onto it.
+  // Then read the cliff off the record.
   const start = r.start.date;
   // A RESOLVED start is only ever a head or a dated tail; a head is its own
   // origin, a dated tail carries the chain's first day.
   const origin = r.chain.role === "tail" ? r.chain.origin : start;
   const { type, length, occurrences } = r.periodicity;
-  const amounts = allocateVector(statementQuantity, occurrences);
-  const at = gridDate({
-    anchor: start,
-    origin,
-    period: length,
-    periodType: type,
-    dom: ctx.vesting_day_of_month,
-  });
-  let dates: OCFDate[] = Array.from({ length: occurrences }, (_, i) =>
-    at(i + 1),
+  const grid = expandStatementGrid(
+    {
+      anchor: start,
+      origin,
+      period: length,
+      periodType: type,
+      occurrences,
+      stmtFraction: { numerator: 1, denominator: 1 },
+      statementOrder: 1,
+      dom: ctx.vesting_day_of_month,
+    },
+    { kind: "none" },
   );
-  if (ctx.grantDate) {
-    const folded = foldToGrantDate(dates, amounts, ctx.grantDate);
-    dates = folded.dates;
-    amounts.length = 0;
-    amounts.push(...folded.amounts);
-  }
+  const { installments } = allocateWithProvenance(
+    grid,
+    statementQuantity,
+    ctx.grantDate,
+  );
+  const dates = installments.map((row) => row.date);
+  const amounts = installments.map((row) => row.amount);
 
   switch (r.cliff.state) {
     // No cliff, or one that fully resolved — the grid is materialized by
@@ -234,12 +268,12 @@ export const unresolvedInstallments = (
           // never "symbolic". So this pairing — dated start, symbolic cliff —
           // can't be built from any real schedule.
           //
-          // We throw rather than render because the inputs here are already
-          // folded onto the grant date, and the symbolic builder would re-derive
-          // each tranche's step from its array position. Once a leading tranche
-          // has been folded away, those positions no longer match the true
-          // occurrence numbers, so it would emit silently wrong step counts.
-          // Failing loudly turns that latent drift into an obvious upstream bug.
+          // We throw rather than render because the symbolic builder needs each
+          // row's occurrence number to count its steps from the start, and these
+          // rows don't carry one: installments before the grant date are folded
+          // together, and ones that round to zero are missing. Numbering them by
+          // position would give silently wrong step counts. Failing loudly turns
+          // that into an obvious upstream bug.
           throw new Error(
             "unresolved renderer: a dated start produced a symbolic cliff shape, " +
               "which is impossible by construction (symbolic cliffs only pair with " +

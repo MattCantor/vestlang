@@ -1,7 +1,7 @@
 // The anchor-date fold: amounts dated before `cliffDate` collapse onto
 // `cliffDate`, amounts on or after pass through. Used directly by
-// `foldToGrantDate`; in-repo the fold is reached via that wrapper (the kernel's
-// grant-date fold and the evaluator's unresolved-arm folds).
+// `foldToGrantDate`; in-repo the fold is reached via that wrapper, which the
+// kernel's allocator applies once it has whole share counts.
 
 import type { OCFDate } from "@open-captable/ocf-types";
 import { eq, lt } from "./dates.js";

@@ -162,13 +162,11 @@ describe("the start is half settled", () => {
   });
 
   it("start + N, fewer shares than installments", () => {
-    // Two shares, four months. The months that get nothing are still listed.
+    // Two shares, four months. The months that get nothing aren't listed.
     expect(
       installments(FROM + "OVER 4 months EVERY 1 month", { grantQuantity: 2 }),
     ).toStrictEqual([
-      afterStart({ amount: 0, steps: 1, unit: "MONTHS" }),
       afterStart({ amount: 1, steps: 2, unit: "MONTHS" }),
-      afterStart({ amount: 0, steps: 3, unit: "MONTHS" }),
       afterStart({ amount: 1, steps: 4, unit: "MONTHS" }),
     ]);
   });
@@ -312,16 +310,14 @@ describe("the cliff is waiting on an event", () => {
 
   it("event cliff, fewer shares than installments", () => {
     expect(installments(MONTHLY, { grantQuantity: 2 })).toStrictEqual([
-      held({ amount: 0, date: "2025-02-15" }),
       held({ amount: 1, date: "2025-03-15" }),
-      held({ amount: 0, date: "2025-04-15" }),
       held({ amount: 1, date: "2025-05-15" }),
     ]);
   });
 
   it("event cliff, fewer shares than installments, granted partway through", () => {
-    // Three shares over six months, one every other month. February's nothing and
-    // March's one merge onto the grant date; the empty months after it stay.
+    // Three shares over six months, one every other month. March's one
+    // moves up to the grant date; the months that get nothing aren't listed.
     expect(
       installments(
         "VEST FROM DATE 2025-01-15 OVER 6 months EVERY 1 month CLIFF EVENT ipo",
@@ -329,9 +325,7 @@ describe("the cliff is waiting on an event", () => {
       ),
     ).toStrictEqual([
       held({ amount: 1, date: "2025-03-20" }),
-      held({ amount: 0, date: "2025-04-15" }),
       held({ amount: 1, date: "2025-05-15" }),
-      held({ amount: 0, date: "2025-06-15" }),
       held({ amount: 1, date: "2025-07-15" }),
     ]);
   });
@@ -511,7 +505,6 @@ describe("a THEN tail whose chain began on the 31st", () => {
     // Five shares: two for the head, three for the tail's four months.
     expect(installments(HELD_TAIL, { grantQuantity: 5 })).toStrictEqual([
       vests({ amount: 2, date: "2025-02-28" }),
-      held({ amount: 0, date: "2025-03-31" }),
       held({ amount: 1, date: "2025-04-30" }),
       held({ amount: 1, date: "2025-05-31" }),
       held({ amount: 1, date: "2025-06-30" }),

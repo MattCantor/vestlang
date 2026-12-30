@@ -114,8 +114,9 @@ const expandResolution = (
   } else if (r.cliff.state === "NONE") {
     cliff = { kind: "none" };
   } else {
-    // UNRESOLVED / IMPOSSIBLE: nothing here is datable. Only a vacuous
-    // 0-occurrence statement legitimately reaches this with nothing to lose.
+    // UNRESOLVED / IMPOSSIBLE: nothing here is datable. Both arms send only
+    // `isDated` statements this way, so none with such a cliff gets here; its
+    // shares are listed symbolically instead.
     cliff = { kind: "skip" };
   }
 
@@ -293,31 +294,30 @@ const unresolvedArm = (
   const { ctx, resolutions } = build;
   const symbolic: SymbolicInstallment[] = [];
   const blockers: Blocker[] = [];
-  // The fully-resolved siblings, kept to materialize their dated tranches below.
+  // The dated siblings, kept to materialize their tranches below.
   const resolvedResolutions: OrderedResolution[] = [];
   // Every statement renders off its resolution record, THEN tails included:
   // the chaining walk already injected a tail's start (a concrete handoff
   // date, or UNRESOLVED with the head's blockers while the head is pending).
   // A pending tail comes back as a symbolic lump with its returned blockers
   // scoped so the head's aren't restated per tail.
-  // Dated statements get a 0 claim they never use — their paths return EMPTY
-  // before any amount matters.
+  // Dated statements get a 0 claim they never use — the dated allocator sizes them.
   const claims = symbolicClaims(resolutions, ctx.grantQuantity);
   resolutions.forEach((r, i) => {
-    const ev = unresolvedInstallments(r, ctx, claims[i]);
     // unresolvedInstallments reads the cliff, not the committed start's absence
     // assumptions, so a committed floor's disclosures (via `disclosuresOf`) have
     // to be surfaced here or they'd vanish from resolvesTo.pending and the
     // absence-assumption disclosure. (Moot in the all-void rollup below, which
     // ignores `blockers` — a wholly-dead program has no live floor to disclose for.)
     blockers.push(...disclosuresOf(r.start));
-    // EMPTY only comes back from the fully-resolved paths. Those RESOLVED tranches
-    // are dropped there; collect the resolution so the resolved producer can
-    // materialize them. (A vacuous 0-occurrence statement is also empty — treating
-    // it as live keeps it out of the void rollup, the safe direction.)
-    if (ev.installments.length === 0) {
+    // Split on `isDated`, like the claims and the partition. An empty installment
+    // list can't stand in for it: a waiting statement whose claim is zero shares
+    // can list nothing either, and its blockers still have to be reported.
+    if (isDated(r)) {
       resolvedResolutions.push({ r, order: i + 1 });
+      return;
     }
+    const ev = unresolvedInstallments(r, ctx, claims[i]);
     for (const inst of ev.installments) {
       if (inst.state !== "RESOLVED") symbolic.push(inst);
     }

@@ -1,14 +1,11 @@
 // Exact-rational, integer-emitting allocation under CUMULATIVE_ROUND_DOWN — the
-// engine's single allocation mode. Two entry points share one implementation:
+// engine's single allocation mode.
 //
-//   allocateExact   The per-step telescoping primitive: a running cumulative
-//                   fraction plus vestedSoFar. compile drives one cumulative
-//                   across the whole ordered template through it, and the
-//                   evaluator's events-only/unresolved rendering reuses it.
-//   allocateVector  The N-way even split. Exact-rational replacement for the
-//                   legacy float `allocateQuantity`.
-//
-// Both round through cumulativeRoundDown, which does the division in BigInt.
+//   cumulativeRoundDown  The rounding rule: the whole shares vested once a given
+//                        fraction of the grant has accrued, divided out in BigInt.
+//   allocateExact        One step of it: what the running total adds beyond the
+//                        shares already vested. allocateWithProvenance walks a
+//                        schedule's events through this with a single cumulative.
 
 import type { BigRational } from "./fractions.js";
 
@@ -75,25 +72,3 @@ export const allocateExact = (
   cumulative: BigRational,
   vestedSoFar: number,
 ): number => cumulativeRoundDown(totalShares, cumulative) - vestedSoFar;
-
-/**
- * Split an integer quantity evenly across N installments (cumulative round-down):
- * loop allocateExact with cumulative = (i+1)/n.
- */
-export const allocateVector = (quantity: number, n: number): number[] => {
-  if (n <= 0) return [];
-
-  const out = new Array<number>(n).fill(0);
-  let vestedSoFar = 0;
-  const den = BigInt(n);
-  for (let i = 0; i < n; i++) {
-    const amt = allocateExact(
-      quantity,
-      { numerator: BigInt(i + 1), denominator: den },
-      vestedSoFar,
-    );
-    out[i] = amt;
-    vestedSoFar += amt;
-  }
-  return out;
-};
